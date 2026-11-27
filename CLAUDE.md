@@ -1,4 +1,4 @@
-# CLAUDE.md – Pale Ink
+# CLAUDE.md – Inkora
 
 Diese Datei liest jede Claude-Code-Sitzung beim Start. Sie hält fest, was entschieden ist. Vision: `docs/VISION.md`. Entscheidungen: `docs/adr/`.
 
@@ -12,7 +12,7 @@ Diese Datei liest jede Claude-Code-Sitzung beim Start. Sie hält fest, was entsc
 - Kleine Schritte, jeder mit „Fertig, wenn …“. Wichtige Entscheidungen bekommen ein ADR.
 
 ## Das Spiel in einem Satz
-Pale Ink ist ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (First-Person, Tusche und Aquarell), das Fragen stellt statt Antworten zu geben: über Erinnerung, Vergänglichkeit und Wahrheit. Kernregel: **Was der Spieler nicht in sein Tagebuch schreibt, kann sich verändern.**
+Inkora ist ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (First-Person, Tusche und Aquarell), das Fragen stellt statt Antworten zu geben: über Erinnerung, Vergänglichkeit und Wahrheit. Kernregel: **Was der Spieler nicht in sein Tagebuch schreibt, kann sich verändern.**
 
 ## Nicht verhandelbar
 - Kein Kampf, keine Waffen, keine Gegner, keine Monster. Die API bietet dafür keine Bausteine an.
@@ -27,8 +27,8 @@ Pale Ink ist ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (First-Person
 ## Architektur-Regeln
 1. **Server = Wahrheit, Client = Wahrnehmung.** Auch der Einzelspieler läuft über einen eingebauten lokalen Server. Der Client schickt nur Eingaben und zeigt Zustand.
 2. **Gemeinsamer Simulationscode** liegt in `core/` und hängt nicht von Darstellung oder Szenen ab.
-3. **Das Basisspiel ist selbst ein Addon** (ADR-001): Alle Inhalte kommen aus `packs/pale-ink/` über dieselbe API wie fremde Addons. Der Kern enthält keine Inhalte.
-4. **Namensräume:** jede ID als `pack:name`, z. B. `pale-ink:apple`.
+3. **Das Basisspiel ist selbst ein Addon** (ADR-001): Alle Inhalte kommen aus `packs/inkora/` über dieselbe API wie fremde Addons. Der Kern enthält keine Inhalte.
+4. **Namensräume:** jede ID als `pack:name`, z. B. `inkora:apple`.
 5. **API ist versioniert.** Inkompatible Änderung = neue Hauptversion. Alte Addons werden mit klarer Meldung abgelehnt.
 6. **Zustand pro Spieler:** Story-Fortschritt und Tagebuch gehören zum Spieler, nie global.
 7. **Wahrnehmungsfilter** im Client (`client/perception/`), getrennt von der Wahrheit im Server.
@@ -51,7 +51,7 @@ Achtung: Godot nutzt den Ordner `addons/` für Editor-Plugins. Spiel-Addons lieg
 | `client/perception` | Wahrnehmungsfilter |
 | `client/ui` | Oberfläche |
 | `client/input` | Eingabe über Aktionen |
-| `packs/pale-ink` | das Basisspiel als Addon |
+| `packs/inkora` | das Basisspiel als Addon |
 | `tests/` | Tests |
 
 ## Stil
@@ -64,7 +64,7 @@ Achtung: Godot nutzt den Ordner `addons/` für Editor-Plugins. Spiel-Addons lieg
 Fertig, wenn:
 - [ ] man in First-Person durch ein kleines Tal läuft
 - [ ] ein Wert sinkt mit der Zeit (Hunger)
-- [ ] ein Apfel aus `packs/pale-ink` über die API registriert, gefunden und gegessen wird
+- [ ] ein Apfel aus `packs/inkora` über die API registriert, gefunden und gegessen wird
 - [ ] ein Tagebucheintrag entsteht und mit der Zeit verblasst
 - [ ] der Kern enthält keine einzige Inhaltsdefinition
 

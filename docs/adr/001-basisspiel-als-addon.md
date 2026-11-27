@@ -5,7 +5,7 @@ Datum: 2026-11-26
 
 ## Kontext
 
-Pale Ink soll über Jahre wachsen. Geschichten, Gegenstände, Pflanzen und Tiere sollen als Addons dazukommen, auch von anderen. Ohne Addons darf die Welt trotzdem nicht leer sein.
+Inkora soll über Jahre wachsen. Geschichten, Gegenstände, Pflanzen und Tiere sollen als Addons dazukommen, auch von anderen. Ohne Addons darf die Welt trotzdem nicht leer sein.
 
 **Qualitäten (priorisiert)**
 1. Erweiterbarkeit: Neue Inhalte kommen ohne Änderung am Kern dazu.
@@ -39,14 +39,14 @@ Pale Ink soll über Jahre wachsen. Geschichten, Gegenstände, Pflanzen und Tiere
 
 ## Entscheidung
 
-Wir wählen **B**, weil Erweiterbarkeit die wichtigste Qualität ist und eine API nur stabil wird, wenn sie wirklich benutzt wird. Das Basisspiel heißt intern `pale-ink`, liegt in `packs/pale-ink/` und ist ein Addon wie jedes andere (Vorbild: Factorio mit seinem Mod „base“).
+Wir wählen **B**, weil Erweiterbarkeit die wichtigste Qualität ist und eine API nur stabil wird, wenn sie wirklich benutzt wird. Das Basisspiel heißt intern `inkora`, liegt in `packs/inkora/` und ist ein Addon wie jedes andere (Vorbild: Factorio mit seinem Mod „base“).
 
 **API v1 enthält:**
 
 | Schicht | Inhalt |
 |---|---|
 | Manifest | `addon.json`: Name, Version, benötigte API-Version, Abhängigkeiten |
-| Daten | Gegenstände, Rezepte, Pflanzen, Tiere, Möbel als JSON-Dateien, mit Namensraum (`pale-ink:apple`) |
+| Daten | Gegenstände, Rezepte, Pflanzen, Tiere, Möbel als JSON-Dateien, mit Namensraum (`inkora:apple`) |
 | Ereignisse | Tag beginnt, Gegenstand aufgehoben, Ort betreten, Tagebucheintrag geschrieben, Zustand kritisch |
 | Aktionen | Dialog zeigen, Tagebucheintrag anlegen, Gegenstand geben/nehmen, Figur platzieren, Wetter setzen, Weltzustand-Flag setzen |
 

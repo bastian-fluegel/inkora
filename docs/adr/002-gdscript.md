@@ -4,7 +4,7 @@ Status: akzeptiert
 Datum: 2026-11-27
 
 ## Kontext
-Pale Ink wird in Godot 4 gebaut (Kandidat aus der Stack-Diskussion). Zur Wahl stehen GDScript und C#.
+Inkora wird in Godot 4 gebaut (Kandidat aus der Stack-Diskussion). Zur Wahl stehen GDScript und C#.
 
 **Qualitäten (priorisiert)**
 1. Tempo beim Bauen für einen Einzelentwickler mit KI-Unterstützung

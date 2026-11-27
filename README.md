@@ -1,4 +1,4 @@
-# Pale Ink
+# Inkora
 
 Ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (Arbeitstitel). Godot 4 + GDScript.
 
@@ -12,4 +12,4 @@ Ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (Arbeitstitel). Godot 4 + 
 3. Meilenstein M1 steht in `CLAUDE.md`.
 
 ## Addons
-Spiel-Addons liegen in `packs/`. Das Basisspiel ist selbst ein Addon: `packs/pale-ink/`.
+Spiel-Addons liegen in `packs/`. Das Basisspiel ist selbst ein Addon: `packs/inkora/`.

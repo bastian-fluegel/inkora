@@ -1,11 +1,11 @@
-# Pale Ink – Vision (Entwurf)
+# Inkora – Vision (Entwurf)
 
 Stand: 2026-11-27
 
 ## Vision
-> Pale Ink ist ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil, das Fragen stellt statt Antworten zu geben: über Erinnerung, Vergänglichkeit und Wahrheit – und in das jeder seine eigenen Geschichten bringen kann.
+> Inkora ist ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil, das Fragen stellt statt Antworten zu geben: über Erinnerung, Vergänglichkeit und Wahrheit – und in das jeder seine eigenen Geschichten bringen kann.
 
-Der Titel bezieht sich auf das Sprichwort „The palest ink is better than the best memory“ (sinngemäß chinesisch: 好记性不如烂笔头). Arbeitstitel; Name, Marke und Domain sind noch nicht geprüft. „Tuschtal“ kann der Name des Tals im Spiel bleiben.
+Der Titel „Inkora“ (gesprochen „in-ko-ra“) ist ein erfundenes Wort aus *ink* (Tinte) und lateinisch *memoria* (Erinnerung). Arbeitstitel: inkora.com ist bereits von einer türkischen IT-Firma belegt; Marken (DPMA, EUIPO) noch nicht geprüft. „Tuschtal“ kann der Name des Tals im Spiel bleiben.
 
 ## Ziele
 - Überleben im Mittelpunkt: Essen, Trinken, Energie, Wärme. Bauen ist Nebensache.
@@ -52,7 +52,7 @@ Zwei Ebenen: persönliches Tagebuch und gemeinsame Chronik. Die Architektur häl
 6. Ewige Welt mit Chronik
 
 ## Offene Fragen
-- Wann ist Pale Ink für mich ein Erfolg?
+- Wann ist Inkora für mich ein Erfolg?
 - Ausgangslage: Warum ist man allein im Tal?
 - Endgültiger Titel
 - Stimmung: poetisch-ruhig oder abenteuerlich?
