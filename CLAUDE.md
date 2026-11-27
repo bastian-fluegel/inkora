@@ -1,0 +1,72 @@
+# CLAUDE.md – Pale Ink
+
+Diese Datei liest jede Claude-Code-Sitzung beim Start. Sie hält fest, was entschieden ist. Vision: `docs/VISION.md`. Entscheidungen: `docs/adr/`.
+
+## Arbeitsweise mit Bastian
+- Sprache: Deutsch, Du-Form. Ton ruhig, warm, direkt.
+- Antwort zuerst, Rückfragen selten und höchstens eine auf einmal.
+- Bei Entscheidungen: abwägen, klare Tendenz nennen, eine hilfreiche Gegenfrage.
+- Ehrlich sagen, was wackelt oder ungetestet ist. Nichts erfinden, keine erfundenen Godot-Funktionen; im Zweifel auf die Godot-Doku verweisen.
+- Struktur hilft: Listen, Tabellen, kurze Abschnitte.
+- „Ganz oder gar nicht“: Ein Feature wird vollständig gebaut, nicht als halber Platzhalter.
+- Kleine Schritte, jeder mit „Fertig, wenn …“. Wichtige Entscheidungen bekommen ein ADR.
+
+## Das Spiel in einem Satz
+Pale Ink ist ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (First-Person, Tusche und Aquarell), das Fragen stellt statt Antworten zu geben: über Erinnerung, Vergänglichkeit und Wahrheit. Kernregel: **Was der Spieler nicht in sein Tagebuch schreibt, kann sich verändern.**
+
+## Nicht verhandelbar
+- Kein Kampf, keine Waffen, keine Gegner, keine Monster. Die API bietet dafür keine Bausteine an.
+- Keine Moral-Leiste (kein Gut/Böse-Wert).
+- Die Bedienoberfläche lügt nie. Verzerrt wird nur die Welt.
+
+## Technik
+- Godot 4, **GDScript** (ADR-002). Statische Typen verwenden (`var hunger: float`).
+- Bezeichner nach dem GDScript-Styleguide auf Englisch (`snake_case`, Klassen `PascalCase`), Kommentare und Spieltexte auf Deutsch.
+- Datendateien als JSON.
+
+## Architektur-Regeln
+1. **Server = Wahrheit, Client = Wahrnehmung.** Auch der Einzelspieler läuft über einen eingebauten lokalen Server. Der Client schickt nur Eingaben und zeigt Zustand.
+2. **Gemeinsamer Simulationscode** liegt in `core/` und hängt nicht von Darstellung oder Szenen ab.
+3. **Das Basisspiel ist selbst ein Addon** (ADR-001): Alle Inhalte kommen aus `packs/pale-ink/` über dieselbe API wie fremde Addons. Der Kern enthält keine Inhalte.
+4. **Namensräume:** jede ID als `pack:name`, z. B. `pale-ink:apple`.
+5. **API ist versioniert.** Inkompatible Änderung = neue Hauptversion. Alte Addons werden mit klarer Meldung abgelehnt.
+6. **Zustand pro Spieler:** Story-Fortschritt und Tagebuch gehören zum Spieler, nie global.
+7. **Wahrnehmungsfilter** im Client (`client/perception/`), getrennt von der Wahrheit im Server.
+8. **Eingaben nur über Aktionen** der Godot Input Map (`interact`, `journal` …), nie direkt über Tasten. So bleibt Mobile möglich.
+9. **Austauschbare Darstellung:** Jedes Objekt verweist auf eine Grafik, die getauscht werden kann, ohne Logik zu ändern.
+10. **Keine Geheimnisse im Client** (keine Schlüssel, Passwörter).
+
+Achtung: Godot nutzt den Ordner `addons/` für Editor-Plugins. Spiel-Addons liegen deshalb in `packs/`.
+
+## Ordner
+| Ordner | Inhalt |
+|---|---|
+| `core/api` | öffentliche Addon-API (Ereignisse, Aktionen) |
+| `core/registry` | Registry für Gegenstände, Rezepte, Pflanzen, Tiere |
+| `core/events` | Ereignis-Bus |
+| `core/world` | Weltzustand: Seed + Änderungen |
+| `core/journal` | Tagebuch, Verblassen, Erinnerung |
+| `server/` | lokaler Server, führt die Simulation aus |
+| `client/view` | Szenen, Kamera, Shader |
+| `client/perception` | Wahrnehmungsfilter |
+| `client/ui` | Oberfläche |
+| `client/input` | Eingabe über Aktionen |
+| `packs/pale-ink` | das Basisspiel als Addon |
+| `tests/` | Tests |
+
+## Stil
+- **Lesbarkeit vor Kunst.** Kein verschwommenes Post-Processing.
+- Aquarell entsteht im Shader: Pigmentflecken, ausgesparte Papierstellen, kühle Schatten, Tusche-Konturen, Nebel ins Papier.
+- Farben: Papier #efe6d2, Tusche #2b2622, Indigo #3f5f8a, Ocker #efd29b.
+- Effekte (Verzerrung, Flackern) müssen sich abschwächen lassen.
+
+## Aktueller Meilenstein: M1 „Ein Apfel über die API“
+Fertig, wenn:
+- [ ] man in First-Person durch ein kleines Tal läuft
+- [ ] ein Wert sinkt mit der Zeit (Hunger)
+- [ ] ein Apfel aus `packs/pale-ink` über die API registriert, gefunden und gegessen wird
+- [ ] ein Tagebucheintrag entsteht und mit der Zeit verblasst
+- [ ] der Kern enthält keine einzige Inhaltsdefinition
+
+## Nicht jetzt
+Multiplayer, Weltgenerierung durch Addons, Addon-Oberflächen, Sandbox, Workshop, Mobile-Anpassung.

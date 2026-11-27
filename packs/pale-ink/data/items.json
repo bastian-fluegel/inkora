@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pale-ink:apple",
+    "name": "Apfel",
+    "category": "food",
+    "food": 20,
+    "spoils_after_days": 3
+  }
+]
