@@ -250,12 +250,23 @@ static func _check_item(data: Dictionary, context: Dictionary) -> Variant:
 	if not ResourceLoader.exists(visual_path):
 		return "%s: Grafik %s nicht gefunden" % [id, relative]
 
-	return {
+	var result: Dictionary = {
 		"id": id,
 		"name": (data["name"] as String).strip_edges(),
 		"satisfies": satisfies,
 		"visual": visual_path,
 	}
+	# Tagebuchtext beim Essen (ADR-007), optional.
+	if data.has("journal_on_eat"):
+		var text: Variant = data["journal_on_eat"]
+		if not text is String or (text as String).strip_edges().is_empty():
+			return "%s: „journal_on_eat“ muss ein Text sein" % id
+		if (text as String).length() > JournalSystem.MAX_TEXT_LENGTH:
+			return "%s: „journal_on_eat“ ist länger als %d Zeichen" % [id, JournalSystem.MAX_TEXT_LENGTH]
+		if satisfies.is_empty():
+			return "%s: „journal_on_eat“ ohne „satisfies“ – der Gegenstand ist nicht essbar" % id
+		result["journal_on_eat"] = (text as String).strip_edges()
+	return result
 
 
 ## Platzierung eines Gegenstands im Tal (ADR-006).

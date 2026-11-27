@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://client/ui/needs_panel.gd" id="5_needs"]
 [ext_resource type="Script" path="res://client/view/world_items_view.gd" id="6_items"]
 [ext_resource type="Script" path="res://client/ui/interaction_hint.gd" id="7_hint"]
+[ext_resource type="Script" path="res://client/ui/journal_panel.gd" id="8_journal"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_paper"]
 sky_top_color = Color(0.62, 0.69, 0.79, 1)
@@ -74,3 +75,13 @@ offset_right = 384.0
 offset_bottom = 64.0
 mouse_filter = 2
 script = ExtResource("5_needs")
+
+[node name="JournalPanel" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("8_journal")

@@ -11,3 +11,6 @@ var yaw: float = 0.0
 var on_floor: bool = false
 ## Bedürfnisse: ID (pack:name) -> aktueller Wert.
 var needs: Dictionary = {}
+## Tagebuch dieses Spielers (ADR-007), älteste Einträge zuerst.
+## Jeder Eintrag: {"id", "text", "written_at", "ink", "source"}.
+var journal: Array[Dictionary] = []

@@ -6,6 +6,7 @@
       "inkora:satiety": 20
     },
     "visual": "visuals/apple.tscn",
+    "journal_on_eat": "Ein Apfel im Gras, als hätte ihn jemand dort liegen lassen. Süß, ein wenig mehlig. Ich habe ihn gegessen.",
     "spoils_after_days": 3
   }
 ]

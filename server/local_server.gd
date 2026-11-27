@@ -5,7 +5,7 @@ extends Node
 ## Läuft im selben Prozess wie der Client, auch im Einzelspieler. Beim ersten
 ## Spieler lädt er die Packs und legt die Gegenstände in die Welt. Pro
 ## Physik-Tick (60 Hz) wendet er die zuletzt erhaltenen Eingaben an (Bewegung,
-## Essen), lässt die Bedürfnisse sinken, veröffentlicht `core:tick` auf dem
+## Essen, Tagebuch), lässt Bedürfnisse sinken und Tinte verblassen, veröffentlicht `core:tick` auf dem
 ## Ereignis-Bus und schickt jedem Spieler einen Snapshot.
 
 ## Ereignis pro Takt. Nutzdaten: {"tick": int, "delta": float}.
@@ -30,6 +30,9 @@ var load_report: PackLoader.Report
 
 var _world: WorldState
 var _needs: NeedSystem
+var _journal: JournalSystem
+## Vergangene Spielstunden seit Serverstart.
+var _game_hours: float = 0.0
 var _tick: int = 0
 var _next_player_id: int = 1
 var _players: Dictionary = {}       # player_id -> PlayerState
@@ -49,6 +52,11 @@ func _physics_process(delta: float) -> void:
 ## Aktueller Takt seit Serverstart.
 func current_tick() -> int:
 	return _tick
+
+
+## Vergangene Spielstunden seit Serverstart.
+func game_hours() -> float:
+	return _game_hours
 
 
 ## Meldet einen Spieler an und gibt die Begrüßung für den Client zurück.
@@ -86,6 +94,7 @@ func _ensure_world() -> void:
 	for error: String in load_report.errors:
 		push_warning(error)
 	_needs = NeedSystem.new(registry, events)
+	_journal = JournalSystem.new(events)
 	_world = WorldState.new(world_seed)
 	_world.place_items(registry)
 
@@ -106,6 +115,7 @@ func receive_input(player_id: int, data: Dictionary) -> void:
 ## Ein Simulationsschritt. Öffentlich, damit Tests den Takt selbst führen können.
 func tick(delta: float) -> void:
 	_tick += 1
+	_game_hours += WorldClock.to_game_hours(delta)
 	for player_id: int in _players:
 		var state: PlayerState = _players[player_id]
 		var input: PlayerInput = _inputs[player_id]
@@ -115,6 +125,7 @@ func tick(delta: float) -> void:
 		input.jump = false             # verbraucht
 		input.interact_target = ""     # verbraucht
 		_needs.update(player_id, state, delta)
+		_journal.update(state, delta)
 	events.publish(EVENT_TICK, {"tick": _tick, "delta": delta})
 	var world_items: Array[Dictionary] = _world.items()
 	for player_id: int in _players:
@@ -136,6 +147,8 @@ func _try_eat(player_id: int, state: PlayerState, placement_id: String) -> void:
 	for need_id: String in satisfies:
 		_needs.satisfy(state, need_id, satisfies[need_id])
 	_world.remove_item(placement_id)
+	if item.has("journal_on_eat"):
+		_journal.write(player_id, state, item["journal_on_eat"], _game_hours, placement_id)
 	events.publish(EVENT_ITEM_EATEN, {"player_id": player_id, "item": placement["item"], "placement": placement_id})
 
 
@@ -164,4 +177,5 @@ func get_player_state(player_id: int) -> PlayerState:
 	copy.yaw = state.yaw
 	copy.on_floor = state.on_floor
 	copy.needs = state.needs.duplicate()
+	copy.journal = state.journal.duplicate(true)
 	return copy

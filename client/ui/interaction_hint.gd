@@ -32,7 +32,7 @@ func show_focus(placement_id: String, definition: Dictionary) -> void:
 		return
 	var item_name: String = definition.get("name", "?")
 	if definition.get("edible", false):
-		_label.text = "[%s] %s essen" % [_key_for("interact"), item_name]
+		_label.text = "[%s] %s essen" % [key_for("interact"), item_name]
 	else:
 		_label.text = item_name
 	_label.visible = true
@@ -51,7 +51,7 @@ func _notification(what: int) -> void:
 
 
 ## Name der ersten Tastaturbelegung einer Aktion, im aktuellen Tastaturlayout.
-static func _key_for(action: StringName) -> String:
+static func key_for(action: StringName) -> String:
 	for event: InputEvent in InputMap.action_get_events(action):
 		if event is InputEventKey:
 			var key_event: InputEventKey = event

@@ -128,3 +128,11 @@ func test_real_apple_comes_from_the_pack() -> void:
 	check(apple.get("satisfies") == {"inkora:satiety": 20.0}, "Apfel füllt die Sättigung um 20")
 	check(ResourceLoader.exists(apple.get("visual", "")), "Apfel-Grafik existiert")
 	check(registry.ids(InkoraApi.CATEGORY_WORLD_ITEMS).size() >= 1, "mindestens ein Apfel liegt im Tal")
+
+
+func test_journal_text_is_loaded_and_checked() -> void:
+	var setup: Array = _load()
+	var berry: Dictionary = (setup[0] as Registry).get_entry(InkoraApi.CATEGORY_ITEMS, "base:berry")
+	check(berry.get("journal_on_eat") == "Eine Beere, sauer.", "Tagebuchtext übernommen")
+	check(_error_for(setup[1], "bad_journal").contains("nicht essbar"),
+		"Tagebuchtext an nicht Essbarem abgelehnt")

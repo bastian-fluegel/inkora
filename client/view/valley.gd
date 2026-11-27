@@ -10,6 +10,7 @@ extends Node3D
 @onready var _needs_panel: NeedsPanel = $UI/NeedsPanel
 @onready var _world_items: WorldItemsView = $WorldItems
 @onready var _hint: InteractionHint = $UI/InteractionHint
+@onready var _journal: JournalPanel = $UI/JournalPanel
 
 
 func _ready() -> void:
@@ -24,3 +25,4 @@ func _ready() -> void:
 	_player.setup(connection, _input, _world_items, welcome)
 	_player.focus_changed.connect(_hint.show_focus)
 	_needs_panel.setup(welcome["needs"], connection)
+	_journal.setup(connection)

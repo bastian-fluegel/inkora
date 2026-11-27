@@ -13,5 +13,6 @@ static func to_dict(tick: int, player_id: int, state: PlayerState, world_items: 
 		"velocity": state.velocity,
 		"on_floor": state.on_floor,
 		"needs": state.needs.duplicate(),
+		"journal": state.journal.duplicate(true),
 		"world_items": world_items.duplicate(true),
 	}
