@@ -21,6 +21,7 @@ Inkora ist ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (First-Person, 
 
 ## Technik
 - Godot 4, **GDScript** (ADR-002). Statische Typen verwenden (`var hunger: float`).
+- Renderer **Compatibility** (ADR-003): kein volumetrischer Nebel, keine Bildschirm-Effekte; der Stil entsteht im Material-Shader.
 - Bezeichner nach dem GDScript-Styleguide auf Englisch (`snake_case`, Klassen `PascalCase`), Kommentare und Spieltexte auf Deutsch.
 - Datendateien als JSON.
 
