@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://client/view/terrain_view.gd" id="2_terrain"]
 [ext_resource type="PackedScene" path="res://client/view/first_person_player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://client/input/input_collector.gd" id="4_input"]
+[ext_resource type="Script" path="res://client/ui/needs_panel.gd" id="5_needs"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_paper"]
 sky_top_color = Color(0.62, 0.69, 0.79, 1)
@@ -48,3 +49,13 @@ script = ExtResource("2_terrain")
 script = ExtResource("4_input")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="NeedsPanel" type="PanelContainer" parent="UI"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 384.0
+offset_bottom = 64.0
+mouse_filter = 2
+script = ExtResource("5_needs")

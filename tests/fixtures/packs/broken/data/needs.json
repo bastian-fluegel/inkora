@@ -1,0 +1,1 @@
+[{"id": "broken:ok", "name": "Gut", "max": 10, "start": 5, "decay_per_hour": 1, "critical_below": 1}, {"id": "broken:bad", "name": "Schlecht", "max": 10, "start": 50, "decay_per_hour": 1, "critical_below": 1}]

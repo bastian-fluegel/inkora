@@ -9,3 +9,5 @@ var velocity: Vector3 = Vector3.ZERO
 ## Gierwinkel aus der letzten Eingabe, bestimmt die Laufrichtung.
 var yaw: float = 0.0
 var on_floor: bool = false
+## Bedürfnisse: ID (pack:name) -> aktueller Wert.
+var needs: Dictionary = {}

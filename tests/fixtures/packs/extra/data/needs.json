@@ -1,0 +1,1 @@
+[{"id": "extra:warmth", "name": "Wärme", "max": 100, "start": 100, "decay_per_hour": 1, "critical_below": 30}]

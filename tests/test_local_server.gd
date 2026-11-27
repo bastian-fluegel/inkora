@@ -61,11 +61,31 @@ func test_forged_fields_are_ignored() -> void:
 		"position": Vector3(0.0, 500.0, 0.0),
 		"velocity": Vector3(0.0, 100.0, 0.0),
 		"on_floor": false,
+		"needs": {"inkora:satiety": 100.0},
 	})
 	server.tick(DELTA)
 	var state: PlayerState = server.get_player_state(setup[2])
 	check(state.position.y < 50.0, "Position lässt sich nicht setzen")
 	check(state.velocity.y < 1.0, "Geschwindigkeit lässt sich nicht setzen")
+	check(state.needs["inkora:satiety"] < 80.0, "Bedürfnisse lassen sich nicht setzen")
+	server.free()
+
+
+func test_needs_come_from_pack_and_sink_per_tick() -> void:
+	var server := LocalServer.new()
+	var connection := LocalConnection.new(server)
+	var welcome: Dictionary = connection.join()
+	connection.snapshot_received.connect(_record)
+	var definitions: Array = welcome["needs"]
+	check(definitions.size() == 1 and definitions[0]["id"] == "inkora:satiety",
+		"Begrüßung nennt die Sättigung aus dem Pack")
+	check((welcome["snapshot"] as Dictionary)["needs"] == {"inkora:satiety": 80.0},
+		"Startwert 80 aus needs.json")
+	for i: int in range(60):
+		server.tick(1.0)  # 60 Sekunden echte Zeit = 1 Spielstunde
+	var value: float = _snapshots[-1]["needs"]["inkora:satiety"]
+	check(is_equal_approx(value, 76.0), "nach 1 Spielstunde 4 weniger (war %.3f)" % value)
+	check(server.load_report.errors.is_empty(), "Basisspiel lädt ohne Fehler")
 	server.free()
 
 

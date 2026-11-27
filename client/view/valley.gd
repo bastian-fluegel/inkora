@@ -7,6 +7,7 @@ extends Node3D
 @onready var _terrain_view: TerrainView = $Terrain
 @onready var _player: FirstPersonPlayer = $Player
 @onready var _input: InputCollector = $Input
+@onready var _needs_panel: NeedsPanel = $UI/NeedsPanel
 
 
 func _ready() -> void:
@@ -18,3 +19,4 @@ func _ready() -> void:
 	var welcome: Dictionary = connection.join()
 	_terrain_view.build(ValleyTerrain.new(welcome["world_seed"]))
 	_player.setup(connection, _input, welcome)
+	_needs_panel.setup(welcome["needs"], connection)

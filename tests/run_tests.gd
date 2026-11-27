@@ -17,7 +17,9 @@ class ErrorCounter:
 	func _log_error(_function: String, _file: String, _line: int, _code: String,
 			_rationale: String, _editor_notify: bool, _error_type: int,
 			_script_backtraces: Array[ScriptBacktrace]) -> void:
-		count += 1
+		# Warnungen sind erlaubt; Fehler, Skript- und Shader-Fehler nicht.
+		if _error_type != ERROR_TYPE_WARNING:
+			count += 1
 
 
 func _initialize() -> void:

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "inkora:satiety",
+    "name": "Sättigung",
+    "max": 100,
+    "start": 80,
+    "decay_per_hour": 4,
+    "critical_below": 20
+  }
+]

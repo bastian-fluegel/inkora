@@ -1,0 +1,1 @@
+[{"id": "base:thirst", "name": "Durst gestillt", "max": 50, "start": 40, "decay_per_hour": 10, "critical_below": 10}]

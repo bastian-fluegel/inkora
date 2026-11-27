@@ -11,4 +11,5 @@ static func to_dict(tick: int, player_id: int, state: PlayerState) -> Dictionary
 		"position": state.position,
 		"velocity": state.velocity,
 		"on_floor": state.on_floor,
+		"needs": state.needs.duplicate(),
 	}
