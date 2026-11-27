@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://client/view/first_person_player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://client/input/input_collector.gd" id="4_input"]
 [ext_resource type="Script" path="res://client/ui/needs_panel.gd" id="5_needs"]
+[ext_resource type="Script" path="res://client/view/world_items_view.gd" id="6_items"]
+[ext_resource type="Script" path="res://client/ui/interaction_hint.gd" id="7_hint"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_paper"]
 sky_top_color = Color(0.62, 0.69, 0.79, 1)
@@ -48,9 +50,22 @@ script = ExtResource("2_terrain")
 [node name="Input" type="Node" parent="."]
 script = ExtResource("4_input")
 
+[node name="WorldItems" type="Node3D" parent="."]
+script = ExtResource("6_items")
+
 [node name="Player" parent="." instance=ExtResource("3_player")]
 
 [node name="UI" type="CanvasLayer" parent="."]
+
+[node name="InteractionHint" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_hint")
 
 [node name="NeedsPanel" type="PanelContainer" parent="UI"]
 offset_left = 24.0

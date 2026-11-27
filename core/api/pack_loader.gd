@@ -51,7 +51,7 @@ static func load_packs(root: String, registry: Registry) -> Report:
 			report.errors.append("Pack „%s“ abgelehnt: Abhängigkeit fehlt oder wurde abgelehnt: %s"
 				% [pack_id, ", ".join(rejected)])
 			continue
-		var data: Variant = _read_pack_data(root.path_join(pack_id), pack_id, report)
+		var data: Variant = _read_pack_data(root.path_join(pack_id), pack_id, report, registry)
 		if data == null:
 			continue
 		var entries: Dictionary = data
@@ -119,50 +119,85 @@ static func _load_order(manifests: Dictionary, report: Report) -> PackedStringAr
 
 ## Liest alle Datendateien eines Packs. Gibt {Kategorie: [Definitionen]} zurück,
 ## oder null mit Fehler im Bericht, wenn etwas ungültig ist.
-static func _read_pack_data(pack_path: String, pack_id: String, report: Report) -> Variant:
-	var entries: Dictionary = {}
+static func _read_pack_data(pack_path: String, pack_id: String, report: Report, registry: Registry) -> Variant:
+	var raw_by_category: Dictionary = {}
 	var data_path: String = pack_path.path_join(DATA_DIR)
-	if not DirAccess.dir_exists_absolute(data_path):
-		return entries
-	var files: PackedStringArray = DirAccess.get_files_at(data_path)
-	files.sort()
-	for file: String in files:
-		if not file.ends_with(".json"):
-			continue
-		var category := StringName(file.get_basename())
-		if category != InkoraApi.CATEGORY_NEEDS:
-			report.notes.append("Pack „%s“: Kategorie „%s“ wird noch nicht unterstützt, übersprungen"
-				% [pack_id, category])
-			continue
-		var parsed: Variant = _read_json(data_path.path_join(file), report, pack_id)
-		if parsed == null:
-			return null
-		if not parsed is Array:
-			report.errors.append("Pack „%s“ abgelehnt: %s muss eine Liste sein" % [pack_id, file])
-			return null
-		var definitions: Array[Dictionary] = []
-		for raw: Variant in parsed:
-			var result: Variant = _check_need(raw, pack_id)
-			if result is String:
-				report.errors.append("Pack „%s“ abgelehnt: %s: %s" % [pack_id, file, result])
+	if DirAccess.dir_exists_absolute(data_path):
+		var files: PackedStringArray = DirAccess.get_files_at(data_path)
+		files.sort()
+		for file: String in files:
+			if not file.ends_with(".json"):
+				continue
+			var category := StringName(file.get_basename())
+			if not InkoraApi.CATEGORY_ORDER.has(category):
+				report.notes.append("Pack „%s“: Kategorie „%s“ wird noch nicht unterstützt, übersprungen"
+					% [pack_id, category])
+				continue
+			var parsed: Variant = _read_json(data_path.path_join(file), report, pack_id)
+			if parsed == null:
 				return null
-			definitions.append(result)
+			if not parsed is Array:
+				report.errors.append("Pack „%s“ abgelehnt: %s muss eine Liste sein" % [pack_id, file])
+				return null
+			raw_by_category[category] = parsed
+
+	var entries: Dictionary = {}  # Kategorie -> Array[Dictionary]
+	var known := func(category: StringName, id: String) -> bool:
+		if registry.has_entry(category, id):
+			return true
+		for definition: Dictionary in entries.get(category, []):
+			if definition["id"] == id:
+				return true
+		return false
+	var context := {"pack_id": pack_id, "pack_path": pack_path, "known": known, "report": report}
+
+	for category: StringName in InkoraApi.CATEGORY_ORDER:
+		if not raw_by_category.has(category):
+			continue
+		var definitions: Array[Dictionary] = []
 		entries[category] = definitions
+		for raw: Variant in raw_by_category[category]:
+			var result: Variant = _check_entry(category, raw, context)
+			if result is String:
+				report.errors.append("Pack „%s“ abgelehnt: %s.json: %s" % [pack_id, category, result])
+				return null
+			for definition: Dictionary in definitions:
+				if definition["id"] == result["id"]:
+					report.errors.append("Pack „%s“ abgelehnt: %s.json: ID %s doppelt"
+						% [pack_id, category, result["id"]])
+					return null
+			definitions.append(result)
 	return entries
 
 
-## Prüft eine Bedürfnis-Definition. Gibt die bereinigte Definition zurück
+## Prüft einen Eintrag einer Kategorie. Gibt die bereinigte Definition zurück
 ## oder einen Text mit dem Fehler.
-static func _check_need(raw: Variant, pack_id: String) -> Variant:
+static func _check_entry(category: StringName, raw: Variant, context: Dictionary) -> Variant:
 	if not raw is Dictionary:
 		return "Eintrag ist kein Objekt"
 	var data: Dictionary = raw
-	var id_problem: String = _check_id(data.get("id"), pack_id)
+	var id_problem: String = _check_id(data.get("id"), context["pack_id"])
 	if not id_problem.is_empty():
 		return id_problem
+	var result: Variant
+	match category:
+		InkoraApi.CATEGORY_NEEDS:
+			result = _check_need(data)
+		InkoraApi.CATEGORY_ITEMS:
+			result = _check_item(data, context)
+		InkoraApi.CATEGORY_WORLD_ITEMS:
+			result = _check_world_item(data, context)
+	if result is Dictionary:
+		_note_unknown_fields(data, result, category, context)
+	return result
+
+
+## Bedürfnis (ADR-005).
+static func _check_need(data: Dictionary) -> Variant:
 	var id: String = data["id"]
-	if not data.get("name") is String or (data["name"] as String).strip_edges().is_empty():
-		return "%s: „name“ fehlt" % id
+	var name_problem: String = _check_name(data, id)
+	if not name_problem.is_empty():
+		return name_problem
 	for field: String in ["max", "start", "decay_per_hour", "critical_below"]:
 		if not _is_number(data.get(field)) or float(data[field]) < 0.0:
 			return "%s: „%s“ muss eine Zahl ≥ 0 sein" % [id, field]
@@ -181,6 +216,80 @@ static func _check_need(raw: Variant, pack_id: String) -> Variant:
 		"decay_per_hour": float(data["decay_per_hour"]),
 		"critical_below": float(data["critical_below"]),
 	}
+
+
+## Gegenstand (ADR-006).
+static func _check_item(data: Dictionary, context: Dictionary) -> Variant:
+	var id: String = data["id"]
+	var name_problem: String = _check_name(data, id)
+	if not name_problem.is_empty():
+		return name_problem
+
+	var satisfies: Dictionary = {}
+	var raw_satisfies: Variant = data.get("satisfies", {})
+	if not raw_satisfies is Dictionary:
+		return "%s: „satisfies“ muss ein Objekt sein (Bedürfnis-ID → Menge)" % id
+	var known: Callable = context["known"]
+	for need_id: Variant in raw_satisfies:
+		if not need_id is String or not known.call(InkoraApi.CATEGORY_NEEDS, need_id):
+			return "%s: Bedürfnis „%s“ ist unbekannt" % [id, need_id]
+		var amount: Variant = raw_satisfies[need_id]
+		if not _is_number(amount) or float(amount) <= 0.0:
+			return "%s: Menge für „%s“ muss eine Zahl > 0 sein" % [id, need_id]
+		satisfies[need_id] = float(amount)
+
+	var visual: Variant = data.get("visual")
+	if not visual is String or (visual as String).is_empty():
+		return "%s: „visual“ fehlt" % id
+	var relative: String = visual
+	if relative.contains("..") or relative.contains("://") or relative.begins_with("/"):
+		return "%s: „visual“ muss ein Pfad im eigenen Pack sein" % id
+	if not ["tscn", "glb", "gltf"].has(relative.get_extension().to_lower()):
+		return "%s: „visual“ muss eine .tscn-, .glb- oder .gltf-Datei sein" % id
+	var visual_path: String = (context["pack_path"] as String).path_join(relative)
+	if not ResourceLoader.exists(visual_path):
+		return "%s: Grafik %s nicht gefunden" % [id, relative]
+
+	return {
+		"id": id,
+		"name": (data["name"] as String).strip_edges(),
+		"satisfies": satisfies,
+		"visual": visual_path,
+	}
+
+
+## Platzierung eines Gegenstands im Tal (ADR-006).
+static func _check_world_item(data: Dictionary, context: Dictionary) -> Variant:
+	var id: String = data["id"]
+	var item: Variant = data.get("item")
+	var known: Callable = context["known"]
+	if not item is String or not known.call(InkoraApi.CATEGORY_ITEMS, item):
+		return "%s: Gegenstand „%s“ ist unbekannt" % [id, item]
+	var limit: float = ValleyTerrain.SIZE * 0.5
+	for field: String in ["x", "z"]:
+		if not _is_number(data.get(field)) or absf(float(data[field])) > limit:
+			return "%s: „%s“ muss eine Zahl zwischen -%d und %d sein" % [id, field, limit, limit]
+	return {
+		"id": id,
+		"item": item,
+		"x": float(data["x"]),
+		"z": float(data["z"]),
+	}
+
+
+static func _check_name(data: Dictionary, id: String) -> String:
+	if not data.get("name") is String or (data["name"] as String).strip_edges().is_empty():
+		return "%s: „name“ fehlt" % id
+	return ""
+
+
+## Felder, die der Kern nicht kennt, stehen als Hinweis im Bericht.
+static func _note_unknown_fields(data: Dictionary, result: Dictionary, category: StringName, context: Dictionary) -> void:
+	var report: Report = context["report"]
+	for field: Variant in data:
+		if not result.has(field):
+			report.notes.append("Pack „%s“: %s.json: Feld „%s“ bei %s wird noch nicht unterstützt, ignoriert"
+				% [context["pack_id"], category, field, data["id"]])
 
 
 ## IDs: `pack:name`, Namensraum = eigenes Pack, Name aus a–z, 0–9, _.

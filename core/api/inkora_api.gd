@@ -10,3 +10,8 @@ const VERSION: int = 1
 
 ## Datenkategorien, die der Kern versteht (Dateiname in `data/` ohne `.json`).
 const CATEGORY_NEEDS: StringName = &"needs"
+const CATEGORY_ITEMS: StringName = &"items"
+const CATEGORY_WORLD_ITEMS: StringName = &"world_items"
+
+## Reihenfolge, in der Kategorien geprüft werden: Spätere dürfen auf frühere verweisen.
+const CATEGORY_ORDER: Array[StringName] = [CATEGORY_NEEDS, CATEGORY_ITEMS, CATEGORY_WORLD_ITEMS]

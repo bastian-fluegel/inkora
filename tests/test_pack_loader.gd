@@ -81,3 +81,50 @@ func test_real_base_game_loads_without_errors() -> void:
 	check(report.errors.is_empty(), "keine Fehler im Basisspiel: %s" % [report.errors])
 	check(report.loaded.has("inkora"), "inkora geladen")
 	check(registry.has_entry(InkoraApi.CATEGORY_NEEDS, "inkora:satiety"), "Sättigung kommt aus dem Pack")
+
+
+func test_items_and_placements_are_registered() -> void:
+	var registry: Registry = _load()[0]
+	check(registry.ids(InkoraApi.CATEGORY_ITEMS) == PackedStringArray(["base:berry", "base:stone", "extra:tea"]),
+		"Gegenstände der gültigen Packs sind da")
+	var berry: Dictionary = registry.get_entry(InkoraApi.CATEGORY_ITEMS, "base:berry")
+	check(berry.get("satisfies") == {"base:thirst": 15.0}, "satisfies übernommen")
+	check(berry.get("visual") == FIXTURES + "base/visuals/thing.tscn", "Grafikpfad im Pack aufgelöst")
+	check(registry.ids(InkoraApi.CATEGORY_WORLD_ITEMS).size() == 3, "drei Platzierungen aus base")
+
+
+func test_items_may_use_needs_of_dependencies() -> void:
+	var registry: Registry = _load()[0]
+	var tea: Dictionary = registry.get_entry(InkoraApi.CATEGORY_ITEMS, "extra:tea")
+	check(tea.get("satisfies", {}).has("base:thirst"), "extra nutzt das Bedürfnis aus base")
+
+
+func test_item_problems_are_rejected() -> void:
+	var report: PackLoader.Report = _load()[1]
+	check(_error_for(report, "bad_item_need").contains("nowhere:hunger"), "unbekanntes Bedürfnis genannt")
+	check(_error_for(report, "bad_item_visual").contains("eigenen Pack"), "Grafik außerhalb des Packs abgelehnt")
+	check(_error_for(report, "missing_visual").contains("nicht gefunden"), "fehlende Grafik abgelehnt")
+
+
+func test_placement_problems_are_rejected() -> void:
+	var report: PackLoader.Report = _load()[1]
+	check(_error_for(report, "bad_placement").contains("bad_placement:ghost"), "unbekannter Gegenstand genannt")
+	check(not _error_for(report, "far_placement").is_empty(), "Platzierung außerhalb des Tals abgelehnt")
+
+
+func test_unknown_fields_are_noted() -> void:
+	var report: PackLoader.Report = _load()[1]
+	var noted: bool = false
+	for note: String in report.notes:
+		noted = noted or (note.contains("color") and note.contains("base:berry"))
+	check(noted, "unbekanntes Feld als Hinweis vermerkt")
+
+
+func test_real_apple_comes_from_the_pack() -> void:
+	var registry := Registry.new()
+	var report: PackLoader.Report = PackLoader.load_packs("res://packs/", registry)
+	check(report.errors.is_empty(), "keine Fehler: %s" % [report.errors])
+	var apple: Dictionary = registry.get_entry(InkoraApi.CATEGORY_ITEMS, "inkora:apple")
+	check(apple.get("satisfies") == {"inkora:satiety": 20.0}, "Apfel füllt die Sättigung um 20")
+	check(ResourceLoader.exists(apple.get("visual", "")), "Apfel-Grafik existiert")
+	check(registry.ids(InkoraApi.CATEGORY_WORLD_ITEMS).size() >= 1, "mindestens ein Apfel liegt im Tal")

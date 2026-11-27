@@ -2,8 +2,10 @@
   {
     "id": "inkora:apple",
     "name": "Apfel",
-    "category": "food",
-    "food": 20,
+    "satisfies": {
+      "inkora:satiety": 20
+    },
+    "visual": "visuals/apple.tscn",
     "spoils_after_days": 3
   }
 ]

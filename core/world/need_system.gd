@@ -41,6 +41,14 @@ func definitions_for_client() -> Array[Dictionary]:
 	return result
 
 
+## Füllt ein Bedürfnis um `amount` auf, höchstens bis zum Höchstwert.
+func satisfy(state: PlayerState, need_id: String, amount: float) -> void:
+	var definition: Dictionary = _registry.get_entry(InkoraApi.CATEGORY_NEEDS, need_id)
+	if definition.is_empty() or not state.needs.has(need_id):
+		return
+	state.needs[need_id] = clampf(state.needs[need_id] + amount, 0.0, float(definition["max"]))
+
+
 ## Lässt die Bedürfnisse eines Spielers um `seconds` echte Zeit sinken.
 func update(player_id: int, state: PlayerState, seconds: float) -> void:
 	var hours: float = WorldClock.to_game_hours(seconds)

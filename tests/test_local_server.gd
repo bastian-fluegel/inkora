@@ -145,3 +145,74 @@ func _scripts_in(dir_path: String) -> PackedStringArray:
 	for sub: String in DirAccess.get_directories_at(dir_path):
 		result.append_array(_scripts_in(dir_path + sub + "/"))
 	return result
+
+
+## Server mit dem sauberen Test-Pack (nur base): Spieler startet bei (0, 40), base:berry_here
+## liegt 1 m davor, base:berry_far weit weg, base:stone_here ist nicht essbar.
+func _start_with_fixtures() -> Array:
+	var server := LocalServer.new()
+	server.packs_root = "res://tests/fixtures/server_packs/"
+	var connection := LocalConnection.new(server)
+	var welcome: Dictionary = connection.join()
+	connection.snapshot_received.connect(_record)
+	return [server, connection, welcome]
+
+
+func _placement_ids(snapshot: Dictionary) -> Array:
+	return (snapshot["world_items"] as Array).map(func(p: Dictionary) -> String: return p["id"])
+
+
+func test_welcome_lists_items_and_placements() -> void:
+	var setup: Array = _start_with_fixtures()
+	var welcome: Dictionary = setup[2]
+	var items: Array = welcome["items"]
+	var berry: Dictionary = items.filter(func(i: Dictionary) -> bool: return i["id"] == "base:berry")[0]
+	check(berry["edible"] == true and berry["name"] == "Beere", "Beere als essbar gemeldet")
+	check(berry["visual"].ends_with("thing.tscn"), "Grafikpfad dabei")
+	check(not berry.has("satisfies"), "Wirkung bleibt im Server")
+	check(_placement_ids(welcome["snapshot"]).has("base:berry_here"), "Platzierung im ersten Snapshot")
+	(setup[0] as LocalServer).free()
+
+
+func test_eating_fills_need_and_removes_placement() -> void:
+	var setup: Array = _start_with_fixtures()
+	var server: LocalServer = setup[0]
+	var connection: LocalConnection = setup[1]
+	var eaten: Array[Dictionary] = []
+	server.events.subscribe(LocalServer.EVENT_ITEM_EATEN, func(p: Dictionary) -> void: eaten.append(p))
+	connection.send_input({"interact_target": "base:berry_here"})
+	server.tick(DELTA)
+	var thirst: float = server.get_player_state(1).needs["base:thirst"]
+	check(thirst > 49.0 and thirst <= 50.0, "40 + 15, gedeckelt bei max 50 (war %.2f)" % thirst)
+	check(not _placement_ids(_snapshots[-1]).has("base:berry_here"), "Beere ist weg")
+	check(eaten.size() == 1 and eaten[0]["placement"] == "base:berry_here" and eaten[0]["item"] == "base:berry",
+		"core:item_eaten mit Platzierung und Gegenstand")
+	server.free()
+
+
+func test_eating_is_refused_when_out_of_reach_unknown_or_inedible() -> void:
+	var setup: Array = _start_with_fixtures()
+	var server: LocalServer = setup[0]
+	var connection: LocalConnection = setup[1]
+	for target: String in ["base:berry_far", "base:nothing", "base:stone_here"]:
+		connection.send_input({"interact_target": target})
+		server.tick(DELTA)
+	var thirst: float = server.get_player_state(1).needs["base:thirst"]
+	check(thirst < 40.0, "kein Bedürfnis aufgefüllt (war %.2f)" % thirst)
+	var ids: Array = _placement_ids(_snapshots[-1])
+	check(ids.has("base:berry_far") and ids.has("base:stone_here"), "nichts entfernt")
+	server.free()
+
+
+func test_eaten_item_cannot_be_eaten_twice() -> void:
+	var setup: Array = _start_with_fixtures()
+	var server: LocalServer = setup[0]
+	var connection: LocalConnection = setup[1]
+	connection.send_input({"interact_target": "base:berry_here"})
+	server.tick(DELTA)
+	server.tick(60.0 * 60.0)  # eine Spielstunde später: -10 Durst
+	var before: float = server.get_player_state(1).needs["base:thirst"]
+	connection.send_input({"interact_target": "base:berry_here"})
+	server.tick(DELTA)
+	check(server.get_player_state(1).needs["base:thirst"] <= before, "zweites Essen wirkt nicht")
+	server.free()

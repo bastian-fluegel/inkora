@@ -19,6 +19,7 @@ Ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (Arbeitstitel). Godot 4 + 
 | Umschauen | Maus oder Pfeiltasten | rechter Stick |
 | Springen | Leertaste | A |
 | Rennen | Umschalt | linken Stick drücken |
+| Interagieren (z. B. Apfel essen) | E | X |
 | Maus freigeben / einfangen | Esc / Linksklick | – |
 
 ## Tests

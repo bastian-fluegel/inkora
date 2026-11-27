@@ -1,0 +1,7 @@
+[
+  { "id": "inkora:apple_near_start", "item": "inkora:apple", "x": 1.5, "z": 35.0 },
+  { "id": "inkora:apple_by_the_hollow", "item": "inkora:apple", "x": -7.0, "z": 27.0 },
+  { "id": "inkora:apple_on_the_rise", "item": "inkora:apple", "x": 11.0, "z": 19.0 },
+  { "id": "inkora:apple_in_the_middle", "item": "inkora:apple", "x": -3.0, "z": 6.0 },
+  { "id": "inkora:apple_far_side", "item": "inkora:apple", "x": 14.0, "z": -22.0 }
+]

@@ -38,13 +38,16 @@ func _process(delta: float) -> void:
 
 
 ## Baut die Eingabe für den nächsten Server-Takt. Im Physik-Tick aufrufen:
-## Dann zählt ein Tastendruck für Springen genau einmal.
-func collect() -> PlayerInput:
+## Dann zählt ein Tastendruck für Springen und Interagieren genau einmal.
+## `focused_target` ist die Platzierung im Blick ("" = nichts).
+func collect(focused_target: String = "") -> PlayerInput:
 	var input := PlayerInput.new()
 	input.move = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	input.yaw = yaw
 	input.sprint = Input.is_action_pressed("sprint")
 	input.jump = Input.is_action_just_pressed("jump")
+	if Input.is_action_just_pressed("interact"):
+		input.interact_target = focused_target
 	return input
 
 

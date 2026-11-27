@@ -1,0 +1,1 @@
+[{"id": "extra:tea", "name": "Tee", "satisfies": {"base:thirst": 5, "extra:warmth": 10}, "visual": "visuals/cup.tscn"}]

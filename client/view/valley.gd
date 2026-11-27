@@ -8,6 +8,8 @@ extends Node3D
 @onready var _player: FirstPersonPlayer = $Player
 @onready var _input: InputCollector = $Input
 @onready var _needs_panel: NeedsPanel = $UI/NeedsPanel
+@onready var _world_items: WorldItemsView = $WorldItems
+@onready var _hint: InteractionHint = $UI/InteractionHint
 
 
 func _ready() -> void:
@@ -18,5 +20,7 @@ func _ready() -> void:
 	var connection := LocalConnection.new(server)
 	var welcome: Dictionary = connection.join()
 	_terrain_view.build(ValleyTerrain.new(welcome["world_seed"]))
-	_player.setup(connection, _input, welcome)
+	_world_items.setup(welcome["items"], welcome["snapshot"], connection)
+	_player.setup(connection, _input, _world_items, welcome)
+	_player.focus_changed.connect(_hint.show_focus)
 	_needs_panel.setup(welcome["needs"], connection)

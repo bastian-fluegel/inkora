@@ -12,6 +12,11 @@ var yaw: float = 0.0
 ## Springen wurde seit der letzten Eingabe angefordert.
 var jump: bool = false
 var sprint: bool = false
+## Platzierungs-ID des Gegenstands, mit dem interagiert werden soll, sonst "".
+## Nur ein Vorschlag: Der Server prüft Existenz und Reichweite (ADR-006).
+var interact_target: String = ""
+
+const MAX_ID_LENGTH: int = 128
 
 
 func to_dict() -> Dictionary:
@@ -20,6 +25,7 @@ func to_dict() -> Dictionary:
 		"yaw": yaw,
 		"jump": jump,
 		"sprint": sprint,
+		"interact_target": interact_target,
 	}
 
 
@@ -34,6 +40,9 @@ static func from_dict(data: Dictionary) -> PlayerInput:
 	# Nur echte bools zählen; Text oder Zahlen gelten als „nein“.
 	input.jump = _as_bool(data.get("jump", false))
 	input.sprint = _as_bool(data.get("sprint", false))
+	var raw_target: Variant = data.get("interact_target", "")
+	if raw_target is String and (raw_target as String).length() <= MAX_ID_LENGTH:
+		input.interact_target = raw_target
 	return input
 
 
