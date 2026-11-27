@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://client/view/valley.gd" id="1_valley"]
 [ext_resource type="Script" path="res://client/view/terrain_view.gd" id="2_terrain"]
 [ext_resource type="PackedScene" path="res://client/view/first_person_player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://client/input/input_collector.gd" id="4_input"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_paper"]
 sky_top_color = Color(0.62, 0.69, 0.79, 1)
@@ -40,7 +41,10 @@ light_energy = 0.5
 shadow_enabled = true
 directional_shadow_max_distance = 120.0
 
-[node name="Terrain" type="StaticBody3D" parent="."]
+[node name="Terrain" type="Node3D" parent="."]
 script = ExtResource("2_terrain")
+
+[node name="Input" type="Node" parent="."]
+script = ExtResource("4_input")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]

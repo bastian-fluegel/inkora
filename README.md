@@ -23,8 +23,9 @@ Ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (Arbeitstitel). Godot 4 + 
 
 ## Tests
 ```bash
-godot --headless --path . --script res://tests/test_valley_terrain.gd
+godot --headless --path . --script res://tests/run_tests.gd
 ```
+Der Runner führt alle `tests/test_*.gd` aus (Methoden `test_*`, Basis `TestCase`). Exit-Code 0 heißt alles grün; Skriptfehler im Log zählen als Fehler.
 
 ## Addons
 Spiel-Addons liegen in `packs/`. Das Basisspiel ist selbst ein Addon: `packs/inkora/`.

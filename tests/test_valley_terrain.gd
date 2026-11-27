@@ -1,33 +1,34 @@
-extends SceneTree
-## Prüft das Höhenfeld des Tals.
-## Aufruf: godot --headless --script res://tests/test_valley_terrain.gd
+extends TestCase
+## Höhenfeld des Tals.
+
+const HALF: float = ValleyTerrain.SIZE * 0.5
 
 
-func _init() -> void:
-	var failures: int = 0
+func test_same_seed_same_valley() -> void:
 	var a := ValleyTerrain.new(1)
 	var b := ValleyTerrain.new(1)
-	var other := ValleyTerrain.new(2)
-	var half: float = ValleyTerrain.SIZE * 0.5
-
-	failures += _check(is_equal_approx(a.height_at(12.3, -45.6), b.height_at(12.3, -45.6)),
+	check(is_equal_approx(a.height_at(12.3, -45.6), b.height_at(12.3, -45.6)),
 		"gleicher Seed ergibt dieselbe Höhe")
-	failures += _check(not is_equal_approx(a.height_at(12.3, -45.6), other.height_at(12.3, -45.6)),
+
+
+func test_other_seed_other_valley() -> void:
+	var a := ValleyTerrain.new(1)
+	var other := ValleyTerrain.new(2)
+	check(not is_equal_approx(a.height_at(12.3, -45.6), other.height_at(12.3, -45.6)),
 		"anderer Seed ergibt ein anderes Tal")
-	failures += _check(a.height_at(half, 0.0) > a.height_at(0.0, 0.0) + 40.0,
-		"Talwand quer zur Achse liegt deutlich über dem Talboden")
-	failures += _check(a.height_at(0.0, half) > a.height_at(0.0, 0.0) + 40.0,
-		"Talende liegt deutlich über dem Talboden")
-	failures += _check(absf(a.height_at(0.0, 0.0)) < 5.0,
-		"Talboden in der Mitte liegt nahe Höhe 0")
-
-	if failures == 0:
-		print("OK: test_valley_terrain")
-	quit(failures)
 
 
-func _check(condition: bool, label: String) -> int:
-	if condition:
-		return 0
-	push_error("FEHLER: " + label)
-	return 1
+func test_walls_rise_above_floor() -> void:
+	var t := ValleyTerrain.new(1)
+	var floor_height: float = t.height_at(0.0, 0.0)
+	check(t.height_at(HALF, 0.0) > floor_height + 40.0, "Talwand quer zur Achse")
+	check(t.height_at(0.0, HALF) > floor_height + 40.0, "Talende")
+	check(absf(floor_height) < 5.0, "Talboden in der Mitte nahe Höhe 0")
+
+
+func test_gradient_points_uphill() -> void:
+	var t := ValleyTerrain.new(1)
+	var gradient: Vector2 = t.gradient_at(100.0, 0.0)
+	check(gradient.x > 0.0, "am rechten Hang zeigt die Steigung nach außen (bergauf)")
+	check(gradient.length() > ValleyTerrain.new(1).gradient_at(0.0, 0.0).length(),
+		"Hang ist steiler als der Talboden")

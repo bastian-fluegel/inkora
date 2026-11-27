@@ -37,3 +37,12 @@ func height_at(x: float, z: float) -> float:
 	var roughness: float = 2.0 + maxf(across, along) * 10.0
 	var hills: float = _noise.get_noise_2d(x, z) * roughness
 	return walls + z * FLOOR_TILT + hills
+
+
+## Steigung an (x, z): Höhenänderung pro Meter in x- und z-Richtung.
+## Die Vektorrichtung zeigt bergauf, die Länge ist die Steilheit (1 = 45°).
+func gradient_at(x: float, z: float) -> Vector2:
+	var step: float = 0.5
+	var dx: float = height_at(x + step, z) - height_at(x - step, z)
+	var dz: float = height_at(x, z + step) - height_at(x, z - step)
+	return Vector2(dx, dz) / (2.0 * step)

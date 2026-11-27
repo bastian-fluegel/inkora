@@ -1,9 +1,7 @@
 class_name TerrainView
-extends StaticBody3D
-## Baut aus einem ValleyTerrain das sichtbare Gelände und seine Kollision.
-##
-## Hinweis: Bis der lokale Server steht (M1, Schritt 2), liegt die Kollision
-## noch im Client. Danach rechnet der Server mit demselben Höhenfeld.
+extends Node3D
+## Baut aus einem ValleyTerrain das sichtbare Gelände. Nur Grafik, keine
+## Kollision: Die Bewegung rechnet der Server mit demselben Höhenfeld (ADR-004).
 
 ## Abstand der Gitterpunkte in Metern. Kleiner = feiner, aber teurer.
 @export var cell_size: float = 2.0
@@ -14,22 +12,16 @@ const COLOR_SLOPE: Color = Color("9fae8a")  # Ocker mit Indigo gemischt: Hänge
 const COLOR_HIGH: Color = Color("efe6d2")   # Papier: Kämme laufen ins Papier aus
 
 var _mesh_instance: MeshInstance3D
-var _collision: CollisionShape3D
 
 
-## Erzeugt Gitter, Farben und Kollision. Darf mehrfach aufgerufen werden.
+## Erzeugt Gitter und Farben. Darf mehrfach aufgerufen werden.
 func build(terrain: ValleyTerrain) -> void:
-	var mesh: ArrayMesh = _build_mesh(terrain)
 	if _mesh_instance == null:
 		_mesh_instance = MeshInstance3D.new()
 		_mesh_instance.name = "Mesh"
 		add_child(_mesh_instance)
-		_collision = CollisionShape3D.new()
-		_collision.name = "Collision"
-		add_child(_collision)
-	_mesh_instance.mesh = mesh
+	_mesh_instance.mesh = _build_mesh(terrain)
 	_mesh_instance.material_override = _build_material()
-	_collision.shape = mesh.create_trimesh_shape()
 
 
 func _build_mesh(terrain: ValleyTerrain) -> ArrayMesh:

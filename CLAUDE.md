@@ -47,6 +47,7 @@ Achtung: Godot nutzt den Ordner `addons/` für Editor-Plugins. Spiel-Addons lieg
 | `core/events` | Ereignis-Bus |
 | `core/world` | Weltzustand: Seed + Änderungen |
 | `core/journal` | Tagebuch, Verblassen, Erinnerung |
+| `core/protocol` | Nachrichten zwischen Client und Server (Eingaben, Snapshots), ADR-004 |
 | `server/` | lokaler Server, führt die Simulation aus |
 | `client/view` | Szenen, Kamera, Shader |
 | `client/perception` | Wahrnehmungsfilter |
