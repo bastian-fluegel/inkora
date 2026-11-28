@@ -1,26 +1,23 @@
 [gd_scene format=3]
 
+[ext_resource type="Shader" path="res://client/view/shaders/watercolor_object.gdshader" id="1_object"]
+[ext_resource type="Shader" path="res://client/view/shaders/ink_outline.gdshader" id="2_outline"]
+
 [sub_resource type="SphereMesh" id="SphereMesh_apple"]
 radius = 0.09
 height = 0.17
 radial_segments = 24
 rings = 12
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_apple"]
-albedo_color = Color(0.71, 0.32, 0.23, 1)
-roughness = 1.0
-metallic_specular = 0.0
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_outline"]
+shader = ExtResource("2_outline")
+shader_parameter/width_px = 1.5
+shader_parameter/wobble = 0.3
+shader_parameter/wobble_scale = 25.0
 
-[sub_resource type="SphereMesh" id="SphereMesh_outline"]
-radius = 0.1
-height = 0.19
-radial_segments = 24
-rings = 12
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ink"]
-cull_mode = 1
-shading_mode = 0
-albedo_color = Color(0.169, 0.149, 0.133, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_apple"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.71, 0.32, 0.23, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_stem"]
 top_radius = 0.006
@@ -29,19 +26,25 @@ height = 0.05
 radial_segments = 6
 rings = 1
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stem"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.25, 0.2, 0.15, 1)
+shader_parameter/wash = 0.0
+
 [node name="Apple" type="Node3D"]
 
 [node name="Body" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
 mesh = SubResource("SphereMesh_apple")
-surface_material_override/0 = SubResource("StandardMaterial3D_apple")
+surface_material_override/0 = SubResource("ShaderMaterial_apple")
 
 [node name="Outline" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
-mesh = SubResource("SphereMesh_outline")
-surface_material_override/0 = SubResource("StandardMaterial3D_ink")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_apple")
+surface_material_override/0 = SubResource("ShaderMaterial_outline")
 
 [node name="Stem" type="MeshInstance3D" parent="."]
 transform = Transform3D(0.96, -0.26, 0, 0.26, 0.96, 0, 0, 0, 1, 0.004, 0.18, 0)
 mesh = SubResource("CylinderMesh_stem")
-surface_material_override/0 = SubResource("StandardMaterial3D_ink")
+surface_material_override/0 = SubResource("ShaderMaterial_stem")

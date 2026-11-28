@@ -4,6 +4,7 @@ extends Node3D
 ## Kollision: Die Bewegung rechnet der Server mit demselben Höhenfeld (ADR-004).
 
 const WATERCOLOR_SHADER: Shader = preload("res://client/view/shaders/watercolor_terrain.gdshader")
+const INK_OUTLINE_SHADER: Shader = preload("res://client/view/shaders/ink_outline.gdshader")
 
 ## Abstand der Gitterpunkte in Metern. Kleiner = feiner, aber teurer.
 @export var cell_size: float = 2.0
@@ -14,6 +15,7 @@ const COLOR_SLOPE: Color = Color("9fae8a")  # Ocker mit Indigo gemischt: Hänge
 const COLOR_HIGH: Color = Color("efe6d2")   # Papier: Kämme laufen ins Papier aus
 
 var _mesh_instance: MeshInstance3D
+var _ink_instance: MeshInstance3D
 
 
 ## Erzeugt Gitter und Farben. Darf mehrfach aufgerufen werden.
@@ -22,8 +24,18 @@ func build(terrain: ValleyTerrain) -> void:
 		_mesh_instance = MeshInstance3D.new()
 		_mesh_instance.name = "Mesh"
 		add_child(_mesh_instance)
-	_mesh_instance.mesh = _build_mesh(terrain)
+		# Tusche-Kontur als eigener Knoten mit demselben Gitter. Sie darf keine
+		# Schatten werfen: Im Schattendurchgang würde die Hülle für die weit
+		# entfernte Schattenkamera aufgebläht und große Flecken werfen.
+		_ink_instance = MeshInstance3D.new()
+		_ink_instance.name = "Ink"
+		_ink_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_ink_instance)
+	var mesh: ArrayMesh = _build_mesh(terrain)
+	_mesh_instance.mesh = mesh
 	_mesh_instance.material_override = _build_material()
+	_ink_instance.mesh = mesh
+	_ink_instance.material_override = _build_outline()
 
 
 func _build_mesh(terrain: ValleyTerrain) -> ArrayMesh:
@@ -76,3 +88,11 @@ func _build_material() -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = WATERCOLOR_SHADER
 	return material
+
+
+## Tusche-Kontur für Kämme und Hügelkanten (umgedrehte Hülle).
+func _build_outline() -> ShaderMaterial:
+	var outline := ShaderMaterial.new()
+	outline.shader = INK_OUTLINE_SHADER
+	outline.set_shader_parameter("width_px", 1.8)
+	return outline
