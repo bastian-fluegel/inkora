@@ -19,3 +19,6 @@ var note_offer: Dictionary = {}
 ## Schon angebotene Momente ("kind|platzierung" -> true), damit keiner doppelt kommt.
 var offered_moments: Dictionary = {}
 var next_offer_id: int = 0
+## Einträge, an deren Ort der Spieler gerade steht (Eintrags-ID -> true).
+## Damit zählt ein Besuch nur beim Hineingehen (ADR-008).
+var near_entries: Dictionary = {}

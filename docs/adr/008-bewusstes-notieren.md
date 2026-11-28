@@ -42,7 +42,7 @@ Ein Angebot gilt 8 Sekunden, und es gibt immer nur eines. Ein neuer Fund wartet,
 
 ## Folgen in M2 (je ein eigener Schritt)
 1. Notieren statt automatischer Einträge (dieser ADR)
-2. **Wiederbesuch frischt auf:** Steht der Spieler am Ort eines Eintrags, wird dessen Tinte wieder frisch.
+2. **Wiederbesuch frischt auf:** Kommt der Spieler auf 3 m (waagerecht) an die gespeicherte Position eines Eintrags, wird dessen Tinte wieder frisch (1). Ein Besuch zählt beim Hineingehen in den Umkreis: Wer stehen bleibt, frischt nicht ständig auf; wer geht und wiederkommt, schon. Auch ganz verblasste Einträge werden am Ort wieder lesbar („der Ort erinnert“), und es zählt der Ort, nicht der Gegenstand: Ein gegessener Apfel ist weg, sein Platz bleibt. Der Server veröffentlicht `core:journal_entry_refreshed`, der Client zeigt „Erinnerung aufgefrischt · Ort“.
 3. **Nicht Notiertes driftet:** Platzierungen ohne lesbaren Eintrag dürfen sich mit der Zeit innerhalb eines Radius aus dem Pack verschieben. Notierte bleiben, wo sie sind. Die Einträge selbst ändern sich nie.
 
 ## Konsequenzen

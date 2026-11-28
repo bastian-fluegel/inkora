@@ -109,3 +109,24 @@ func test_journal_fades_on_the_server_and_cannot_be_forged() -> void:
 	_snapshots[-1]["journal"][0]["ink"] = 1.0
 	check(server.get_player_state(1).journal[0]["ink"] < 0.6, "Snapshot-Änderung erreicht den Server nicht")
 	server.free()
+
+
+func test_walking_back_to_the_place_refreshes_the_entry() -> void:
+	var setup: Array = _start()
+	var server: LocalServer = setup[0]
+	var connection: LocalConnection = setup[1]
+	server.tick(DELTA)
+	connection.send_input({"note_offer": int(_offer()["id"])})
+	server.tick(DELTA)
+	server.tick(24.0 * 60.0)  # 24 Spielstunden am selben Fleck: kein neuer Besuch
+	check(absf(float(server.get_player_state(1).journal[0]["ink"]) - 0.5) < 0.01, "halb verblasst")
+	for i: int in range(120):  # 2 s rückwärts gehen, etwa 7 m weg
+		connection.send_input({"move": Vector2(0.0, 1.0)})
+		server.tick(DELTA)
+	check(server.get_player_state(1).position.z > 45.0, "weggegangen (z war %.1f)" % server.get_player_state(1).position.z)
+	for i: int in range(150):  # zurück zur Beere
+		connection.send_input({"move": Vector2(0.0, -1.0)})
+		server.tick(DELTA)
+	var ink: float = server.get_player_state(1).journal[0]["ink"]
+	check(ink > 0.99, "zurück am Ort: Tinte wieder frisch (war %.3f)" % ink)
+	server.free()

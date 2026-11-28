@@ -6,7 +6,7 @@ extends Control
 ## Die Einträge kommen aus dem Snapshot. Die Deckkraft folgt dem Tintenstand
 ## aus dem Server; ist die Tinte bei 0, steht dort „verblasst“ statt des Textes.
 ## Die Oberfläche zeigt also, was ist, und erfindet nichts dazu.
-## Neue Einträge meldet ein kurzer Hinweis am unteren Rand.
+## Neue und aufgefrischte Einträge meldet ein kurzer Hinweis am unteren Rand.
 
 const COLOR_PAPER: Color = Color("efe6d2")
 const COLOR_INK: Color = Color("2b2622")
@@ -14,6 +14,8 @@ const COLOR_INDIGO: Color = Color("3f5f8a")
 ## Kaum noch Tinte ist trotzdem noch ein wenig zu sehen.
 const MIN_ALPHA: float = 0.15
 const TOAST_SECONDS: float = 3.0
+## Ab so viel Zunahme der Tinte gilt ein Eintrag als aufgefrischt.
+const REFRESH_NOTICE: float = 0.01
 
 var _page: PanelContainer
 var _list: VBoxContainer
@@ -55,15 +57,23 @@ func is_open() -> bool:
 func _on_snapshot_received(snapshot: Dictionary) -> void:
 	var entries: Array = snapshot.get("journal", [])
 	if _known_count >= 0 and entries.size() > _known_count:
-		_toast.text = "Ins Tagebuch geschrieben  [%s]" % InteractionHint.key_for("journal")
-		_toast_left = TOAST_SECONDS
-		_toast.visible = true
+		_show_toast("Ins Tagebuch geschrieben  [%s]" % InteractionHint.key_for("journal"))
 	_known_count = entries.size()
 	for entry: Dictionary in entries:
 		if not _rows.has(entry["id"]):
 			_add_row(entry)
+		elif float(entry["ink"]) > float(_rows[entry["id"]]["ink"]) + REFRESH_NOTICE:
+			# Der Server hat die Tinte aufgefrischt: Besuch am Ort (ADR-008).
+			var place: String = entry.get("place", "")
+			_show_toast("Erinnerung aufgefrischt" + (" · " + place if not place.is_empty() else ""))
 		_update_row(entry)
 	_empty_label.visible = entries.is_empty()
+
+
+func _show_toast(text: String) -> void:
+	_toast.text = text
+	_toast_left = TOAST_SECONDS
+	_toast.visible = true
 
 
 func _add_row(entry: Dictionary) -> void:
@@ -86,12 +96,13 @@ func _add_row(entry: Dictionary) -> void:
 	# Neueste oben: direkt unter der Überschrift einfügen.
 	_list.add_child(row)
 	_list.move_child(row, 1)
-	_rows[entry["id"]] = {"text": text, "date": date, "body": entry["text"]}
+	_rows[entry["id"]] = {"text": text, "date": date, "body": entry["text"], "ink": float(entry["ink"])}
 
 
 func _update_row(entry: Dictionary) -> void:
 	var row: Dictionary = _rows[entry["id"]]
 	var ink: float = entry["ink"]
+	row["ink"] = ink
 	var text: Label = row["text"]
 	var date: Label = row["date"]
 	if ink <= 0.0:

@@ -131,6 +131,7 @@ func tick(delta: float) -> void:
 			_try_eat(player_id, state, input.interact_target)
 		PlayerMotion.step(state, input, _world.terrain, delta)
 		_offers.check_finds(state, _world.items(), _game_hours)
+		_journal.refresh_nearby(player_id, state)
 		_offers.expire(state, _game_hours)
 		input.jump = false             # verbraucht
 		input.interact_target = ""     # verbraucht
@@ -191,4 +192,5 @@ func get_player_state(player_id: int) -> PlayerState:
 	copy.note_offer = state.note_offer.duplicate(true)
 	copy.offered_moments = state.offered_moments.duplicate()
 	copy.next_offer_id = state.next_offer_id
+	copy.near_entries = state.near_entries.duplicate()
 	return copy
