@@ -19,6 +19,9 @@ const EVENT_ITEM_EATEN: StringName = &"core:item_eaten"
 
 ## Startpunkt neuer Spieler (x, z); die Höhe ergibt sich aus dem Gelände.
 const SPAWN_XZ: Vector2 = Vector2(0.0, 40.0)
+## Um den Startplatz und um Platzierungen wächst nichts (ADR-009).
+const SPAWN_CLEAR: float = 6.0
+const ITEM_CLEAR: float = 2.5
 
 ## Seed der Welt. Später aus dem gespeicherten Weltzustand.
 var world_seed: int = 1
@@ -85,6 +88,8 @@ func add_player(connection: LocalConnection) -> Dictionary:
 		"world_seed": world_seed,
 		"needs": _needs.definitions_for_client(),
 		"items": _item_definitions_for_client(),
+		"plant_types": _plant_definitions_for_client(),
+		"plants": _world.plants(),
 		"snapshot": PlayerSnapshot.to_dict(_tick, player_id, state, _world.items(), _game_hours),
 	}
 
@@ -104,6 +109,7 @@ func _ensure_world() -> void:
 	_drift = DriftSystem.new(events)
 	_world = WorldState.new(world_seed)
 	_world.place_items(registry)
+	_world.place_plants(registry, SPAWN_XZ, SPAWN_CLEAR, ITEM_CLEAR)
 
 
 ## Nimmt eine Eingabe entgegen. Wirkt erst beim nächsten Takt.
@@ -134,7 +140,7 @@ func tick(delta: float) -> void:
 			_offers.take_note(player_id, state, input.note_offer, _game_hours)
 		if not input.interact_target.is_empty():
 			_try_eat(player_id, state, input.interact_target)
-		PlayerMotion.step(state, input, _world.terrain, delta)
+		PlayerMotion.step(state, input, _world.terrain, delta, _world.obstacles)
 		_offers.check_finds(state, _world.items(), _game_hours)
 		_journal.refresh_nearby(player_id, state)
 		_offers.expire(state, _game_hours)
@@ -183,6 +189,15 @@ func _item_definitions_for_client() -> Array[Dictionary]:
 			"visual": item["visual"],
 			"edible": not (item["satisfies"] as Dictionary).is_empty(),
 		})
+	return result
+
+
+## Was der Client über Pflanzenarten wissen muss: Name und Grafik.
+func _plant_definitions_for_client() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id: String in registry.ids(InkoraApi.CATEGORY_PLANTS):
+		var plant: Dictionary = registry.get_entry(InkoraApi.CATEGORY_PLANTS, id)
+		result.append({"id": id, "name": plant["name"], "visual": plant["visual"]})
 	return result
 
 

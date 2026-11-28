@@ -1,0 +1,14 @@
+[
+  {
+    "id": "inkora:birch",
+    "name": "Birke",
+    "visual": "visuals/birch.tscn",
+    "collision_radius": 0.25
+  },
+  {
+    "id": "inkora:hazel_bush",
+    "name": "Haselbusch",
+    "visual": "visuals/hazel_bush.tscn",
+    "collision_radius": 0
+  }
+]

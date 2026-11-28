@@ -1,1 +1,1 @@
-[]
+[{"id": "base:shrub", "name": "Strauch", "visual": "visuals/thing.tscn", "collision_radius": 0.3}, {"id": "base:grass", "name": "Gras", "visual": "visuals/thing.tscn", "habitat": "Wiese"}]

@@ -90,4 +90,4 @@ Fertig, wenn:
 - [ ] die Ferne nicht mehr ausgewaschen wirkt
 
 ## Nicht jetzt
-Multiplayer, Weltgenerierung durch Addons, Addon-Oberflächen, Sandbox, Workshop, Mobile-Anpassung.
+Multiplayer, Weltgenerierung durch Addons (Gelände, Talform, Biome; Pflanzen nach Regeln streuen ist erlaubt, ADR-009), Addon-Oberflächen, Sandbox, Workshop, Mobile-Anpassung.

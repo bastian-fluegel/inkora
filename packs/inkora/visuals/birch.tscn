@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://client/view/shaders/watercolor_object.gdshader" id="1_object"]
+[ext_resource type="Shader" path="res://client/view/shaders/ink_outline.gdshader" id="2_outline"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
+top_radius = 0.07
+bottom_radius = 0.14
+height = 5.0
+radial_segments = 8
+rings = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_trunk"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.9, 0.87, 0.8, 1)
+shader_parameter/wash = 0.1
+shader_parameter/pigment_scale = 3.0
+shader_parameter/pigment_strength = 0.45
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_trunk_ink"]
+shader = ExtResource("2_outline")
+shader_parameter/width_px = 1.3
+shader_parameter/wobble = 0.5
+shader_parameter/wobble_scale = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_crown_big"]
+radius = 1.45
+height = 2.5
+radial_segments = 16
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_crown_small"]
+radius = 1.05
+height = 1.8
+radial_segments = 14
+rings = 7
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crown"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.56, 0.64, 0.4, 1)
+shader_parameter/wash = 0.25
+shader_parameter/pigment_scale = 1.1
+shader_parameter/pigment_strength = 0.45
+shader_parameter/shadow_fill = 0.55
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crown_ink"]
+shader = ExtResource("2_outline")
+shader_parameter/width_px = 1.4
+shader_parameter/wobble = 0.6
+shader_parameter/wobble_scale = 1.5
+
+[node name="Birch" type="Node3D"]
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+mesh = SubResource("CylinderMesh_trunk")
+surface_material_override/0 = SubResource("ShaderMaterial_trunk")
+
+[node name="TrunkInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_trunk")
+surface_material_override/0 = SubResource("ShaderMaterial_trunk_ink")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, 0)
+mesh = SubResource("SphereMesh_crown_big")
+surface_material_override/0 = SubResource("ShaderMaterial_crown")
+
+[node name="CrownInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_crown_big")
+surface_material_override/0 = SubResource("ShaderMaterial_crown_ink")
+
+[node name="CrownSide" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 3.9, 0.35)
+mesh = SubResource("SphereMesh_crown_small")
+surface_material_override/0 = SubResource("ShaderMaterial_crown")
+
+[node name="CrownSideInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 3.9, 0.35)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_crown_small")
+surface_material_override/0 = SubResource("ShaderMaterial_crown_ink")
+
+[node name="CrownBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -0.6, 4.1, -0.45)
+mesh = SubResource("SphereMesh_crown_small")
+surface_material_override/0 = SubResource("ShaderMaterial_crown")
+
+[node name="CrownBackInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -0.6, 4.1, -0.45)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_crown_small")
+surface_material_override/0 = SubResource("ShaderMaterial_crown_ink")

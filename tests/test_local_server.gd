@@ -217,3 +217,18 @@ func test_eaten_item_cannot_be_eaten_twice() -> void:
 	check(server.get_player_state(1).needs["base:thirst"] <= before, "zweites Essen wirkt nicht")
 	server.free()
 
+
+
+func test_welcome_brings_plants_and_spawn_stays_free() -> void:
+	var setup: Array = _start_with_fixtures()
+	var server: LocalServer = setup[0]
+	var welcome: Dictionary = setup[2]
+	var types: Array = welcome["plant_types"]
+	check(types.any(func(t: Dictionary) -> bool: return t["id"] == "base:shrub"), "Pflanzenart in der Begrüßung")
+	check(not types[0].has("collision_radius"), "Kollision bleibt im Server")
+	var plants: Array = welcome["plants"]
+	check(plants.size() > 0, "Pflanzen in der Begrüßung (waren %d)" % plants.size())
+	for plant: Dictionary in plants:
+		var p: Vector3 = plant["position"]
+		check(Vector2(p.x, p.z).distance_to(LocalServer.SPAWN_XZ) >= LocalServer.SPAWN_CLEAR, "Startplatz bleibt frei")
+	server.free()

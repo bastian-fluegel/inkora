@@ -191,6 +191,10 @@ static func _check_entry(category: StringName, raw: Variant, context: Dictionary
 			result = _check_item(data, context)
 		InkoraApi.CATEGORY_WORLD_ITEMS:
 			result = _check_world_item(data, context)
+		InkoraApi.CATEGORY_PLANTS:
+			result = _check_plant(data, context)
+		InkoraApi.CATEGORY_SCATTER:
+			result = _check_scatter(data, context)
 	if result is Dictionary:
 		_note_unknown_fields(data, result, category, context)
 	return result
@@ -242,17 +246,10 @@ static func _check_item(data: Dictionary, context: Dictionary) -> Variant:
 			return "%s: Menge für „%s“ muss eine Zahl > 0 sein" % [id, need_id]
 		satisfies[need_id] = float(amount)
 
-	var visual: Variant = data.get("visual")
-	if not visual is String or (visual as String).is_empty():
-		return "%s: „visual“ fehlt" % id
-	var relative: String = visual
-	if relative.contains("..") or relative.contains("://") or relative.begins_with("/"):
-		return "%s: „visual“ muss ein Pfad im eigenen Pack sein" % id
-	if not ["tscn", "glb", "gltf"].has(relative.get_extension().to_lower()):
-		return "%s: „visual“ muss eine .tscn-, .glb- oder .gltf-Datei sein" % id
-	var visual_path: String = (context["pack_path"] as String).path_join(relative)
-	if not ResourceLoader.exists(visual_path):
-		return "%s: Grafik %s nicht gefunden" % [id, relative]
+	var visual_result: Dictionary = _check_visual(data, id, context)
+	if visual_result.has("error"):
+		return visual_result["error"]
+	var visual_path: String = visual_result["path"]
 
 	var result: Dictionary = {
 		"id": id,
@@ -302,6 +299,78 @@ static func _check_world_item(data: Dictionary, context: Dictionary) -> Variant:
 		if not place_problem.is_empty():
 			return place_problem
 		result["place"] = (data["place"] as String).strip_edges()
+	return result
+
+
+## Grafikpfad im eigenen Pack (ADR-006). Gibt {"path": …} oder {"error": …} zurück.
+static func _check_visual(data: Dictionary, id: String, context: Dictionary) -> Dictionary:
+	var visual: Variant = data.get("visual")
+	if not visual is String or (visual as String).is_empty():
+		return {"error": "%s: „visual“ fehlt" % id}
+	var relative: String = visual
+	if relative.contains("..") or relative.contains("://") or relative.begins_with("/"):
+		return {"error": "%s: „visual“ muss ein Pfad im eigenen Pack sein" % id}
+	if not ["tscn", "glb", "gltf"].has(relative.get_extension().to_lower()):
+		return {"error": "%s: „visual“ muss eine .tscn-, .glb- oder .gltf-Datei sein" % id}
+	var visual_path: String = (context["pack_path"] as String).path_join(relative)
+	if not ResourceLoader.exists(visual_path):
+		return {"error": "%s: Grafik %s nicht gefunden" % [id, relative]}
+	return {"path": visual_path}
+
+
+## Pflanze (ADR-009).
+static func _check_plant(data: Dictionary, context: Dictionary) -> Variant:
+	var id: String = data["id"]
+	var name_problem: String = _check_name(data, id)
+	if not name_problem.is_empty():
+		return name_problem
+	var visual_result: Dictionary = _check_visual(data, id, context)
+	if visual_result.has("error"):
+		return visual_result["error"]
+	var radius: Variant = data.get("collision_radius", 0.0)
+	if not _is_number(radius) or float(radius) < 0.0 or float(radius) > 3.0:
+		return "%s: „collision_radius“ muss eine Zahl zwischen 0 und 3 sein" % id
+	return {
+		"id": id,
+		"name": (data["name"] as String).strip_edges(),
+		"visual": visual_result["path"],
+		"collision_radius": float(radius),
+	}
+
+
+## Streuregel (ADR-009). Fehlende Felder bekommen ihre Standardwerte.
+static func _check_scatter(data: Dictionary, context: Dictionary) -> Variant:
+	var id: String = data["id"]
+	var plant: Variant = data.get("plant")
+	var known: Callable = context["known"]
+	if not plant is String or not known.call(InkoraApi.CATEGORY_PLANTS, plant):
+		return "%s: Pflanze „%s“ ist unbekannt" % [id, plant]
+	var count: Variant = data.get("count")
+	if not _is_number(count) or float(count) != floorf(float(count)) or int(count) < 1 or int(count) > 2000:
+		return "%s: „count“ muss eine ganze Zahl zwischen 1 und 2000 sein" % id
+	var result: Dictionary = {"id": id, "plant": plant, "count": int(count)}
+	# Feld: [Standard, kleinster, größter Wert]
+	var ranges: Dictionary = {
+		"slope_min": [0.0, 0.0, 3.0],
+		"slope_max": [0.6, 0.0, 3.0],
+		"spacing": [3.0, 0.5, 20.0],
+		"scale_min": [0.85, 0.5, 2.0],
+		"scale_max": [1.15, 0.5, 2.0],
+		"height_min": [-1000.0, -1000.0, 1000.0],
+		"height_max": [1000.0, -1000.0, 1000.0],
+	}
+	for field: String in ranges:
+		var limits: Array = ranges[field]
+		var value: Variant = data.get(field, limits[0])
+		if not _is_number(value) or float(value) < limits[1] or float(value) > limits[2]:
+			return "%s: „%s“ muss eine Zahl zwischen %s und %s sein" % [id, field, limits[1], limits[2]]
+		result[field] = float(value)
+	if result["slope_min"] > result["slope_max"]:
+		return "%s: „slope_min“ ist größer als „slope_max“" % id
+	if result["scale_min"] > result["scale_max"]:
+		return "%s: „scale_min“ ist größer als „scale_max“" % id
+	if result["height_min"] > result["height_max"]:
+		return "%s: „height_min“ ist größer als „height_max“" % id
 	return result
 
 

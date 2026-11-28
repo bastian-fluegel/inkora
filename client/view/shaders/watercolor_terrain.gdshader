@@ -22,7 +22,7 @@ uniform float pigment_scale = 0.045;       // Größe der Pigmentflecken (1/m)
 uniform float pigment_strength = 0.35;     // wie stark sie die Farbe verändern
 uniform float reserve_amount = 0.4;        // wie deutlich Papierstellen frei bleiben
 uniform float grain_strength = 0.07;       // Papierkorn
-uniform float shadow_fill = 0.45;          // wie hell und kühl die Schatten sind
+uniform float shadow_fill = 0.62;          // wie hell und kühl die Schatten sind
 
 varying vec3 world_position;
 

@@ -14,10 +14,15 @@ const GRAVITY: float = 9.8           # Meter pro Sekunde²
 const MAX_SLOPE: float = 1.0
 ## Abstand zum Talrand, den die Figur nicht unterschreitet.
 const EDGE_MARGIN: float = 1.0
+## Radius der Figur auf dem Boden, für Stämme und andere Hindernisse (ADR-009).
+const PLAYER_RADIUS: float = 0.35
 
 
 ## Rechnet einen Takt der Länge `delta` und ändert `state` direkt.
-static func step(state: PlayerState, input: PlayerInput, terrain: ValleyTerrain, delta: float) -> void:
+## `obstacles` (optional): feste Kreise wie Baumstämme, aus denen die Figur
+## herausgeschoben wird.
+static func step(state: PlayerState, input: PlayerInput, terrain: ValleyTerrain, delta: float,
+		obstacles: ObstacleGrid = null) -> void:
 	state.yaw = input.yaw
 
 	# Gewünschte Laufrichtung in Weltkoordinaten.
@@ -51,6 +56,21 @@ static func step(state: PlayerState, input: PlayerInput, terrain: ValleyTerrain,
 	var limit: float = ValleyTerrain.SIZE * 0.5 - EDGE_MARGIN
 	state.position.x = clampf(state.position.x, -limit, limit)
 	state.position.z = clampf(state.position.z, -limit, limit)
+
+	# Stämme: aus dem Kreis herausschieben und nicht weiter hineinlaufen.
+	if obstacles != null:
+		var pushed: Dictionary = obstacles.push_out(Vector2(state.position.x, state.position.z), PLAYER_RADIUS)
+		var point: Vector2 = pushed["point"]
+		state.position.x = point.x
+		state.position.z = point.y
+		var normal: Vector2 = pushed["normal"]
+		if normal != Vector2.ZERO:
+			var horizontal_velocity := Vector2(state.velocity.x, state.velocity.z)
+			var into: float = horizontal_velocity.dot(normal)
+			if into < 0.0:
+				horizontal_velocity -= normal * into
+				state.velocity.x = horizontal_velocity.x
+				state.velocity.z = horizontal_velocity.y
 
 	# Auf dem Boden folgt die Figur dem Gelände; in der Luft landet sie darauf.
 	var ground: float = terrain.height_at(state.position.x, state.position.z)

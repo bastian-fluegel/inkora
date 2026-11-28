@@ -11,7 +11,11 @@ var terrain: ValleyTerrain
 ## Wie viele Drift-Durchgänge die Welt schon erlebt hat (ADR-008).
 var drift_rounds: int = 0
 
+## Stämme und andere feste Kreise, an denen man nicht vorbeikommt (ADR-009).
+var obstacles: ObstacleGrid = ObstacleGrid.new()
+
 var _items: Dictionary = {}  # Platzierungs-ID -> {"id", "item", "position", "place"}
+var _plants: Array[Dictionary] = []
 ## Nur für den Server: Ursprungsort und Drift-Radius je Platzierung.
 ## Bleibt aus den Snapshots heraus, damit der Client nicht verrät, was wandern kann.
 var _drift: Dictionary = {}  # Platzierungs-ID -> {"anchor": Vector3, "radius": float, "moves": int}
@@ -38,6 +42,26 @@ func place_items(registry: Registry) -> void:
 		var radius: float = placement.get("drift_radius", 0.0)
 		if radius > 0.0:
 			_drift[id] = {"anchor": position, "radius": radius, "moves": 0}
+
+
+## Streut die Pflanzen aus den Regeln der Packs (ADR-009). Startplatz und
+## Ursprungsorte der Platzierungen bleiben frei. Aufrufen nach place_items().
+func place_plants(registry: Registry, spawn: Vector2, spawn_clear: float, item_clear: float) -> void:
+	var keep_clear: Array = [{"center": spawn, "radius": spawn_clear}]
+	for id: String in _items:
+		var position: Vector3 = _items[id]["position"]
+		keep_clear.append({"center": Vector2(position.x, position.z), "radius": item_clear})
+	_plants = PlantScatter.scatter(registry, terrain, seed_value, keep_clear)
+	for plant: Dictionary in _plants:
+		var radius: float = registry.get_entry(InkoraApi.CATEGORY_PLANTS, plant["plant"]).get("collision_radius", 0.0)
+		if radius > 0.0:
+			var position: Vector3 = plant["position"]
+			obstacles.add(Vector2(position.x, position.z), radius * float(plant["scale"]))
+
+
+## Kopien aller Pflanzen.
+func plants() -> Array[Dictionary]:
+	return _plants.duplicate(true)
 
 
 func has_item(placement_id: String) -> bool:

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "inkora:birches_on_the_valley_floor",
+    "plant": "inkora:birch",
+    "count": 70,
+    "slope_max": 0.35,
+    "spacing": 7,
+    "scale_min": 0.8,
+    "scale_max": 1.2
+  },
+  {
+    "id": "inkora:birches_on_the_lower_slopes",
+    "plant": "inkora:birch",
+    "count": 50,
+    "slope_min": 0.3,
+    "slope_max": 0.7,
+    "height_max": 25,
+    "spacing": 5,
+    "scale_min": 0.7,
+    "scale_max": 1.1
+  },
+  {
+    "id": "inkora:hazel_bushes",
+    "plant": "inkora:hazel_bush",
+    "count": 160,
+    "slope_max": 0.8,
+    "height_max": 30,
+    "spacing": 3,
+    "scale_min": 0.7,
+    "scale_max": 1.3
+  }
+]

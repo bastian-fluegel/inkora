@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://client/ui/journal_panel.gd" id="8_journal"]
 [ext_resource type="Script" path="res://client/ui/note_hint.gd" id="9_note"]
 [ext_resource type="Script" path="res://client/ui/pause_menu.gd" id="10_pause"]
+[ext_resource type="Script" path="res://client/view/plants_view.gd" id="11_plants"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_paper"]
 sky_top_color = Color(0.62, 0.69, 0.79, 1)
@@ -52,6 +53,9 @@ script = ExtResource("2_terrain")
 
 [node name="Input" type="Node" parent="."]
 script = ExtResource("4_input")
+
+[node name="Plants" type="Node3D" parent="."]
+script = ExtResource("11_plants")
 
 [node name="WorldItems" type="Node3D" parent="."]
 script = ExtResource("6_items")

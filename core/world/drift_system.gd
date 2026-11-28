@@ -7,7 +7,8 @@ extends RefCounted
 ## Sie bleibt, wo sie ist, wenn
 ## - ein Spieler sie lesbar im Tagebuch hat (Tinte > 0), oder
 ## - ein Spieler sie gerade sehen könnte.
-## Der neue Ort muss ebenfalls außer Sicht liegen und begehbar sein.
+## Der neue Ort muss ebenfalls außer Sicht liegen und begehbar sein (auch
+## nicht in einem Baumstamm).
 ## Tagebucheinträge werden dabei nie verändert. Der Zufall ist aus Seed,
 ## Platzierung und Nummer des Durchgangs abgeleitet, also wiederholbar.
 
@@ -108,6 +109,8 @@ func _find_spot(world: WorldState, players: Array, info: Dictionary, rng: Random
 			continue
 		if world.terrain.gradient_at(x, z).length() > PlayerMotion.MAX_SLOPE:
 			continue
+		if world.obstacles.blocks(Vector2(x, z), 0.5):
+			continue  # nicht in einen Stamm
 		if _seen_by_anyone(players, Vector3(x, world.terrain.height_at(x, z), z)):
 			continue
 		return Vector2(x, z)

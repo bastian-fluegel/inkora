@@ -70,7 +70,7 @@ func test_unknown_category_is_only_a_note() -> void:
 	var report: PackLoader.Report = _load()[1]
 	var noted: bool = false
 	for note: String in report.notes:
-		noted = noted or (note.contains("base") and note.contains("plants"))
+		noted = noted or (note.contains("base") and note.contains("animals"))
 	check(noted, "unbekannte Kategorie als Hinweis vermerkt")
 	check(_error_for(report, "base").is_empty(), "base deswegen nicht abgelehnt")
 
@@ -156,3 +156,24 @@ func test_drift_radius_is_loaded_and_checked() -> void:
 	check(not registry.get_entry(InkoraApi.CATEGORY_WORLD_ITEMS, "base:berry_here").has("drift_radius"),
 		"ohne Angabe kein Radius")
 	check(_error_for(setup[1], "bad_drift").contains("drift_radius"), "zu großer Radius abgelehnt")
+
+
+func test_plants_and_scatter_rules_are_loaded_and_checked() -> void:
+	var setup: Array = _load()
+	var registry: Registry = setup[0]
+	var shrub: Dictionary = registry.get_entry(InkoraApi.CATEGORY_PLANTS, "base:shrub")
+	check(shrub.get("collision_radius") == 0.3 and String(shrub.get("visual")).ends_with("thing.tscn"), "Pflanze übernommen")
+	check(registry.get_entry(InkoraApi.CATEGORY_PLANTS, "base:grass").get("collision_radius") == 0.0, "ohne Radius: begehbar")
+	var rule: Dictionary = registry.get_entry(InkoraApi.CATEGORY_SCATTER, "base:shrubs")
+	check(rule.get("count") == 12 and rule.get("spacing") == 4.0, "Regel übernommen")
+	check(rule.get("scale_min") == 0.85 and rule.get("slope_min") == 0.0, "fehlende Felder bekommen Standardwerte")
+	check(_error_for(setup[1], "bad_plant").contains("collision_radius"), "zu großer Stamm abgelehnt")
+	check(_error_for(setup[1], "bad_scatter").contains("bad_scatter:ghost"), "Regel mit unbekannter Pflanze abgelehnt")
+
+
+func test_real_plants_come_from_the_pack() -> void:
+	var registry := Registry.new()
+	var report: PackLoader.Report = PackLoader.load_packs("res://packs/", registry)
+	check(report.errors.is_empty(), "keine Fehler: %s" % [report.errors])
+	check(registry.has_entry(InkoraApi.CATEGORY_PLANTS, "inkora:birch"), "Birke aus dem Pack")
+	check(registry.ids(InkoraApi.CATEGORY_SCATTER).size() >= 1, "mindestens eine Streuregel")
