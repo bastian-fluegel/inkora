@@ -61,6 +61,8 @@ Achtung: Godot nutzt den Ordner `addons/` für Editor-Plugins. Spiel-Addons lieg
 - Aquarell entsteht im Shader: Pigmentflecken, ausgesparte Papierstellen, kühle Schatten, Tusche-Konturen, Nebel ins Papier.
 - Farben: Papier #efe6d2, Tusche #2b2622, Indigo #3f5f8a, Ocker #efd29b.
 - Effekte (Verzerrung, Flackern) müssen sich abschwächen lassen.
+- Stärke des Aquarell-Stils: globale Shader-Variable `watercolor_strength` (0–1, `project.godot` → `[shader_globals]`). Jeder Stil-Shader liest sie; bei 0 bleibt ein schlichtes, lesbares Bild.
+- Stil-Shader liegen in `client/view/shaders/` (Gelände: `watercolor_terrain.gdshader`).
 
 ## Aktueller Meilenstein: M1 „Ein Apfel über die API“
 Fertig, wenn:

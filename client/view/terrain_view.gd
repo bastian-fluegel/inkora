@@ -3,6 +3,8 @@ extends Node3D
 ## Baut aus einem ValleyTerrain das sichtbare Gelände. Nur Grafik, keine
 ## Kollision: Die Bewegung rechnet der Server mit demselben Höhenfeld (ADR-004).
 
+const WATERCOLOR_SHADER: Shader = preload("res://client/view/shaders/watercolor_terrain.gdshader")
+
 ## Abstand der Gitterpunkte in Metern. Kleiner = feiner, aber teurer.
 @export var cell_size: float = 2.0
 
@@ -68,12 +70,9 @@ func _color_for(terrain: ValleyTerrain, x: float, z: float, y: float) -> Color:
 	return color.lerp(COLOR_HIGH, smoothstep(0.5, 1.0, height_share))
 
 
-func _build_material() -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	# Die Palette ist in sRGB angegeben; ohne diesen Schalter wirkt alles ausgewaschen.
-	material.vertex_color_is_srgb = true
-	material.roughness = 1.0
-	# Papier glänzt nicht.
-	material.metallic_specular = 0.0
+## Aquarell-Material (M3). Die Vertexfarben sind die Grundtöne der Palette,
+## der Shader legt Pigment, Papier, kühle Schatten und Nebel darüber.
+func _build_material() -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = WATERCOLOR_SHADER
 	return material
