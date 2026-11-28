@@ -1,7 +1,7 @@
 [
-  { "id": "inkora:apple_near_start", "item": "inkora:apple", "x": 1.5, "z": 35.0, "place": "gleich am Anfang des Weges" },
-  { "id": "inkora:apple_by_the_hollow", "item": "inkora:apple", "x": -7.0, "z": 27.0, "place": "bei der Senke" },
-  { "id": "inkora:apple_on_the_rise", "item": "inkora:apple", "x": 11.0, "z": 19.0, "place": "auf der kleinen Anhöhe" },
-  { "id": "inkora:apple_in_the_middle", "item": "inkora:apple", "x": -3.0, "z": 6.0, "place": "mitten im Tal" },
-  { "id": "inkora:apple_far_side", "item": "inkora:apple", "x": 14.0, "z": -22.0, "place": "drüben, wo das Tal enger wird" }
+  { "id": "inkora:apple_near_start", "item": "inkora:apple", "x": 1.5, "z": 35.0, "place": "gleich am Anfang des Weges", "drift_radius": 6 },
+  { "id": "inkora:apple_by_the_hollow", "item": "inkora:apple", "x": -7.0, "z": 27.0, "place": "bei der Senke", "drift_radius": 8 },
+  { "id": "inkora:apple_on_the_rise", "item": "inkora:apple", "x": 11.0, "z": 19.0, "place": "auf der kleinen Anhöhe", "drift_radius": 8 },
+  { "id": "inkora:apple_in_the_middle", "item": "inkora:apple", "x": -3.0, "z": 6.0, "place": "mitten im Tal", "drift_radius": 10 },
+  { "id": "inkora:apple_far_side", "item": "inkora:apple", "x": 14.0, "z": -22.0, "place": "drüben, wo das Tal enger wird", "drift_radius": 12 }
 ]

@@ -130,3 +130,24 @@ func test_walking_back_to_the_place_refreshes_the_entry() -> void:
 	var ink: float = server.get_player_state(1).journal[0]["ink"]
 	check(ink > 0.99, "zurück am Ort: Tinte wieder frisch (war %.3f)" % ink)
 	server.free()
+
+
+func test_unnoted_far_item_drifts_on_the_server() -> void:
+	var setup: Array = _start()
+	var server: LocalServer = setup[0]
+	var moved: Array[Dictionary] = []
+	server.events.subscribe(DriftSystem.EVENT_ITEM_DRIFTED, func(p: Dictionary) -> void: moved.append(p))
+	server.tick(DELTA)
+	var start: Vector3 = _snapshots[-1]["world_items"].filter(
+		func(p: Dictionary) -> bool: return p["id"] == "base:berry_far")[0]["position"]
+	for i: int in range(10):
+		server.tick(DriftSystem.DRIFT_INTERVAL_HOURS * WorldClock.SECONDS_PER_GAME_HOUR)
+	var now: Vector3 = _snapshots[-1]["world_items"].filter(
+		func(p: Dictionary) -> bool: return p["id"] == "base:berry_far")[0]["position"]
+	check(now != start, "die ferne, nicht notierte Beere ist gewandert")
+	check(Vector2(now.x - 50.0, now.z).length() <= 5.001, "im Radius 5 um den Ursprung")
+	check(moved.size() > 0 and moved.all(func(p: Dictionary) -> bool: return p["placement"] == "base:berry_far"),
+		"nur die ferne Beere wandert (die nahen sind in Sicht)")
+	check(not _snapshots[-1].has("drift_radius") and not _snapshots[-1]["world_items"][0].has("drift_radius"),
+		"der Client erfährt nicht, was wandern kann")
+	server.free()

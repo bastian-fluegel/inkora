@@ -43,7 +43,11 @@ Ein Angebot gilt 8 Sekunden, und es gibt immer nur eines. Ein neuer Fund wartet,
 ## Folgen in M2 (je ein eigener Schritt)
 1. Notieren statt automatischer Einträge (dieser ADR)
 2. **Wiederbesuch frischt auf:** Kommt der Spieler auf 3 m (waagerecht) an die gespeicherte Position eines Eintrags, wird dessen Tinte wieder frisch (1). Ein Besuch zählt beim Hineingehen in den Umkreis: Wer stehen bleibt, frischt nicht ständig auf; wer geht und wiederkommt, schon. Auch ganz verblasste Einträge werden am Ort wieder lesbar („der Ort erinnert“), und es zählt der Ort, nicht der Gegenstand: Ein gegessener Apfel ist weg, sein Platz bleibt. Der Server veröffentlicht `core:journal_entry_refreshed`, der Client zeigt „Erinnerung aufgefrischt · Ort“.
-3. **Nicht Notiertes driftet:** Platzierungen ohne lesbaren Eintrag dürfen sich mit der Zeit innerhalb eines Radius aus dem Pack verschieben. Notierte bleiben, wo sie sind. Die Einträge selbst ändern sich nie.
+3. **Nicht Notiertes driftet:** Platzierungen mit `drift_radius` (Pack, 0–30 m, ohne Angabe fest) dürfen sich verschieben. Alle 4 Spielstunden bekommt jede eine Chance von 50 %, sich innerhalb ihres Radius um den **Ursprungsort** zu verschieben (sie wandert also nicht immer weiter weg). Sie bleibt, wo sie ist, wenn
+   - irgendein Spieler einen **lesbaren** Eintrag (Tinte > 0) mit ihr als Quelle hat, oder
+   - irgendein Spieler sie **sehen** könnte: näher als 6 m, oder bis 60 m und höchstens 65° neben der Blickrichtung. Das Gelände verdeckt dabei nichts; die Regel ist absichtlich vorsichtig.
+
+   Der neue Ort muss ebenfalls außer Sicht, im Tal und nicht steiler als 45° sein. Der Zufall kommt aus Seed, Platzierung und Nummer des Durchgangs, ist also wiederholbar. Der Server veröffentlicht `core:world_item_drifted`. Der Drift-Radius bleibt im Server; der Client erfährt nicht, was wandern kann. **Einträge ändern sich nie:** Das Tagebuch zeigt weiter den alten Ort, verändert hat sich die Welt.
 
 ## Konsequenzen
 - `journal_on_eat` schreibt nicht mehr von selbst; ADR-007 gilt für Verblassen und Ansicht weiter.

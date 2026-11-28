@@ -33,6 +33,9 @@ var _world: WorldState
 var _needs: NeedSystem
 var _journal: JournalSystem
 var _offers: NoteOffers
+var _drift: DriftSystem
+## Spielstunde, zu der die Welt das nächste Mal driften darf.
+var _next_drift_at: float = DriftSystem.DRIFT_INTERVAL_HOURS
 ## Vergangene Spielstunden seit Serverstart.
 var _game_hours: float = 0.0
 var _tick: int = 0
@@ -98,6 +101,7 @@ func _ensure_world() -> void:
 	_needs = NeedSystem.new(registry, events)
 	_journal = JournalSystem.new(events)
 	_offers = NoteOffers.new(registry, _journal)
+	_drift = DriftSystem.new(events)
 	_world = WorldState.new(world_seed)
 	_world.place_items(registry)
 
@@ -119,6 +123,7 @@ func receive_input(player_id: int, data: Dictionary) -> void:
 
 ## Ein Simulationsschritt. Öffentlich, damit Tests den Takt selbst führen können.
 func tick(delta: float) -> void:
+	_ensure_world()  # auch ein Takt ohne Spieler braucht eine Welt
 	_tick += 1
 	_game_hours += WorldClock.to_game_hours(delta)
 	for player_id: int in _players:
@@ -138,6 +143,10 @@ func tick(delta: float) -> void:
 		input.note_offer = 0           # verbraucht
 		_needs.update(player_id, state, delta)
 		_journal.update(state, delta)
+	# Kernregel: Nicht Notiertes darf sich verändern (ADR-008).
+	while _game_hours >= _next_drift_at:
+		_drift.drift(_world, _players.values())
+		_next_drift_at += DriftSystem.DRIFT_INTERVAL_HOURS
 	events.publish(EVENT_TICK, {"tick": _tick, "delta": delta})
 	var world_items: Array[Dictionary] = _world.items()
 	for player_id: int in _players:

@@ -146,3 +146,13 @@ func test_journal_text_is_loaded_and_checked() -> void:
 	check(berry.get("journal_on_eat") == "Eine Beere, sauer.", "Tagebuchtext übernommen")
 	check(_error_for(setup[1], "bad_journal").contains("nicht essbar"),
 		"Tagebuchtext an nicht Essbarem abgelehnt")
+
+
+func test_drift_radius_is_loaded_and_checked() -> void:
+	var setup: Array = _load()
+	var registry: Registry = setup[0]
+	check(registry.get_entry(InkoraApi.CATEGORY_WORLD_ITEMS, "base:berry_far").get("drift_radius") == 5.0,
+		"drift_radius übernommen")
+	check(not registry.get_entry(InkoraApi.CATEGORY_WORLD_ITEMS, "base:berry_here").has("drift_radius"),
+		"ohne Angabe kein Radius")
+	check(_error_for(setup[1], "bad_drift").contains("drift_radius"), "zu großer Radius abgelehnt")

@@ -77,5 +77,13 @@ Fertig, wenn:
 - [ ] nicht notierte Platzierungen sich mit der Zeit verschieben, notierte bleiben
 - [ ] die Oberfläche dabei nie lügt: Einträge bleiben, wie sie geschrieben wurden
 
+## Danach: M3 „Ein Tal, das man sehen will“ (Stil zuerst, Entscheidung Bastian 2026-11-28)
+Reihenfolge abweichend von der Vision: M3 kommt vor dem Speichern. Erst der Stil, dann die Fülle.
+Fertig, wenn:
+- [ ] Gelände und Gegenstände im Aquarell-Stil erscheinen (Papier, Pigmentflecken, kühle Schatten, Tusche-Konturen, Nebel ins Papier), lesbar und ohne verschwommenes Post-Processing
+- [ ] die Stärke der Effekte sich abschwächen lässt
+- [ ] Pflanzen (Bäume, Büsche) über die API aus `packs/inkora` kommen, mit einfacher Kollision
+- [ ] die Ferne nicht mehr ausgewaschen wirkt
+
 ## Nicht jetzt
 Multiplayer, Weltgenerierung durch Addons, Addon-Oberflächen, Sandbox, Workshop, Mobile-Anpassung.

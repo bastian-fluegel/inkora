@@ -23,6 +23,8 @@ const MANIFEST_FILE: String = "addon.json"
 const DATA_DIR: String = "data"
 ## Höchstlänge eines Ortsnamens in Platzierungen.
 const MAX_PLACE_LENGTH: int = 60
+## Größter erlaubter Drift-Radius in Metern.
+const MAX_DRIFT_RADIUS: float = 30.0
 
 
 ## Lädt alle Packs unter `root` (z. B. "res://packs/") in `registry`.
@@ -288,6 +290,12 @@ static func _check_world_item(data: Dictionary, context: Dictionary) -> Variant:
 		"x": float(data["x"]),
 		"z": float(data["z"]),
 	}
+	# Wie weit die Platzierung wandern darf, wenn niemand sie notiert hat (ADR-008).
+	if data.has("drift_radius"):
+		var radius: Variant = data["drift_radius"]
+		if not _is_number(radius) or float(radius) < 0.0 or float(radius) > MAX_DRIFT_RADIUS:
+			return "%s: „drift_radius“ muss eine Zahl zwischen 0 und %d sein" % [id, MAX_DRIFT_RADIUS]
+		result["drift_radius"] = float(radius)
 	# Ortsname für das Tagebuch (ADR-008), optional.
 	if data.has("place"):
 		var place_problem: String = _check_text(data["place"], "place", id, MAX_PLACE_LENGTH)

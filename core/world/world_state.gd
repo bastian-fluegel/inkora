@@ -2,13 +2,19 @@ class_name WorldState
 extends RefCounted
 ## Zustand der Welt: Seed plus Änderungen. Lebt nur im Server.
 ##
-## Vorerst: welche platzierten Gegenstände noch da sind. Gegessene Äpfel
-## sind eine Änderung, die für alle Spieler gilt (ADR-006).
+## Platzierte Gegenstände und was mit ihnen geschah: gegessen (ADR-006) oder
+## verschoben, weil niemand sie lesbar notiert hat (ADR-008). Änderungen
+## gelten für alle Spieler.
 
 var seed_value: int
 var terrain: ValleyTerrain
+## Wie viele Drift-Durchgänge die Welt schon erlebt hat (ADR-008).
+var drift_rounds: int = 0
 
 var _items: Dictionary = {}  # Platzierungs-ID -> {"id", "item", "position", "place"}
+## Nur für den Server: Ursprungsort und Drift-Radius je Platzierung.
+## Bleibt aus den Snapshots heraus, damit der Client nicht verrät, was wandern kann.
+var _drift: Dictionary = {}  # Platzierungs-ID -> {"anchor": Vector3, "radius": float, "moves": int}
 
 
 func _init(world_seed: int) -> void:
@@ -22,12 +28,16 @@ func place_items(registry: Registry) -> void:
 		var placement: Dictionary = registry.get_entry(InkoraApi.CATEGORY_WORLD_ITEMS, id)
 		var x: float = placement["x"]
 		var z: float = placement["z"]
+		var position := Vector3(x, terrain.height_at(x, z), z)
 		_items[id] = {
 			"id": id,
 			"item": placement["item"],
-			"position": Vector3(x, terrain.height_at(x, z), z),
+			"position": position,
 			"place": placement.get("place", ""),
 		}
+		var radius: float = placement.get("drift_radius", 0.0)
+		if radius > 0.0:
+			_drift[id] = {"anchor": position, "radius": radius, "moves": 0}
 
 
 func has_item(placement_id: String) -> bool:
@@ -41,6 +51,7 @@ func get_item(placement_id: String) -> Dictionary:
 
 func remove_item(placement_id: String) -> void:
 	_items.erase(placement_id)
+	_drift.erase(placement_id)
 
 
 ## Kopien aller Platzierungen, sortiert nach ID.
@@ -51,3 +62,24 @@ func items() -> Array[Dictionary]:
 	for id: String in ids:
 		result.append((_items[id] as Dictionary).duplicate())
 	return result
+
+
+## IDs der Platzierungen, die wandern dürfen, sortiert.
+func drifting_ids() -> PackedStringArray:
+	var ids := PackedStringArray(_drift.keys())
+	ids.sort()
+	return ids
+
+
+## Ursprungsort, Radius und bisherige Zahl der Verschiebungen, oder {}.
+func drift_info(placement_id: String) -> Dictionary:
+	return (_drift.get(placement_id, {}) as Dictionary).duplicate()
+
+
+## Verschiebt eine Platzierung an (x, z); die Höhe kommt aus dem Gelände.
+func move_item(placement_id: String, x: float, z: float) -> void:
+	if not _items.has(placement_id):
+		return
+	_items[placement_id]["position"] = Vector3(x, terrain.height_at(x, z), z)
+	if _drift.has(placement_id):
+		_drift[placement_id]["moves"] = int(_drift[placement_id]["moves"]) + 1

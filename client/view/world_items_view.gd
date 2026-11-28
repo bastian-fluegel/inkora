@@ -46,6 +46,9 @@ func _apply(snapshot: Dictionary) -> void:
 		_placements[id] = {"item": placement["item"], "position": placement["position"]}
 		if not _visuals.has(id):
 			_visuals[id] = _spawn_visual(placement)
+		else:
+			# Die Welt kann sich verändern (ADR-008): Grafik folgt dem Server.
+			(_visuals[id] as Node3D).global_position = placement["position"]
 	for id: String in _visuals.keys():
 		if not seen.has(id):
 			(_visuals[id] as Node3D).queue_free()
