@@ -5,7 +5,9 @@ extends RefCounted
 
 
 ## `world_items`: Platzierungen aus WorldState.items() (schon Kopien).
-static func to_dict(tick: int, player_id: int, state: PlayerState, world_items: Array[Dictionary]) -> Dictionary:
+## `now`: vergangene Spielstunden, für die Restzeit des Notier-Angebots.
+static func to_dict(tick: int, player_id: int, state: PlayerState, world_items: Array[Dictionary],
+		now: float) -> Dictionary:
 	return {
 		"tick": tick,
 		"player_id": player_id,
@@ -14,5 +16,6 @@ static func to_dict(tick: int, player_id: int, state: PlayerState, world_items: 
 		"on_floor": state.on_floor,
 		"needs": state.needs.duplicate(),
 		"journal": state.journal.duplicate(true),
+		"note_offer": NoteOffers.for_client(state.note_offer, now),
 		"world_items": world_items.duplicate(true),
 	}

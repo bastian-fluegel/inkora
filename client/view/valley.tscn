@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://client/view/world_items_view.gd" id="6_items"]
 [ext_resource type="Script" path="res://client/ui/interaction_hint.gd" id="7_hint"]
 [ext_resource type="Script" path="res://client/ui/journal_panel.gd" id="8_journal"]
+[ext_resource type="Script" path="res://client/ui/note_hint.gd" id="9_note"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_paper"]
 sky_top_color = Color(0.62, 0.69, 0.79, 1)
@@ -85,3 +86,13 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("8_journal")
+
+[node name="NoteHint" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_note")

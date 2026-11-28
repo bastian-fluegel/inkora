@@ -15,6 +15,8 @@ var sprint: bool = false
 ## Platzierungs-ID des Gegenstands, mit dem interagiert werden soll, sonst "".
 ## Nur ein Vorschlag: Der Server prüft Existenz und Reichweite (ADR-006).
 var interact_target: String = ""
+## ID des Notier-Angebots, das der Spieler bestätigt, sonst 0 (ADR-008).
+var note_offer: int = 0
 
 const MAX_ID_LENGTH: int = 128
 
@@ -26,6 +28,7 @@ func to_dict() -> Dictionary:
 		"jump": jump,
 		"sprint": sprint,
 		"interact_target": interact_target,
+		"note_offer": note_offer,
 	}
 
 
@@ -43,6 +46,9 @@ static func from_dict(data: Dictionary) -> PlayerInput:
 	var raw_target: Variant = data.get("interact_target", "")
 	if raw_target is String and (raw_target as String).length() <= MAX_ID_LENGTH:
 		input.interact_target = raw_target
+	var raw_offer: Variant = data.get("note_offer", 0)
+	if raw_offer is int and raw_offer > 0:
+		input.note_offer = raw_offer
 	return input
 
 

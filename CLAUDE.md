@@ -70,5 +70,12 @@ Fertig, wenn:
 - [ ] ein Tagebucheintrag entsteht und mit der Zeit verblasst
 - [ ] der Kern enthält keine einzige Inhaltsdefinition
 
+## Nächster Meilenstein: M2 „Was du aufschreibst“ (ADR-008)
+Fertig, wenn:
+- [ ] Einträge entstehen nur, wenn der Spieler einen angebotenen Moment bewusst notiert (Aktion `note`)
+- [ ] ein Besuch am Ort eines Eintrags dessen Tinte auffrischt
+- [ ] nicht notierte Platzierungen sich mit der Zeit verschieben, notierte bleiben
+- [ ] die Oberfläche dabei nie lügt: Einträge bleiben, wie sie geschrieben wurden
+
 ## Nicht jetzt
 Multiplayer, Weltgenerierung durch Addons, Addon-Oberflächen, Sandbox, Workshop, Mobile-Anpassung.

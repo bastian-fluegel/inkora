@@ -16,6 +16,8 @@ var _world_items: WorldItemsView
 var _previous_position: Vector3
 var _current_position: Vector3
 var _focus: String = ""
+## ID des aktuellen Notier-Angebots aus dem letzten Snapshot, 0 = keines.
+var _offer_id: int = 0
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera
@@ -38,7 +40,7 @@ func setup(connection: ServerConnection, input: InputCollector, world_items: Wor
 
 func _physics_process(_delta: float) -> void:
 	if _connection != null:
-		_connection.send_input(_input.collect(_focus).to_dict())
+		_connection.send_input(_input.collect(_focus, _offer_id).to_dict())
 
 
 func _process(_delta: float) -> void:
@@ -62,3 +64,5 @@ func _update_focus() -> void:
 func _on_snapshot_received(snapshot: Dictionary) -> void:
 	_previous_position = _current_position
 	_current_position = snapshot["position"]
+	var offer: Dictionary = snapshot.get("note_offer", {})
+	_offer_id = int(offer.get("id", 0))

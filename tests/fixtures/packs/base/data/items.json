@@ -1,1 +1,1 @@
-[{"id": "base:berry", "name": "Beere", "satisfies": {"base:thirst": 15}, "visual": "visuals/thing.tscn", "color": "rot", "journal_on_eat": "Eine Beere, sauer."}, {"id": "base:stone", "name": "Stein", "visual": "visuals/thing.tscn"}]
+[{"id": "base:berry", "name": "Beere", "satisfies": {"base:thirst": 15}, "visual": "visuals/thing.tscn", "color": "rot", "journal_on_find": "Eine Beere am Strauch.", "journal_on_eat": "Eine Beere, sauer."}, {"id": "base:stone", "name": "Stein", "visual": "visuals/thing.tscn", "journal_on_find": "Ein glatter Stein."}]

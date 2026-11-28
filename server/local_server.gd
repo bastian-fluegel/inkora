@@ -5,7 +5,8 @@ extends Node
 ## Läuft im selben Prozess wie der Client, auch im Einzelspieler. Beim ersten
 ## Spieler lädt er die Packs und legt die Gegenstände in die Welt. Pro
 ## Physik-Tick (60 Hz) wendet er die zuletzt erhaltenen Eingaben an (Bewegung,
-## Essen, Tagebuch), lässt Bedürfnisse sinken und Tinte verblassen, veröffentlicht `core:tick` auf dem
+## Essen, Notieren), bietet bemerkenswerte Momente zum Notieren an, lässt
+## Bedürfnisse sinken und Tinte verblassen, veröffentlicht `core:tick` auf dem
 ## Ereignis-Bus und schickt jedem Spieler einen Snapshot.
 
 ## Ereignis pro Takt. Nutzdaten: {"tick": int, "delta": float}.
@@ -31,6 +32,7 @@ var load_report: PackLoader.Report
 var _world: WorldState
 var _needs: NeedSystem
 var _journal: JournalSystem
+var _offers: NoteOffers
 ## Vergangene Spielstunden seit Serverstart.
 var _game_hours: float = 0.0
 var _tick: int = 0
@@ -80,7 +82,7 @@ func add_player(connection: LocalConnection) -> Dictionary:
 		"world_seed": world_seed,
 		"needs": _needs.definitions_for_client(),
 		"items": _item_definitions_for_client(),
-		"snapshot": PlayerSnapshot.to_dict(_tick, player_id, state, _world.items()),
+		"snapshot": PlayerSnapshot.to_dict(_tick, player_id, state, _world.items(), _game_hours),
 	}
 
 
@@ -95,6 +97,7 @@ func _ensure_world() -> void:
 		push_warning(error)
 	_needs = NeedSystem.new(registry, events)
 	_journal = JournalSystem.new(events)
+	_offers = NoteOffers.new(registry, _journal)
 	_world = WorldState.new(world_seed)
 	_world.place_items(registry)
 
@@ -109,6 +112,8 @@ func receive_input(player_id: int, data: Dictionary) -> void:
 	input.jump = input.jump or previous.jump
 	if input.interact_target.is_empty():
 		input.interact_target = previous.interact_target
+	if input.note_offer == 0:
+		input.note_offer = previous.note_offer
 	_inputs[player_id] = input
 
 
@@ -119,18 +124,24 @@ func tick(delta: float) -> void:
 	for player_id: int in _players:
 		var state: PlayerState = _players[player_id]
 		var input: PlayerInput = _inputs[player_id]
+		# Erst notieren, damit ein neues Angebot das bestätigte nicht verdrängt.
+		if input.note_offer > 0:
+			_offers.take_note(player_id, state, input.note_offer, _game_hours)
 		if not input.interact_target.is_empty():
 			_try_eat(player_id, state, input.interact_target)
 		PlayerMotion.step(state, input, _world.terrain, delta)
+		_offers.check_finds(state, _world.items(), _game_hours)
+		_offers.expire(state, _game_hours)
 		input.jump = false             # verbraucht
 		input.interact_target = ""     # verbraucht
+		input.note_offer = 0           # verbraucht
 		_needs.update(player_id, state, delta)
 		_journal.update(state, delta)
 	events.publish(EVENT_TICK, {"tick": _tick, "delta": delta})
 	var world_items: Array[Dictionary] = _world.items()
 	for player_id: int in _players:
 		var connection: LocalConnection = _connections[player_id]
-		connection.deliver(PlayerSnapshot.to_dict(_tick, player_id, _players[player_id], world_items))
+		connection.deliver(PlayerSnapshot.to_dict(_tick, player_id, _players[player_id], world_items, _game_hours))
 
 
 ## Prüft den Vorschlag des Clients (ADR-006) und isst, wenn alles stimmt.
@@ -147,8 +158,7 @@ func _try_eat(player_id: int, state: PlayerState, placement_id: String) -> void:
 	for need_id: String in satisfies:
 		_needs.satisfy(state, need_id, satisfies[need_id])
 	_world.remove_item(placement_id)
-	if item.has("journal_on_eat"):
-		_journal.write(player_id, state, item["journal_on_eat"], _game_hours, placement_id)
+	_offers.offer_eat(state, placement, _game_hours)
 	events.publish(EVENT_ITEM_EATEN, {"player_id": player_id, "item": placement["item"], "placement": placement_id})
 
 
@@ -178,4 +188,7 @@ func get_player_state(player_id: int) -> PlayerState:
 	copy.on_floor = state.on_floor
 	copy.needs = state.needs.duplicate()
 	copy.journal = state.journal.duplicate(true)
+	copy.note_offer = state.note_offer.duplicate(true)
+	copy.offered_moments = state.offered_moments.duplicate()
+	copy.next_offer_id = state.next_offer_id
 	return copy

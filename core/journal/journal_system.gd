@@ -1,12 +1,15 @@
 class_name JournalSystem
 extends RefCounted
-## Tagebuch eines Spielers: Einträge schreiben und verblassen lassen (ADR-007).
+## Tagebuch eines Spielers: Einträge schreiben und verblassen lassen
+## (ADR-007, ADR-008).
 ##
 ## Das Tagebuch liegt im PlayerState, gehört also genau einem Spieler
 ## (Regel 6). Die Texte kommen aus den Packs, der Kern kennt keinen Spieltext.
+## Ein einmal geschriebener Eintrag ändert seinen Text nie; nur die Tinte
+## verblasst.
 
 ## Ein Eintrag wurde geschrieben.
-## Nutzdaten: {"player_id": int, "entry_id": int, "source": String}.
+## Nutzdaten: {"player_id": int, "entry_id": int, "kind": String, "source": String}.
 const EVENT_ENTRY_WRITTEN: StringName = &"core:journal_entry_written"
 
 ## In so vielen Spielstunden verblasst frische Tinte vollständig.
@@ -22,19 +25,26 @@ func _init(events: EventBus) -> void:
 
 
 ## Schreibt einen frischen Eintrag ins Tagebuch des Spielers.
-## `source` sagt, woher er stammt (z. B. die Platzierungs-ID des Apfels).
-func write(player_id: int, state: PlayerState, text: String, written_at: float, source: String) -> int:
+## `moment` enthält "text" und optional "kind", "source", "place", "position".
+func write(player_id: int, state: PlayerState, moment: Dictionary, written_at: float) -> int:
 	var entry_id: int = 1
 	if not state.journal.is_empty():
 		entry_id = int(state.journal[-1]["id"]) + 1
-	state.journal.append({
+	var entry: Dictionary = {
 		"id": entry_id,
-		"text": text.left(MAX_TEXT_LENGTH),
+		"text": String(moment.get("text", "")).left(MAX_TEXT_LENGTH),
 		"written_at": written_at,
 		"ink": 1.0,
-		"source": source,
+		"kind": moment.get("kind", ""),
+		"source": moment.get("source", ""),
+		"place": moment.get("place", ""),
+	}
+	if moment.has("position"):
+		entry["position"] = moment["position"]
+	state.journal.append(entry)
+	_events.publish(EVENT_ENTRY_WRITTEN, {
+		"player_id": player_id, "entry_id": entry_id, "kind": entry["kind"], "source": entry["source"],
 	})
-	_events.publish(EVENT_ENTRY_WRITTEN, {"player_id": player_id, "entry_id": entry_id, "source": source})
 	return entry_id
 
 

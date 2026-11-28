@@ -8,7 +8,7 @@ extends RefCounted
 var seed_value: int
 var terrain: ValleyTerrain
 
-var _items: Dictionary = {}  # Platzierungs-ID -> {"id", "item", "position"}
+var _items: Dictionary = {}  # Platzierungs-ID -> {"id", "item", "position", "place"}
 
 
 func _init(world_seed: int) -> void:
@@ -26,6 +26,7 @@ func place_items(registry: Registry) -> void:
 			"id": id,
 			"item": placement["item"],
 			"position": Vector3(x, terrain.height_at(x, z), z),
+			"place": placement.get("place", ""),
 		}
 
 

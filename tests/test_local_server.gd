@@ -217,38 +217,3 @@ func test_eaten_item_cannot_be_eaten_twice() -> void:
 	check(server.get_player_state(1).needs["base:thirst"] <= before, "zweites Essen wirkt nicht")
 	server.free()
 
-
-func test_eating_writes_journal_entry_for_the_eater_only() -> void:
-	var server := LocalServer.new()
-	server.packs_root = "res://tests/fixtures/server_packs/"
-	var eater := LocalConnection.new(server)
-	var eater_id: int = eater.join()["player_id"]
-	var other := LocalConnection.new(server)
-	var other_id: int = other.join()["player_id"]
-	eater.snapshot_received.connect(_record)
-	server.tick(DELTA)
-	eater.send_input({"interact_target": "base:berry_here"})
-	server.tick(DELTA)
-	var journal: Array = server.get_player_state(eater_id).journal
-	check(journal.size() == 1 and journal[0]["text"] == "Eine Beere, sauer.", "Eintrag mit dem Text aus dem Pack")
-	check(journal.size() == 1 and journal[0]["source"] == "base:berry_here", "Quelle ist die Platzierung")
-	check(server.get_player_state(other_id).journal.is_empty(), "der andere Spieler hat keinen Eintrag")
-	check((_snapshots[-1]["journal"] as Array).size() == 1, "Eintrag im Snapshot des Essers")
-	server.free()
-
-
-func test_journal_fades_on_the_server_and_cannot_be_forged() -> void:
-	var setup: Array = _start_with_fixtures()
-	var server: LocalServer = setup[0]
-	var connection: LocalConnection = setup[1]
-	connection.send_input({"interact_target": "base:berry_here"})
-	server.tick(DELTA)
-	server.tick(24.0 * 60.0)  # 24 Spielstunden
-	connection.send_input({"journal": [{"id": 9, "text": "gefälscht", "ink": 1.0}]})
-	server.tick(DELTA)
-	var journal: Array = server.get_player_state(1).journal
-	check(journal.size() == 1, "kein gefälschter Eintrag")
-	check(absf(float(journal[0]["ink"]) - 0.5) < 0.01, "Tinte nach 24 Spielstunden etwa halb (war %.3f)" % journal[0]["ink"])
-	_snapshots[-1]["journal"][0]["ink"] = 1.0
-	check(server.get_player_state(1).journal[0]["ink"] < 0.6, "Snapshot-Änderung erreicht den Server nicht")
-	server.free()

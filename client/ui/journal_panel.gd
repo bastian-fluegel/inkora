@@ -72,6 +72,8 @@ func _add_row(entry: Dictionary) -> void:
 
 	var date := Label.new()
 	date.text = WorldClock.format(entry["written_at"])
+	if not String(entry.get("place", "")).is_empty():
+		date.text += " · " + String(entry["place"])
 	date.add_theme_color_override("font_color", COLOR_INDIGO)
 	date.add_theme_font_size_override("font_size", 13)
 	row.add_child(date)

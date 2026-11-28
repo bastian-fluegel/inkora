@@ -12,5 +12,10 @@ var on_floor: bool = false
 ## Bedürfnisse: ID (pack:name) -> aktueller Wert.
 var needs: Dictionary = {}
 ## Tagebuch dieses Spielers (ADR-007), älteste Einträge zuerst.
-## Jeder Eintrag: {"id", "text", "written_at", "ink", "source"}.
+## Jeder Eintrag: {"id", "text", "written_at", "ink", "kind", "source", "place", "position"?}.
 var journal: Array[Dictionary] = []
+## Aktuelles Angebot, einen Moment zu notieren (ADR-008), oder {}.
+var note_offer: Dictionary = {}
+## Schon angebotene Momente ("kind|platzierung" -> true), damit keiner doppelt kommt.
+var offered_moments: Dictionary = {}
+var next_offer_id: int = 0

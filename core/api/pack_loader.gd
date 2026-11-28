@@ -21,6 +21,8 @@ class Report:
 
 const MANIFEST_FILE: String = "addon.json"
 const DATA_DIR: String = "data"
+## Höchstlänge eines Ortsnamens in Platzierungen.
+const MAX_PLACE_LENGTH: int = 60
 
 
 ## Lädt alle Packs unter `root` (z. B. "res://packs/") in `registry`.
@@ -256,16 +258,16 @@ static func _check_item(data: Dictionary, context: Dictionary) -> Variant:
 		"satisfies": satisfies,
 		"visual": visual_path,
 	}
-	# Tagebuchtext beim Essen (ADR-007), optional.
-	if data.has("journal_on_eat"):
-		var text: Variant = data["journal_on_eat"]
-		if not text is String or (text as String).strip_edges().is_empty():
-			return "%s: „journal_on_eat“ muss ein Text sein" % id
-		if (text as String).length() > JournalSystem.MAX_TEXT_LENGTH:
-			return "%s: „journal_on_eat“ ist länger als %d Zeichen" % [id, JournalSystem.MAX_TEXT_LENGTH]
-		if satisfies.is_empty():
-			return "%s: „journal_on_eat“ ohne „satisfies“ – der Gegenstand ist nicht essbar" % id
-		result["journal_on_eat"] = (text as String).strip_edges()
+	# Tagebuchtexte für notierbare Momente (ADR-008), beide optional.
+	for field: String in ["journal_on_find", "journal_on_eat"]:
+		if not data.has(field):
+			continue
+		var text_problem: String = _check_text(data[field], field, id, JournalSystem.MAX_TEXT_LENGTH)
+		if not text_problem.is_empty():
+			return text_problem
+		result[field] = (data[field] as String).strip_edges()
+	if result.has("journal_on_eat") and satisfies.is_empty():
+		return "%s: „journal_on_eat“ ohne „satisfies“ – der Gegenstand ist nicht essbar" % id
 	return result
 
 
@@ -280,17 +282,33 @@ static func _check_world_item(data: Dictionary, context: Dictionary) -> Variant:
 	for field: String in ["x", "z"]:
 		if not _is_number(data.get(field)) or absf(float(data[field])) > limit:
 			return "%s: „%s“ muss eine Zahl zwischen -%d und %d sein" % [id, field, limit, limit]
-	return {
+	var result: Dictionary = {
 		"id": id,
 		"item": item,
 		"x": float(data["x"]),
 		"z": float(data["z"]),
 	}
+	# Ortsname für das Tagebuch (ADR-008), optional.
+	if data.has("place"):
+		var place_problem: String = _check_text(data["place"], "place", id, MAX_PLACE_LENGTH)
+		if not place_problem.is_empty():
+			return place_problem
+		result["place"] = (data["place"] as String).strip_edges()
+	return result
 
 
 static func _check_name(data: Dictionary, id: String) -> String:
 	if not data.get("name") is String or (data["name"] as String).strip_edges().is_empty():
 		return "%s: „name“ fehlt" % id
+	return ""
+
+
+## Nicht leerer Text mit Höchstlänge. Leerer Rückgabetext = in Ordnung.
+static func _check_text(value: Variant, field: String, id: String, max_length: int) -> String:
+	if not value is String or (value as String).strip_edges().is_empty():
+		return "%s: „%s“ muss ein Text sein" % [id, field]
+	if (value as String).strip_edges().length() > max_length:
+		return "%s: „%s“ ist länger als %d Zeichen" % [id, field, max_length]
 	return ""
 
 

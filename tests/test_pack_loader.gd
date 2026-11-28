@@ -130,6 +130,16 @@ func test_real_apple_comes_from_the_pack() -> void:
 	check(registry.ids(InkoraApi.CATEGORY_WORLD_ITEMS).size() >= 1, "mindestens ein Apfel liegt im Tal")
 
 
+func test_find_text_and_place_are_loaded_and_checked() -> void:
+	var setup: Array = _load()
+	var registry: Registry = setup[0]
+	check(registry.get_entry(InkoraApi.CATEGORY_ITEMS, "base:stone").get("journal_on_find") == "Ein glatter Stein.",
+		"Fundtext auch an nicht Essbarem erlaubt")
+	check(registry.get_entry(InkoraApi.CATEGORY_WORLD_ITEMS, "base:berry_here").get("place") == "direkt vor dir",
+		"Ortsname übernommen")
+	check(_error_for(setup[1], "bad_place").contains("60"), "zu langer Ortsname abgelehnt")
+
+
 func test_journal_text_is_loaded_and_checked() -> void:
 	var setup: Array = _load()
 	var berry: Dictionary = (setup[0] as Registry).get_entry(InkoraApi.CATEGORY_ITEMS, "base:berry")

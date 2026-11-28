@@ -1,0 +1,51 @@
+# ADR-008: Bewusstes Notieren – die Kernregel als Mechanik
+
+Status: akzeptiert
+Datum: 2026-11-28
+
+## Kontext
+Die Kernregel lautet: **Was der Spieler nicht in sein Tagebuch schreibt, kann sich verändern.** In M1 entsteht der Eintrag noch von selbst (ADR-007). Damit die Regel greift, muss Notieren eine Entscheidung des Spielers sein, und die Welt muss erkennen können, was notiert ist.
+
+Bastian hat entschieden: Notieren ist eine **bewusste Handlung**, keine freie Texteingabe.
+
+**Qualitäten (priorisiert)**
+1. Die Welt kann prüfen, was notiert ist (Eintrag ist mit Ort und Platzierung verknüpft)
+2. Die Oberfläche lügt nie: Verändert wird nur die Welt, nie ein Eintrag
+3. Bedienbar mit Tastatur, Gamepad und später Touch (eine Aktion, kein Tippen)
+
+## Optionen
+**A) Bewusste Handlung bei bemerkenswerten Momenten (gewählt)**
+- \+ Eintrag kennt Ort und Quelle, die Welt kann darauf reagieren
+- \+ eine Taste, überall bedienbar
+- − Spieler schreibt keine eigenen Worte; Texte kommen aus dem Pack
+
+**B) Freie eigene Sätze**
+- \+ sehr persönlich
+- − die Welt versteht freien Text nicht; Kernregel kaum umsetzbar; Tippen auf Gamepad mühsam
+
+**C) Beides**
+- \+ Mechanik plus persönliche Notiz
+- − größer; kann später als Ergänzung zu A kommen
+
+## Entscheidung
+**Bemerkenswerte Momente.** Der Server bietet einem Spieler an, einen Moment zu notieren:
+- **Fund:** Der Spieler kommt zum ersten Mal auf 4 m an eine Platzierung heran, deren Gegenstand `journal_on_find` hat.
+- **Essen:** Der Spieler isst einen Gegenstand mit `journal_on_eat`.
+
+Ein Angebot gilt 8 Sekunden, und es gibt immer nur eines. Ein neuer Fund wartet, bis das laufende Angebot vorbei ist (sonst ginge ein Fund verloren, nur weil zwei gleichzeitig kamen). Essen ist eine bewusste Handlung und ersetzt ein laufendes Angebot. Jeder Moment wird pro Spieler nur einmal angeboten. Wer ihn verstreichen lässt, hat ihn nicht notiert.
+
+**Notieren** ist die Aktion `note` (N, Gamepad Y). Der Client schickt die ID des Angebots, der Server prüft, dass es noch gilt, und schreibt den Eintrag. Ein Eintrag enthält zusätzlich: `kind` (find/eat), `source` (Platzierungs-ID), `position` und `place` (Ortsname aus dem Pack, optional).
+
+**Pack-Format:**
+- Gegenstände: `journal_on_find` (neu, jeder Gegenstand), `journal_on_eat` (nur Essbares)
+- Platzierungen: `place` (optional, höchstens 60 Zeichen), z. B. „bei der Senke“
+
+## Folgen in M2 (je ein eigener Schritt)
+1. Notieren statt automatischer Einträge (dieser ADR)
+2. **Wiederbesuch frischt auf:** Steht der Spieler am Ort eines Eintrags, wird dessen Tinte wieder frisch.
+3. **Nicht Notiertes driftet:** Platzierungen ohne lesbaren Eintrag dürfen sich mit der Zeit innerhalb eines Radius aus dem Pack verschieben. Notierte bleiben, wo sie sind. Die Einträge selbst ändern sich nie.
+
+## Konsequenzen
+- `journal_on_eat` schreibt nicht mehr von selbst; ADR-007 gilt für Verblassen und Ansicht weiter.
+- Für Mehrspieler später: Ob etwas „notiert“ ist, hängt vom Tagebuch ab, die Welt ist aber gemeinsam. Vorschlag für dann: Eine Platzierung bleibt, solange irgendein Spieler sie lesbar notiert hat.
+- Neu prüfen: wenn Momente auch aus Pack-Skripten kommen sollen oder freie Notizen (Option C) gewünscht sind.
