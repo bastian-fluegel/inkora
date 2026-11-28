@@ -12,9 +12,16 @@ extends Node3D
 @onready var _hint: InteractionHint = $UI/InteractionHint
 @onready var _journal: JournalPanel = $UI/JournalPanel
 @onready var _note_hint: NoteHint = $UI/NoteHint
+@onready var _pause_menu: PauseMenu = $UI/PauseMenu
 
 
 func _ready() -> void:
+	# Einstellungen dieses Rechners zuerst, damit schon das erste Bild stimmt.
+	var settings := ClientSettings.new()
+	settings.load_from_disk()
+	settings.apply()
+	_pause_menu.setup(settings)
+
 	var server := LocalServer.new()
 	server.name = "LocalServer"
 	add_child(server)

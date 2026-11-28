@@ -22,7 +22,8 @@ Ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (Arbeitstitel). Godot 4 + 
 | Interagieren (z. B. Apfel essen) | E | X |
 | Moment notieren (wenn angeboten) | N | Y |
 | Tagebuch öffnen / schließen | J | Back |
-| Maus freigeben / einfangen | Esc / Linksklick | – |
+| Pausenmenü (Stil-Stärke, Beenden) | Esc | Start |
+| Maus wieder einfangen | Linksklick | – |
 
 ## Tests
 ```bash

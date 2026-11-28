@@ -21,10 +21,11 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## Läuft nicht, solange das Spiel pausiert ist (Pausenmenü): Ein Klick ins
+## Menü fängt die Maus dann nicht ein. Esc (Aktion `menu`) öffnet das Menü,
+## das gibt die Maus frei.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("release_mouse"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event.is_action_pressed("capture_mouse"):
+	if event.is_action_pressed("capture_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion: InputEventMouseMotion = event

@@ -61,7 +61,7 @@ Achtung: Godot nutzt den Ordner `addons/` für Editor-Plugins. Spiel-Addons lieg
 - Aquarell entsteht im Shader: Pigmentflecken, ausgesparte Papierstellen, kühle Schatten, Tusche-Konturen, Nebel ins Papier.
 - Farben: Papier #efe6d2, Tusche #2b2622, Indigo #3f5f8a, Ocker #efd29b.
 - Effekte (Verzerrung, Flackern) müssen sich abschwächen lassen.
-- Stärke des Aquarell-Stils: globale Shader-Variable `watercolor_strength` (0–1, `project.godot` → `[shader_globals]`). Jeder Stil-Shader liest sie; bei 0 bleibt ein schlichtes, lesbares Bild.
+- Stärke des Aquarell-Stils: globale Shader-Variable `watercolor_strength` (0–1, `project.godot` → `[shader_globals]`). Jeder Stil-Shader liest sie; bei 0 bleibt ein schlichtes, lesbares Bild. Der Spieler stellt sie im Pausenmenü ein (`client/ui/pause_menu.gd`), gespeichert in `user://settings.cfg` (`client/settings/client_settings.gd`).
 - Stil-Shader liegen in `client/view/shaders/`: gemeinsame Bausteine `watercolor_common.gdshaderinc` (Rauschen, Papier, Licht, Nebel), `watercolor_terrain`, `watercolor_object` (Gegenstände, auch für Packs), `ink_outline` (Tusche-Kontur).
 - Tusche-Kontur immer als **eigener MeshInstance3D** mit demselben Mesh und `cast_shadow` aus, nie als `next_pass` (sonst wirft die Hülle im Schattendurchgang große Flecken). Beispiel: `packs/inkora/visuals/apple.tscn`.
 - Stolperstein Compatibility (Godot 4.7): `VIEWPORT_SIZE`, `MODELVIEW_MATRIX` und `PROJECTION_MATRIX` lieferten im Vertex-Shader keine brauchbaren Werte. Entfernungen über `CAMERA_POSITION_WORLD` rechnen.
