@@ -12,9 +12,6 @@ extends Control
 ## Eine Kurzmeldung fürs HUD.
 signal message(text: String, seconds: float)
 
-const COLOR_PAPER: Color = Color("efe6d2")
-const COLOR_INK: Color = Color("2b2622")
-const COLOR_INDIGO: Color = Color("3f5f8a")
 ## Kaum noch Tinte ist trotzdem noch ein wenig zu sehen.
 const MIN_ALPHA: float = 0.15
 ## Ab so viel Zunahme der Tinte gilt ein Eintrag als aufgefrischt.
@@ -28,6 +25,7 @@ var _known_count: int = -1
 
 
 func _ready() -> void:
+	theme = InkoraTheme.get_theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_page()
@@ -77,13 +75,12 @@ func _add_row(entry: Dictionary) -> void:
 	date.text = WorldClock.format(entry["written_at"])
 	if not String(entry.get("place", "")).is_empty():
 		date.text += " · " + String(entry["place"])
-	date.add_theme_color_override("font_color", COLOR_INDIGO)
-	date.add_theme_font_size_override("font_size", 13)
+	date.theme_type_variation = &"Sub"
+	date.add_theme_color_override("font_color", InkoraTheme.INDIGO)
 	row.add_child(date)
 
 	var text := Label.new()
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.add_theme_color_override("font_color", COLOR_INK)
 	row.add_child(text)
 
 	# Neueste oben: direkt unter der Überschrift einfügen.
@@ -109,40 +106,50 @@ func _update_row(entry: Dictionary) -> void:
 
 func _build_page() -> void:
 	_page = PanelContainer.new()
+	_page.theme_type_variation = &"Card"
 	_page.visible = false
 	_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page.anchor_left = 1.0
 	_page.anchor_right = 1.0
 	_page.anchor_bottom = 1.0
-	_page.offset_left = -440.0
-	_page.offset_right = -24.0
-	_page.offset_top = 24.0
+	_page.offset_left = -460.0
+	_page.offset_right = -14.0
+	_page.offset_top = 104.0
 	_page.offset_bottom = -24.0
-	var paper := StyleBoxFlat.new()
-	paper.bg_color = COLOR_PAPER
-	paper.border_color = COLOR_INK
-	paper.set_border_width_all(1)
-	paper.set_content_margin_all(22)
-	_page.add_theme_stylebox_override("panel", paper)
 	add_child(_page)
+
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	_page.add_child(column)
+
+	var header := HBoxContainer.new()
+	column.add_child(header)
+	var title := Label.new()
+	title.theme_type_variation = &"Title"
+	title.text = "Tagebuch"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close_hint := Label.new()
+	close_hint.theme_type_variation = &"KeyCap"
+	close_hint.text = InputHints.key_for(&"journal")
+	close_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	header.add_child(close_hint)
 
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_page.add_child(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(scroll)
 
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 16)
+	_list.add_theme_constant_override("separation", 14)
 	scroll.add_child(_list)
 
-	var title := Label.new()
-	title.text = "Tagebuch"
-	title.add_theme_color_override("font_color", COLOR_INK)
-	title.add_theme_font_size_override("font_size", 24)
-	_list.add_child(title)
+	# Platzhalter oben, damit neue Einträge an Position 1 eingefügt werden können.
+	_list.add_child(Control.new())
 
 	_empty_label = Label.new()
-	_empty_label.text = "Noch nichts notiert."
-	_empty_label.add_theme_color_override("font_color", Color(COLOR_INK, 0.6))
+	_empty_label.theme_type_variation = &"Sub"
+	_empty_label.text = "Noch nichts notiert. Wenn unten rechts „Notieren“ erscheint, kannst du einen Moment festhalten."
+	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_list.add_child(_empty_label)
-

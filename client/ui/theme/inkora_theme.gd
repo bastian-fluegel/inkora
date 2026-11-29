@@ -134,6 +134,14 @@ static func _build() -> Theme:
 	theme.set_stylebox(&"slider", &"HSlider", hand_box(OCHRE, INK, 2, 0.0, 4.0, 0.4))
 	theme.set_stylebox(&"grabber_area", &"HSlider", hand_box(INDIGO, INK, 0, 0.0, 4.0, 0.4))
 	theme.set_stylebox(&"grabber_area_highlight", &"HSlider", hand_box(INDIGO, INK, 0, 0.0, 4.0, 0.4))
+	# --- Bildlaufleiste: schmaler Tusche-Strich --------------------------------
+	var track := StyleBoxEmpty.new()
+	var grabber: StyleBoxFlat = hand_box(Color(INK_SOFT, 0.55), Color(0, 0, 0, 0), 0, 3.0, 0.0, 0.3)
+	var grabber_hot: StyleBoxFlat = hand_box(Color(INDIGO, 0.8), Color(0, 0, 0, 0), 0, 3.0, 0.0, 0.3)
+	theme.set_stylebox(&"scroll", &"VScrollBar", track)
+	theme.set_stylebox(&"grabber", &"VScrollBar", grabber)
+	theme.set_stylebox(&"grabber_highlight", &"VScrollBar", grabber_hot)
+	theme.set_stylebox(&"grabber_pressed", &"VScrollBar", grabber_hot)
 	return theme
 
 
