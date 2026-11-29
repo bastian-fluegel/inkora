@@ -109,6 +109,8 @@ func _find_spot(world: WorldState, players: Array, info: Dictionary, rng: Random
 			continue
 		if world.terrain.gradient_at(x, z).length() > PlayerMotion.MAX_SLOPE:
 			continue
+		if world.terrain.water_depth(x, z) > 0.0:
+			continue  # nicht ins Wasser
 		if world.obstacles.blocks(Vector2(x, z), 0.5):
 			continue  # nicht in einen Stamm
 		if _seen_by_anyone(players, Vector3(x, world.terrain.height_at(x, z), z)):

@@ -5,7 +5,7 @@ extends Node
 ## Läuft im selben Prozess wie der Client, auch im Einzelspieler. Beim ersten
 ## Spieler lädt er die Packs und legt die Gegenstände in die Welt. Pro
 ## Physik-Tick (60 Hz) wendet er die zuletzt erhaltenen Eingaben an (Bewegung,
-## Essen, Notieren), bietet bemerkenswerte Momente zum Notieren an, lässt
+## Essen, Trinken, Notieren), bietet bemerkenswerte Momente zum Notieren an, lässt
 ## Bedürfnisse sinken und Tinte verblassen, veröffentlicht `core:tick` auf dem
 ## Ereignis-Bus und schickt jedem Spieler einen Snapshot.
 
@@ -16,6 +16,9 @@ const EVENT_PLAYER_JOINED: StringName = &"core:player_joined"
 ## Ein Spieler hat etwas gegessen.
 ## Nutzdaten: {"player_id": int, "item": String, "placement": String}.
 const EVENT_ITEM_EATEN: StringName = &"core:item_eaten"
+## Ein Spieler hat am Wasser getrunken (ADR-013).
+## Nutzdaten: {"player_id": int, "water": String, "position": Vector3}.
+const EVENT_WATER_USED: StringName = &"core:water_used"
 
 ## Startpunkt neuer Spieler (x, z); die Höhe ergibt sich aus dem Gelände.
 const SPAWN_XZ: Vector2 = Vector2(0.0, 40.0)
@@ -111,6 +114,7 @@ func add_player(connection: LocalConnection) -> Dictionary:
 		"plant_types": _plant_definitions_for_client(),
 		"plants": _world.plants(),
 		"animal_types": _animal_definitions_for_client(),
+		"water": _water_for_client(),
 		"snapshot": PlayerSnapshot.to_dict(_tick, player_id, state, _world.items(), _game_hours, _animals.snapshot()),
 	}
 
@@ -167,7 +171,9 @@ func tick(delta: float) -> void:
 		# Erst notieren, damit ein neues Angebot das bestätigte nicht verdrängt.
 		if input.note_offer > 0:
 			_offers.take_note(player_id, state, input.note_offer, _game_hours)
-		if not input.interact_target.is_empty():
+		if input.interact_target == Interaction.WATER_TARGET:
+			_try_drink(player_id, state)
+		elif not input.interact_target.is_empty():
 			_try_eat(player_id, state, input.interact_target)
 		PlayerMotion.step(state, input, _world.terrain, delta, _world.obstacles)
 		_offers.check_finds(state, _world.items(), _game_hours)
@@ -212,6 +218,38 @@ func _try_eat(player_id: int, state: PlayerState, placement_id: String) -> void:
 	_world.remove_item(placement_id)
 	_offers.offer_eat(state, placement, _game_hours)
 	events.publish(EVENT_ITEM_EATEN, {"player_id": player_id, "item": placement["item"], "placement": placement_id})
+
+
+## Trinken (ADR-013): Der Server prüft selbst, ob vor der Figur Wasser ist.
+## Jede Wasser-Definition aus den Packs wirkt; der erste Tagebuchtext wird angeboten.
+func _try_drink(player_id: int, state: PlayerState) -> void:
+	var ids: PackedStringArray = registry.ids(InkoraApi.CATEGORY_WATER)
+	if ids.is_empty():
+		return
+	var spot: Variant = Interaction.water_ahead(_world.terrain, state.position, state.yaw)
+	if spot == null:
+		return
+	var point: Vector3 = spot
+	var offered: bool = false
+	for id: String in ids:
+		var water: Dictionary = registry.get_entry(InkoraApi.CATEGORY_WATER, id)
+		var satisfies: Dictionary = water["satisfies"]
+		for need_id: String in satisfies:
+			_needs.satisfy(state, need_id, satisfies[need_id])
+		if not offered and water.has("journal_on_use"):
+			_offers.offer_drink(state, water, point, _game_hours)
+			offered = true
+		events.publish(EVENT_WATER_USED, {"player_id": player_id, "water": id, "position": point})
+
+
+## Was der Client über das Wasser wissen muss: Wasserspiegel und Beschriftung.
+## Ohne Wasser-Definition im Pack gibt es den Teich, aber nichts zu trinken.
+func _water_for_client() -> Dictionary:
+	var ids: PackedStringArray = registry.ids(InkoraApi.CATEGORY_WATER)
+	var label: String = ""
+	if not ids.is_empty():
+		label = registry.get_entry(InkoraApi.CATEGORY_WATER, ids[0])["name"]
+	return {"level": _world.terrain.water_level(), "drinkable": not ids.is_empty(), "label": label}
 
 
 ## Was der Client über Gegenstände wissen muss: Name, Grafik, essbar.

@@ -43,6 +43,7 @@ func spawn(world: WorldState) -> void:
 			for attempt: int in range(40):
 				spot = Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
 				if world.terrain.gradient_at(spot.x, spot.y).length() <= MAX_SLOPE * 0.7 \
+						and world.terrain.water_depth(spot.x, spot.y) <= 0.0 \
 						and not world.obstacles.blocks(spot, BODY_RADIUS):
 					break
 			var animal: Dictionary = {
@@ -136,7 +137,8 @@ func _move(animal: Dictionary, species: Dictionary, world: WorldState, direction
 	var limit: float = ValleyTerrain.SIZE * 0.5 - EDGE_MARGIN
 	var blocked: bool = absf(next.x) > limit or absf(next.y) > limit
 	if species["movement"] == MOVEMENT_GROUND and not blocked:
-		blocked = world.terrain.gradient_at(next.x, next.y).length() > MAX_SLOPE
+		blocked = world.terrain.gradient_at(next.x, next.y).length() > MAX_SLOPE \
+				or world.terrain.water_depth(next.x, next.y) > 0.05
 		if not blocked:
 			next = world.obstacles.push_out(next, BODY_RADIUS)["point"]
 	if blocked:

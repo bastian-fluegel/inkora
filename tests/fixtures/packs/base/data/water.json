@@ -1,0 +1,1 @@
+[{"id":"base:drink","name":"Schöpfen","satisfies":{"base:thirst":20},"place":"am Wasser","journal_on_use":"Kühl."}]

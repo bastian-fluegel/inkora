@@ -8,5 +8,15 @@
     "critical_below": 20,
     "color": "#c98b3e",
     "warning": "Dein Magen knurrt. Vielleicht liegt irgendwo ein Apfel."
+  },
+  {
+    "id": "inkora:thirst",
+    "name": "Trinken",
+    "max": 100,
+    "start": 72,
+    "decay_per_hour": 6,
+    "critical_below": 20,
+    "color": "#4f86b3",
+    "warning": "Du hast Durst. Unten im Tal liegt ein Teich."
   }
 ]

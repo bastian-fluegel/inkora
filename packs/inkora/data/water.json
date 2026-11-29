@@ -1,0 +1,11 @@
+[
+  {
+    "id": "inkora:drink",
+    "name": "Trinken",
+    "satisfies": {
+      "inkora:thirst": 35
+    },
+    "place": "am Teich",
+    "journal_on_use": "Das Wasser im Teich ist kalt und schmeckt nach Stein. Ich habe lange getrunken."
+  }
+]

@@ -13,6 +13,12 @@ const REACH: float = 2.5
 const SERVER_TOLERANCE: float = 0.5
 ## So weit darf ein Gegenstand neben der Blicklinie liegen und trotzdem gelten.
 const FOCUS_RADIUS: float = 0.35
+## Ziel einer Interaktion mit dem Wasser statt mit einer Platzierung (ADR-013).
+const WATER_TARGET: String = "core:water"
+## Bis zum Wasser reicht der Blick etwas weiter, weil der Spiegel unter dem Ufer liegt.
+const WATER_REACH: float = 3.0
+## Abstand der Proben auf der Suche nach Wasser vor der Figur.
+const WATER_STEP: float = 0.25
 
 
 ## Auge eines Spielers, dessen Füße bei `feet` stehen.
@@ -23,6 +29,39 @@ static func eye_from_feet(feet: Vector3) -> Vector3:
 ## Server-Prüfung: Ist `target` vom Auge aus erreichbar?
 static func in_reach(eye: Vector3, target: Vector3) -> bool:
 	return eye.distance_to(target) <= REACH + SERVER_TOLERANCE
+
+
+## Server-Prüfung: Liegt vor der Figur (Füße `feet`, Blick `yaw`) Wasser?
+## Sucht waagerecht in Blickrichtung bis `reach` Meter, ab den Füßen.
+## Gibt den ersten nassen Punkt auf dem Wasserspiegel zurück oder null.
+static func water_ahead(terrain: ValleyTerrain, feet: Vector3, yaw: float,
+		reach: float = WATER_REACH + SERVER_TOLERANCE) -> Variant:
+	# Blickrichtung wie in PlayerMotion: yaw 0 schaut nach -z.
+	var forward := Vector2(-sin(yaw), -cos(yaw))
+	var distance: float = 0.0
+	while distance <= reach:
+		var x: float = feet.x + forward.x * distance
+		var z: float = feet.z + forward.y * distance
+		if terrain.water_depth(x, z) > 0.0:
+			return Vector3(x, terrain.water_level(), z)
+		distance += WATER_STEP
+	return null
+
+
+## Client: Trifft der Blick (Auge `eye`, Richtung `forward`) in Reichweite
+## auf den Wasserspiegel? Gibt den Punkt zurück oder null.
+static func water_in_view(terrain: ValleyTerrain, eye: Vector3, forward: Vector3) -> Variant:
+	var direction: Vector3 = forward.normalized()
+	var drop: float = eye.y - terrain.water_level()
+	if direction.y >= -0.01 or drop <= 0.0:
+		return null  # Blick geht nicht nach unten oder das Auge ist unter Wasser
+	var along: float = drop / -direction.y
+	if along > WATER_REACH:
+		return null
+	var hit: Vector3 = eye + direction * along
+	if terrain.water_depth(hit.x, hit.z) <= 0.0:
+		return null  # dort ist Ufer, das Gelände liegt über dem Spiegel
+	return hit
 
 
 ## Welcher Gegenstand liegt im Blick? `candidates` sind Dictionaries mit

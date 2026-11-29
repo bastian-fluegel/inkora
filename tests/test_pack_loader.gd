@@ -179,6 +179,22 @@ func test_real_plants_come_from_the_pack() -> void:
 	check(registry.ids(InkoraApi.CATEGORY_SCATTER).size() >= 1, "mindestens eine Streuregel")
 
 
+func test_water_is_loaded_and_checked() -> void:
+	var setup: Array = _load()
+	var registry: Registry = setup[0]
+	var drink: Dictionary = registry.get_entry(InkoraApi.CATEGORY_WATER, "base:drink")
+	check(drink.get("name") == "Schöpfen" and is_equal_approx(drink["satisfies"]["base:thirst"], 20.0), "Wasser übernommen")
+	check(drink.get("place") == "am Wasser" and drink.get("journal_on_use") == "Kühl.", "Ort und Tagebuchtext übernommen")
+	check(_error_for(setup[1], "bad_water").contains("unbekannt"), "unbekanntes Bedürfnis abgelehnt")
+
+
+func test_real_water_comes_from_the_pack() -> void:
+	var registry := Registry.new()
+	PackLoader.load_packs("res://packs/", registry)
+	var drink: Dictionary = registry.get_entry(InkoraApi.CATEGORY_WATER, "inkora:drink")
+	check(drink.get("satisfies", {}).has("inkora:thirst"), "Trinken stillt den Durst aus dem Pack")
+
+
 func test_animals_are_loaded_and_checked() -> void:
 	var setup: Array = _load()
 	var registry: Registry = setup[0]

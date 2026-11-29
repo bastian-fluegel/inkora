@@ -197,6 +197,8 @@ static func _check_entry(category: StringName, raw: Variant, context: Dictionary
 			result = _check_scatter(data, context)
 		InkoraApi.CATEGORY_ANIMALS:
 			result = _check_animal(data, context)
+		InkoraApi.CATEGORY_WATER:
+			result = _check_water(data, context)
 	if result is Dictionary:
 		_note_unknown_fields(data, result, category, context)
 	return result
@@ -384,6 +386,38 @@ static func _check_scatter(data: Dictionary, context: Dictionary) -> Variant:
 		return "%s: „scale_min“ ist größer als „scale_max“" % id
 	if result["height_min"] > result["height_max"]:
 		return "%s: „height_min“ ist größer als „height_max“" % id
+	return result
+
+
+## Was Trinken am Wasser bewirkt (ADR-013).
+static func _check_water(data: Dictionary, context: Dictionary) -> Variant:
+	var id: String = data["id"]
+	var name_problem: String = _check_name(data, id)
+	if not name_problem.is_empty():
+		return name_problem
+	var raw_satisfies: Variant = data.get("satisfies", {})
+	if not raw_satisfies is Dictionary or (raw_satisfies as Dictionary).is_empty():
+		return "%s: „satisfies“ muss ein Objekt mit mindestens einem Bedürfnis sein" % id
+	var known: Callable = context["known"]
+	var satisfies: Dictionary = {}
+	for need_id: Variant in raw_satisfies:
+		if not need_id is String or not known.call(InkoraApi.CATEGORY_NEEDS, need_id):
+			return "%s: Bedürfnis „%s“ ist unbekannt" % [id, need_id]
+		var amount: Variant = raw_satisfies[need_id]
+		if not _is_number(amount) or float(amount) <= 0.0:
+			return "%s: Menge für „%s“ muss eine Zahl > 0 sein" % [id, need_id]
+		satisfies[need_id] = float(amount)
+	var result: Dictionary = {"id": id, "name": (data["name"] as String).strip_edges(), "satisfies": satisfies}
+	if data.has("place"):
+		var place_problem: String = _check_text(data["place"], "place", id, MAX_PLACE_LENGTH)
+		if not place_problem.is_empty():
+			return place_problem
+		result["place"] = (data["place"] as String).strip_edges()
+	if data.has("journal_on_use"):
+		var text_problem: String = _check_text(data["journal_on_use"], "journal_on_use", id, JournalSystem.MAX_TEXT_LENGTH)
+		if not text_problem.is_empty():
+			return text_problem
+		result["journal_on_use"] = (data["journal_on_use"] as String).strip_edges()
 	return result
 
 

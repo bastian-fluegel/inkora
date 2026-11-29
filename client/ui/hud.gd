@@ -112,7 +112,11 @@ func _on_focus_changed(placement_id: String, definition: Dictionary) -> void:
 		_main_action.visible = false
 		_focus_label.visible = false
 		return
-	if definition.get("edible", false):
+	if definition.get("drink", false):
+		_main_action.set_label(definition.get("name", "?"))
+		_main_action.visible = true
+		_focus_label.visible = false
+	elif definition.get("edible", false):
 		_main_action.set_label("%s essen" % definition.get("name", "?"))
 		_main_action.visible = true
 		_focus_label.visible = false

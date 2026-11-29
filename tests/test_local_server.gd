@@ -77,10 +77,10 @@ func test_needs_come_from_pack_and_sink_per_tick() -> void:
 	var welcome: Dictionary = connection.join()
 	connection.snapshot_received.connect(_record)
 	var definitions: Array = welcome["needs"]
-	check(definitions.size() == 1 and definitions[0]["id"] == "inkora:satiety",
-		"Begrüßung nennt die Sättigung aus dem Pack")
-	check((welcome["snapshot"] as Dictionary)["needs"] == {"inkora:satiety": 80.0},
-		"Startwert 80 aus needs.json")
+	var ids: Array = definitions.map(func(d: Dictionary) -> String: return d["id"])
+	check(ids == ["inkora:satiety", "inkora:thirst"], "Begrüßung nennt Essen und Trinken aus dem Pack")
+	check((welcome["snapshot"] as Dictionary)["needs"] == {"inkora:satiety": 80.0, "inkora:thirst": 72.0},
+		"Startwerte 80 und 72 aus needs.json")
 	for i: int in range(60):
 		server.tick(1.0)  # 60 Sekunden echte Zeit = 1 Spielstunde
 	var value: float = _snapshots[-1]["needs"]["inkora:satiety"]
@@ -217,6 +217,70 @@ func test_eaten_item_cannot_be_eaten_twice() -> void:
 	check(server.get_player_state(1).needs["base:thirst"] <= before, "zweites Essen wirkt nicht")
 	server.free()
 
+
+
+## Server mit dem echten Pack; der Spieler steht `from_center` Meter südlich
+## der Teichmitte und schaut mit `yaw` (0 = nach Norden, zum Teich).
+func _start_at_pond(from_center: float, yaw: float) -> Array:
+	var server := LocalServer.new()
+	var spot: Vector2 = ValleyTerrain.POND_CENTER + Vector2(0.0, from_center)
+	server._saved_profile = {"position": [spot.x, 0.0, spot.y], "yaw": yaw, "needs": {"inkora:thirst": 30.0}}
+	var connection := LocalConnection.new(server)
+	var welcome: Dictionary = connection.join()
+	connection.snapshot_received.connect(_record)
+	return [server, connection, welcome]
+
+
+func test_drinking_at_the_pond() -> void:
+	var setup: Array = _start_at_pond(12.5, 0.0)
+	var server: LocalServer = setup[0]
+	var connection: LocalConnection = setup[1]
+	var water: Dictionary = (setup[2] as Dictionary)["water"]
+	check(water["drinkable"] == true and water["label"] == "Trinken", "Begrüßung nennt das Wasser")
+	var used: Array[Dictionary] = []
+	server.events.subscribe(LocalServer.EVENT_WATER_USED, func(p: Dictionary) -> void: used.append(p))
+	connection.send_input({"yaw": 0.0, "interact_target": Interaction.WATER_TARGET})
+	server.tick(DELTA)
+	var thirst: float = server.get_player_state(1).needs["inkora:thirst"]
+	check(thirst > 64.0, "Durst gestillt: 30 + 35 (war %.2f)" % thirst)
+	check(used.size() == 1 and used[0]["water"] == "inkora:drink", "core:water_used veröffentlicht")
+	var offer: Dictionary = _snapshots[-1]["note_offer"]
+	check(String(offer.get("label", "")) == "Getrunken · am Teich", "Moment zum Notieren angeboten (war %s)" % offer)
+	connection.send_input({"note_offer": offer["id"]})
+	server.tick(DELTA)
+	var journal: Array = server.get_player_state(1).journal
+	check(journal.size() == 1 and journal[0]["kind"] == "drink" and journal[0]["place"] == "am Teich", "Eintrag notiert")
+	connection.send_input({"interact_target": Interaction.WATER_TARGET})
+	server.tick(DELTA)
+	check(_snapshots[-1]["note_offer"].is_empty(), "das erste Trinken wird nur einmal angeboten")
+	server.free()
+
+
+func test_drinking_is_refused_away_from_water() -> void:
+	for setup: Array in [_start_at_pond(20.0, 0.0), _start_at_pond(12.5, PI)]:
+		var server: LocalServer = setup[0]
+		var connection: LocalConnection = setup[1]
+		var yaw: float = server.get_player_state(1).yaw
+		connection.send_input({"yaw": yaw, "interact_target": Interaction.WATER_TARGET})
+		server.tick(DELTA)
+		var thirst: float = server.get_player_state(1).needs["inkora:thirst"]
+		check(thirst <= 30.0, "ohne Wasser vor der Figur kein Trinken (war %.2f)" % thirst)
+		server.free()
+
+
+func test_player_wades_only_into_shallow_water() -> void:
+	var setup: Array = _start_at_pond(12.5, 0.0)
+	var server: LocalServer = setup[0]
+	var connection: LocalConnection = setup[1]
+	var terrain := ValleyTerrain.new(server.world_seed)
+	for i: int in range(60 * 15):
+		connection.send_input({"yaw": 0.0, "move": Vector2(0.0, -1.0)})
+		server.tick(DELTA)
+	var feet: Vector3 = server.get_player_state(1).position
+	var depth: float = terrain.water_depth(feet.x, feet.z)
+	check(depth > 0.0, "die Figur steht im flachen Wasser (Tiefe %.2f)" % depth)
+	check(depth <= PlayerMotion.MAX_WADE_DEPTH + 0.05, "nicht tiefer als die Watgrenze (Tiefe %.2f)" % depth)
+	server.free()
 
 
 func test_welcome_brings_plants_and_spawn_stays_free() -> void:

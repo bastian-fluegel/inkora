@@ -9,8 +9,9 @@ extends RefCounted
 
 const KIND_FIND: String = "find"
 const KIND_EAT: String = "eat"
+const KIND_DRINK: String = "drink"
 ## Wie die Art des Moments im Angebot heißt, damit Fund und Essen unterscheidbar sind.
-const KIND_LABELS: Dictionary = {KIND_FIND: "Gefunden", KIND_EAT: "Gegessen"}
+const KIND_LABELS: Dictionary = {KIND_FIND: "Gefunden", KIND_EAT: "Gegessen", KIND_DRINK: "Getrunken"}
 ## Ab dieser Nähe (Meter, waagerecht) gilt eine Platzierung als gefunden.
 const FIND_DISTANCE: float = 4.0
 ## So lange gilt ein Angebot: 8 Sekunden echte Zeit, in Spielstunden.
@@ -51,6 +52,16 @@ func offer_eat(state: PlayerState, placement: Dictionary, now: float) -> void:
 		_offer(state, KIND_EAT, placement, item, item["journal_on_eat"], now)
 
 
+## Bietet das erste Trinken als Moment an (ADR-013), wenn das Wasser einen
+## Tagebuchtext hat. `point` ist die Stelle am Wasser, für das Auffrischen.
+func offer_drink(state: PlayerState, water: Dictionary, point: Vector3, now: float) -> void:
+	if not water.has("journal_on_use"):
+		return
+	var moment: Dictionary = {"id": water["id"], "place": water.get("place", ""), "position": point}
+	# Beschriftung nur „Getrunken · am Teich“, ohne Namen des Knopfs.
+	_offer(state, KIND_DRINK, moment, {"name": ""}, water["journal_on_use"], now)
+
+
 ## Entfernt ein abgelaufenes Angebot.
 func expire(state: PlayerState, now: float) -> void:
 	if not state.note_offer.is_empty() and now > float(state.note_offer["expires_at"]):
@@ -87,7 +98,9 @@ func _offer(state: PlayerState, kind: String, placement: Dictionary, item: Dicti
 	state.offered_moments[key] = true
 	state.next_offer_id += 1
 	var place: String = placement.get("place", "")
-	var label: String = "%s: %s" % [KIND_LABELS.get(kind, kind), item["name"]]
+	var label: String = KIND_LABELS.get(kind, kind)
+	if not String(item["name"]).is_empty():
+		label += ": " + String(item["name"])
 	if not place.is_empty():
 		label += " · " + place
 	state.note_offer = {

@@ -26,6 +26,21 @@ func test_walls_rise_above_floor() -> void:
 	check(absf(floor_height) < 5.0, "Talboden in der Mitte nahe Höhe 0")
 
 
+func test_pond_holds_water_and_the_rest_stays_dry() -> void:
+	var terrain := ValleyTerrain.new(7)
+	var center: Vector2 = ValleyTerrain.POND_CENTER
+	check(terrain.water_depth(center.x, center.y) > 1.5, "in der Teichmitte ist es tief")
+	check(terrain.water_depth(0.0, 40.0) == 0.0, "am Startplatz ist es trocken")
+	var shore: Vector2 = center + Vector2(ValleyTerrain.POND_RADIUS, 0.0)
+	check(terrain.height_at(shore.x, shore.y) > terrain.water_level(), "das Ufer liegt über dem Wasserspiegel")
+	var dry_ring: bool = true
+	for i: int in range(36):
+		var edge: Vector2 = center + Vector2.from_angle(TAU * i / 36.0) * (ValleyTerrain.POND_RADIUS - 0.1)
+		if terrain.water_depth(edge.x, edge.y) > 0.0:
+			dry_ring = false
+	check(dry_ring, "rundum dichtes Ufer: am Rand der Mulde kein Wasser")
+
+
 func test_gradient_points_uphill() -> void:
 	var t := ValleyTerrain.new(1)
 	var gradient: Vector2 = t.gradient_at(100.0, 0.0)

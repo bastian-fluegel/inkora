@@ -16,6 +16,8 @@ const MAX_SLOPE: float = 1.0
 const EDGE_MARGIN: float = 1.0
 ## Radius der Figur auf dem Boden, für Stämme und andere Hindernisse (ADR-009).
 const PLAYER_RADIUS: float = 0.35
+## Tiefer watet die Figur nicht ins Wasser (ADR-013).
+const MAX_WADE_DEPTH: float = 0.9
 
 
 ## Rechnet einen Takt der Länge `delta` und ändert `state` direkt.
@@ -51,6 +53,13 @@ static func step(state: PlayerState, input: PlayerInput, terrain: ValleyTerrain,
 	elif not state.on_floor:
 		state.velocity.y -= GRAVITY * delta
 
+	# Wasser: nur bis zur Watgrenze hinein, dann bleibt die Figur am Rand.
+	var next_x: float = state.position.x + state.velocity.x * delta
+	var next_z: float = state.position.z + state.velocity.z * delta
+	if terrain.water_depth(next_x, next_z) > MAX_WADE_DEPTH \
+			and terrain.water_depth(next_x, next_z) > terrain.water_depth(state.position.x, state.position.z):
+		state.velocity.x = 0.0
+		state.velocity.z = 0.0
 	state.position += state.velocity * delta
 
 	var limit: float = ValleyTerrain.SIZE * 0.5 - EDGE_MARGIN

@@ -46,6 +46,8 @@ static func scatter(registry: Registry, terrain: ValleyTerrain, world_seed: int,
 				var slope: float = terrain.gradient_at(spot.x, spot.y).length()
 				if slope < float(rule["slope_min"]) or slope > float(rule["slope_max"]):
 					continue
+				if terrain.water_depth(spot.x, spot.y) > 0.0 or spot.distance_to(ValleyTerrain.POND_CENTER) < ValleyTerrain.POND_RADIUS * 0.85:
+					continue
 				var height: float = terrain.height_at(spot.x, spot.y)
 				if height < float(rule["height_min"]) or height > float(rule["height_max"]):
 					continue

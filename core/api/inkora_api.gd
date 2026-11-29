@@ -15,8 +15,9 @@ const CATEGORY_WORLD_ITEMS: StringName = &"world_items"
 const CATEGORY_PLANTS: StringName = &"plants"
 const CATEGORY_SCATTER: StringName = &"scatter"
 const CATEGORY_ANIMALS: StringName = &"animals"
+const CATEGORY_WATER: StringName = &"water"
 
 ## Reihenfolge, in der Kategorien geprüft werden: Spätere dürfen auf frühere verweisen.
 const CATEGORY_ORDER: Array[StringName] = [
-	CATEGORY_NEEDS, CATEGORY_ITEMS, CATEGORY_WORLD_ITEMS, CATEGORY_PLANTS, CATEGORY_SCATTER, CATEGORY_ANIMALS,
+	CATEGORY_NEEDS, CATEGORY_ITEMS, CATEGORY_WORLD_ITEMS, CATEGORY_PLANTS, CATEGORY_SCATTER, CATEGORY_ANIMALS, CATEGORY_WATER,
 ]

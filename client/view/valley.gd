@@ -40,13 +40,18 @@ func _ready() -> void:
 	var welcome: Dictionary = connection.join()
 	_connection = connection
 	_pause_menu.setup(settings, connection, _journal)
-	_terrain_view.build(ValleyTerrain.new(welcome["world_seed"]))
+	var terrain := ValleyTerrain.new(welcome["world_seed"])
+	_terrain_view.build(terrain)
+	var water_view := WaterView.new()
+	water_view.name = "Water"
+	add_child(water_view)
+	water_view.setup(welcome.get("water", {}))
 	_plants.setup(welcome["plant_types"], welcome["plants"])
 	_day_night.setup($Sun, ($WorldEnvironment as WorldEnvironment).environment, connection,
 		float(welcome["snapshot"].get("game_hours", 0.0)))
 	_world_items.setup(welcome["items"], welcome["snapshot"], connection)
 	_animals.setup(welcome.get("animal_types", []), welcome["snapshot"], connection)
-	_player.setup(connection, _input, _world_items, welcome)
+	_player.setup(connection, _input, _world_items, welcome, terrain)
 	_journal.setup(connection)
 	_hud.setup(welcome, connection, _player)
 	_hud.menu_requested.connect(_pause_menu.open)
