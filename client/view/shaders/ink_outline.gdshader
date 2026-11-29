@@ -27,10 +27,18 @@ const float REFERENCE_HEIGHT = 1080.0;
 // 1 / tan(Bildwinkel / 2) für die Kamera mit 75° (first_person_player.tscn).
 const float FOCAL = 1.303;
 
+// Wind (M6): dieselben Werte wie im Material des Modells setzen.
+uniform float sway = 0.0;
+uniform float ground_offset = 0.0;
+
 varying vec3 world_position;
 
 void vertex() {
 	float s = wc_strength();
+	if (sway > 0.0) {
+		vec3 offset = wc_wind(MODEL_MATRIX[3].xyz, ground_offset + VERTEX.y, sway, TIME);
+		VERTEX += wc_world_to_local(MODEL_MATRIX, offset);
+	}
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float distance_to_camera = max(length(world_position - CAMERA_POSITION_WORLD), 0.05);
 	// Meter pro Pixel in dieser Entfernung, bezogen auf 1080 Pixel Bildhöhe.
@@ -39,10 +47,10 @@ void vertex() {
 	// brauchbaren Werte. Entfernung über die Kameraposition, Brennweite aus dem
 	// festen Bildwinkel der Kamera.
 	float meters_per_pixel = 2.0 * distance_to_camera / (REFERENCE_HEIGHT * FOCAL);
-	float sway = 1.0 + wobble * (wc_noise(world_position.xz * wobble_scale + world_position.y * 0.3) - 0.5) * 2.0;
+	float wobble_factor = 1.0 + wobble * (wc_noise(world_position.xz * wobble_scale + world_position.y * 0.3) - 0.5) * 2.0;
 	// Nach hinten leichter, wie in einer Zeichnung: dünner mit der Entfernung.
 	float thinning = 1.0 - 0.65 * smoothstep(thin_start, thin_end, distance_to_camera);
-	VERTEX += NORMAL * width_px * meters_per_pixel * sway * thinning * s;
+	VERTEX += NORMAL * width_px * meters_per_pixel * wobble_factor * thinning * s;
 }
 
 void fragment() {

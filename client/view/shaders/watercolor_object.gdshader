@@ -18,13 +18,21 @@ uniform float pigment_scale = 9.0;         // Pigmentflecken auf dem Gegenstand 
 uniform float pigment_strength = 0.3;
 uniform float grain_strength = 0.06;
 uniform float shadow_fill = 0.5;
+// Wind (M6): 0 = starr (Äpfel, Felsen). ground_offset = wie hoch der
+// Ursprung dieses Meshs über dem Boden liegt (z. B. Kronenmitte 4,3 m).
+uniform float sway = 0.0;
+uniform float ground_offset = 0.0;
 
 varying vec3 world_position;
 varying vec3 local_position;
 
 void vertex() {
-	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	local_position = VERTEX;
+	if (sway > 0.0) {
+		vec3 offset = wc_wind(MODEL_MATRIX[3].xyz, ground_offset + VERTEX.y, sway, TIME);
+		VERTEX += wc_world_to_local(MODEL_MATRIX, offset);
+	}
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {

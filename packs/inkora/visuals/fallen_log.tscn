@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://client/view/shaders/watercolor_object.gdshader" id="1_object"]
+[ext_resource type="Shader" path="res://client/view/shaders/ink_outline.gdshader" id="2_outline"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_log"]
+top_radius = 0.14
+bottom_radius = 0.19
+height = 2.4
+radial_segments = 8
+rings = 2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_branch"]
+top_radius = 0.02
+bottom_radius = 0.05
+height = 0.7
+radial_segments = 5
+rings = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bark"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.5, 0.4, 0.3, 1)
+shader_parameter/wash = 0.1
+shader_parameter/pigment_scale = 3
+shader_parameter/pigment_strength = 0.5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bark_ink"]
+shader = ExtResource("2_outline")
+shader_parameter/width_px = 1.4
+shader_parameter/wobble = 0.5
+shader_parameter/wobble_scale = 2
+
+[node name="FallenLog" type="Node3D"]
+
+[node name="Log" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.16, 0)
+mesh = SubResource("CylinderMesh_log")
+surface_material_override/0 = SubResource("ShaderMaterial_bark")
+
+[node name="LogInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.16, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_log")
+surface_material_override/0 = SubResource("ShaderMaterial_bark_ink")
+
+[node name="Branch" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7912, -0.554, 0.2588, 0.5736, 0.8192, 0, -0.212, 0.1485, 0.9659, 0.4, 0.38, 0.05)
+mesh = SubResource("CylinderMesh_branch")
+surface_material_override/0 = SubResource("ShaderMaterial_bark")
+
+[node name="BranchInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7912, -0.554, 0.2588, 0.5736, 0.8192, 0, -0.212, 0.1485, 0.9659, 0.4, 0.38, 0.05)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_branch")
+surface_material_override/0 = SubResource("ShaderMaterial_bark_ink")

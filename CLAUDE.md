@@ -103,6 +103,16 @@ Fertig, wenn:
 - [ ] das Tagebuch sich zurücknimmt: Notieren ist ein kleiner Nebenknopf, kein Kasten mitten im Bild
 - [ ] es einen Titel- und einen Ladebildschirm gibt
 
+## Danach: M6 „Das Tal lebt“ (Entscheidung Bastian 2026-11-29: mehr Leben, Objekte, dass etwas los ist)
+Reihenfolge: Wind, mehr Dinge im Tal, Tag und Nacht, Tiere, Wasser und Trinken, Geräusche.
+Fertig, wenn:
+- [ ] sich Bäume, Büsche und Gräser im Wind bewegen, mit Böen
+- [ ] Gräser, Blumen, Felsen und Totholz im Tal liegen (über die Streu-API aus dem Pack)
+- [ ] Tag und Nacht wechseln und die Uhr dazu passt
+- [ ] Tiere im Tal leben (Vögel, Schmetterlinge, Rehe, Hasen), gewaltfrei: sie fliehen, nichts greift an
+- [ ] es Wasser gibt, an dem man trinken kann
+- [ ] das Tal zu hören ist (Wind, Vögel, Schritte, Wasser)
+
 ## Oberfläche (M5)
 - Vorbild ist Tuschtal (github.com/bastian-fluegel/tuschtal, `index.html` und `js/ui.js`): Werte oben links, Menü und Uhr oben rechts, Aktionen unten rechts, Kurzmeldungen unten mittig.
 - Ein gemeinsames Theme: `client/ui/theme/inkora_theme.gd` (Typ-Varianten MainButton, HudButton, Title, Heading, Sub, KeyCap, HudText, Count, Card, HudCard, Toast, StatBar). Keine eigenen Farben in einzelnen Fenstern.

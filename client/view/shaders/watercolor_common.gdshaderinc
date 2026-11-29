@@ -80,6 +80,37 @@ float wc_paper_fade(vec3 world_position, vec3 camera_position, float s) {
 	return smoothstep(WC_FOG_START + edge, WC_FOG_END + edge, distance_to_camera);
 }
 
+// --- Wind (M6) ---------------------------------------------------------------
+
+// Stärke des Winds, 0–1 (project.godot → [shader_globals]).
+global uniform float wind_strength;
+
+// Versatz eines Punkts durch den Wind, in Weltkoordinaten.
+//  origin: Ursprung des Modells (alle Punkte eines Teils schwingen gemeinsam),
+//  height: Höhe des Punkts über dem Boden in Metern (oben schwingt mehr),
+//  sway:   wie biegsam das Teil ist (0 = starr), t: Zeit in Sekunden.
+// Böen laufen als großes Rauschen in Windrichtung durchs Tal.
+vec3 wc_wind(vec3 origin, float height, float sway, float t) {
+	if (sway <= 0.0) {
+		return vec3(0.0);
+	}
+	vec2 direction = normalize(vec2(1.0, 0.35));
+	float phase = dot(origin.xz, vec2(0.13, 0.07));
+	float gust = wc_noise(origin.xz * 0.025 - direction * t * 0.35);
+	float wave = sin(t * 1.6 + phase) * 0.35 + sin(t * 2.9 + phase * 1.7) * 0.15;
+	float bend = clamp(height / 5.0, 0.0, 1.5);
+	float amount = (wave + gust * gust * 1.4) * sway * bend * clamp(wind_strength, 0.0, 1.0) * 0.22;
+	return vec3(direction.x, 0.0, direction.y) * amount;
+}
+
+// Richtung aus Welt- in Modellkoordinaten, billig statt inverse(): Pflanzen
+// sind nur gedreht und gleichmäßig skaliert, dann ist die Umkehrung die
+// transponierte Matrix geteilt durch das Quadrat der Skalierung.
+vec3 wc_world_to_local(mat4 model, vec3 direction) {
+	mat3 basis = mat3(model);
+	return (transpose(basis) * direction) / max(dot(basis[0], basis[0]), 0.0001);
+}
+
 // --- Licht ------------------------------------------------------------------
 
 // Weiche Aquarell-Lichtkante mit kühlen Schatten. Ergebnis für DIFFUSE_LIGHT.

@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://client/view/shaders/watercolor_object.gdshader" id="1_object"]
+[ext_resource type="Shader" path="res://client/view/shaders/ink_outline.gdshader" id="2_outline"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_stone"]
+radius = 0.6
+height = 1.2
+radial_segments = 10
+rings = 6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stone"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.66, 0.63, 0.57, 1)
+shader_parameter/wash = 0.15
+shader_parameter/pigment_scale = 2.5
+shader_parameter/pigment_strength = 0.5
+shader_parameter/shadow_fill = 0.5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stone_ink"]
+shader = ExtResource("2_outline")
+shader_parameter/width_px = 1.5
+shader_parameter/wobble = 0.6
+shader_parameter/wobble_scale = 2.5
+
+[node name="Rock" type="Node3D"]
+
+[node name="Big" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.1682, -0.0609, 0.342, 0.1307, 0.6166, 0, -0.4252, 0.0222, 0.9397, 0, 0.18, 0)
+mesh = SubResource("SphereMesh_stone")
+surface_material_override/0 = SubResource("ShaderMaterial_stone")
+
+[node name="BigInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.1682, -0.0609, 0.342, 0.1307, 0.6166, 0, -0.4252, 0.0222, 0.9397, 0, 0.18, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_stone")
+surface_material_override/0 = SubResource("ShaderMaterial_stone_ink")
+
+[node name="Small" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2358, 0.0267, 0.5638, -0.1216, 0.4432, 0, -0.6478, -0.0734, 0.2052, 0.62, 0.08, 0.28)
+mesh = SubResource("SphereMesh_stone")
+surface_material_override/0 = SubResource("ShaderMaterial_stone")
+
+[node name="SmallInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2358, 0.0267, 0.5638, -0.1216, 0.4432, 0, -0.6478, -0.0734, 0.2052, 0.62, 0.08, 0.28)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_stone")
+surface_material_override/0 = SubResource("ShaderMaterial_stone_ink")

@@ -128,3 +128,7 @@ watercolor_strength={
 "type": "float",
 "value": 1.0
 }
+wind_strength={
+"type": "float",
+"value": 1.0
+}

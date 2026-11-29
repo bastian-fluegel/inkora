@@ -10,5 +10,41 @@
     "name": "Haselbusch",
     "visual": "visuals/hazel_bush.tscn",
     "collision_radius": 0
+  },
+  {
+    "id": "inkora:grass",
+    "name": "Gras",
+    "visual": "visuals/grass_tuft.tscn",
+    "collision_radius": 0
+  },
+  {
+    "id": "inkora:cornflower",
+    "name": "Kornblume",
+    "visual": "visuals/cornflower.tscn",
+    "collision_radius": 0
+  },
+  {
+    "id": "inkora:buttercup",
+    "name": "Butterblume",
+    "visual": "visuals/buttercup.tscn",
+    "collision_radius": 0
+  },
+  {
+    "id": "inkora:daisy",
+    "name": "Gänseblümchen",
+    "visual": "visuals/daisy.tscn",
+    "collision_radius": 0
+  },
+  {
+    "id": "inkora:rock",
+    "name": "Fels",
+    "visual": "visuals/rock.tscn",
+    "collision_radius": 0.75
+  },
+  {
+    "id": "inkora:fallen_log",
+    "name": "Umgestürzter Stamm",
+    "visual": "visuals/fallen_log.tscn",
+    "collision_radius": 0
   }
 ]
