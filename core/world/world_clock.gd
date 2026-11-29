@@ -41,3 +41,8 @@ static func part_of_day(hour: int) -> String:
 	if hour < 17:
 		return "Tag"
 	return "Abend"
+
+
+## Stunde des Tages (0 bis unter 24) zu den Spielstunden seit Start.
+static func hour_of_day(hours_since_start: float) -> float:
+	return fposmod(START_HOUR + hours_since_start, 24.0)

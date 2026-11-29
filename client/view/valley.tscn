@@ -12,6 +12,7 @@
 [ext_resource type="Shader" path="res://client/ui/vignette.gdshader" id="13_vignette"]
 [ext_resource type="Script" path="res://client/ui/title_screen.gd" id="14_title"]
 [ext_resource type="Script" path="res://client/ui/loading_screen.gd" id="15_loading"]
+[ext_resource type="Script" path="res://client/view/day_night.gd" id="16_daynight"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_paper"]
 sky_top_color = Color(0.62, 0.69, 0.79, 1)
@@ -22,6 +23,7 @@ sun_angle_max = 0.0
 
 [sub_resource type="Sky" id="Sky_paper"]
 sky_material = SubResource("ProceduralSkyMaterial_paper")
+radiance_size = 0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("13_vignette")
@@ -51,6 +53,9 @@ light_color = Color(1, 0.96, 0.88, 1)
 light_energy = 0.5
 shadow_enabled = true
 directional_shadow_max_distance = 120.0
+
+[node name="DayNight" type="Node" parent="."]
+script = ExtResource("16_daynight")
 
 [node name="Terrain" type="Node3D" parent="."]
 script = ExtResource("2_terrain")

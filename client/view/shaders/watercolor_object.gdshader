@@ -46,7 +46,7 @@ void fragment() {
 
 	float fade = wc_paper_fade(world_position, CAMERA_POSITION_WORLD, s);
 	ALBEDO = pigment * (1.0 - fade);
-	EMISSION = paper * fade;
+	EMISSION = wc_paper_lit() * fade;
 	ROUGHNESS = 1.0;
 }
 

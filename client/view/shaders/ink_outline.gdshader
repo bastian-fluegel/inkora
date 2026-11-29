@@ -62,5 +62,5 @@ void fragment() {
 	// Linien werden früher blass als das Gelände, damit die Ferne ruhig bleibt.
 	float distance_to_camera = length(world_position - CAMERA_POSITION_WORLD);
 	float pale = 0.75 * smoothstep(thin_start, thin_end, distance_to_camera);
-	ALBEDO = mix(wc_ink(), wc_paper(), max(fade, pale));
+	ALBEDO = mix(wc_ink(), wc_paper_lit(), max(fade, pale));
 }

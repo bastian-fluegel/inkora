@@ -61,6 +61,14 @@ vec3 wc_paper() {
 	return wc_srgb_to_linear(vec3(0.937, 0.902, 0.824));
 }
 
+// Papier, wie es gerade beleuchtet ist (ADR-011): für das unbeleuchtete
+// Auslaufen ins Papier, damit es nachts nicht weiß leuchtet.
+global uniform vec3 paper_light;
+
+vec3 wc_paper_lit() {
+	return wc_paper() * paper_light;
+}
+
 vec3 wc_ink() {
 	return wc_srgb_to_linear(vec3(0.169, 0.149, 0.133));
 }
