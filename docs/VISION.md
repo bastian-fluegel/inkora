@@ -20,6 +20,12 @@ Der Titel „Inkora“ (gesprochen „in-ko-ra“) ist ein erfundenes Wort aus *
 - Keine Würfelwelt, keine Konkurrenz zu Minecraft.
 - Keine belehrenden Antworten.
 
+## Leitstern: Tagebuch, Chronik, Dilemma, Spiegel (ADR-015)
+- **Tagebuch** – wer du glaubst zu sein. Du wählst, was du notierst, und darfst weglassen.
+- **Chronik** – was du wirklich getan hast. Der Server hält es fest, unsichtbar, ohne Bewertung.
+- **Dilemmata** – dein Überleben gegen das anderer. Keine richtige Antwort, nur Folgen, oft verzögert, sichtbar in der Welt.
+- **Spiegel** – am Ende eines Zyklus stehen Tagebuch und Chronik nebeneinander. Das Spiel urteilt nicht; die Lücke spricht für sich.
+
 ## Kernregel: Was du nicht aufschreibst, kann sich verändern
 | Mechanik | Wirkung |
 |---|---|

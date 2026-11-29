@@ -19,6 +19,17 @@ Inkora ist ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (First-Person, 
 - Keine Moral-Leiste (kein Gut/Böse-Wert).
 - Die Bedienoberfläche lügt nie. Verzerrt wird nur die Welt.
 
+## Leitstern (ADR-015) – vor jeder Aufgabe lesen
+Inkora steht auf vier Säulen. Alles andere dient ihnen.
+- **Tagebuch = Selbstbild:** Der Spieler wählt, was er notiert, darf weglassen, Tinte verblasst.
+- **Chronik = Wahrheit:** Der Server hält pro Spieler fest, was wirklich geschah. Tatsachen, keine Bewertung, unveränderlich, im Spiel unsichtbar.
+- **Dilemma = Brücke:** Eigenes Überleben und das anderer kollidieren. Keine richtige Antwort, jede Wahl kostet etwas, Folgen oft verzögert.
+- **Spiegel = Ende eines Zyklus:** Tagebuch und Chronik nebeneinander, ohne Kommentar.
+
+Regeln: Spieltexte werten nie. Kein Moralwert, nichts wird zu gut/böse zusammengerechnet. Folgen zeigen sich in der Welt, nicht als Meldung. Der Spiegel zeigt, er urteilt nicht. Das Vergessen betrifft vor allem Menschen und Taten (Versprechen, Begegnungen), nicht nur Dinge.
+
+**Prüffrage für jeden Meilenstein und jedes Feature:** „Dient das einem Dilemma, seinen Folgen oder dem Spiegel?“ Wenn nicht, wartet es. Bis M7 und M8 stehen, gilt ein Feature-Stopp für Breite (keine neuen Tiere, Pflanzen, Effekte).
+
 ## Technik
 - Godot 4, **GDScript** (ADR-002). Statische Typen verwenden (`var hunger: float`).
 - Renderer **Compatibility** (ADR-003): kein volumetrischer Nebel, keine Bildschirm-Effekte; der Stil entsteht im Material-Shader.
@@ -112,6 +123,21 @@ Fertig, wenn:
 - [ ] Tiere im Tal leben (Vögel, Schmetterlinge, Rehe, Hasen), gewaltfrei: sie fliehen, nichts greift an
 - [ ] es Wasser gibt, an dem man trinken kann
 - [ ] das Tal zu hören ist (Wind, Vögel, Schritte, Wasser)
+
+## Als Nächstes (Leitstern, ADR-015)
+**M7 „Das erste Dilemma“** – ein vollständiger Durchstich mit einer Figur und knappen Gütern. Fertig, wenn:
+- [ ] eine Figur im Tal lebt, die auf Hilfe angewiesen ist (Daten aus dem Pack)
+- [ ] der Spieler vor einer Wahl ohne richtige Antwort steht (z. B. teilen, behalten, die Wahrheit verschweigen)
+- [ ] die Folgen sich verzögert in der Welt zeigen, ohne wertenden Text
+- [ ] der Server jede Entscheidung als Tatsache in der Chronik festhält, unsichtbar für den Client
+- [ ] ein Versprechen notiert werden kann und sonst in der Erinnerung verblasst
+
+**M8 „Der Spiegel“** – Fertig, wenn:
+- [ ] ein Zyklus endet (Zeitpunkt per ADR)
+- [ ] Tagebuch und Chronik nebeneinander erscheinen, ohne Kommentar, Zahlen oder Etiketten
+- [ ] es danach im freien Modus weitergeht
+
+Danach: Story-API für Packs (so groß, wie M7/M8 sie gebraucht haben), dann „Müde und kalt“ (Energie, Schlaf, Wärme, Wahrnehmung bei Erschöpfung).
 
 ## Oberfläche (M5)
 - Vorbild ist Tuschtal (github.com/bastian-fluegel/tuschtal, `index.html` und `js/ui.js`): Werte oben links, Menü und Uhr oben rechts, Aktionen unten rechts, Kurzmeldungen unten mittig.
