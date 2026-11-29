@@ -1,0 +1,63 @@
+[
+  {
+    "id": "inkora:wind",
+    "file": "sounds/wind.wav",
+    "role": "ambient",
+    "volume_db": -6
+  },
+  {
+    "id": "inkora:crickets",
+    "file": "sounds/crickets.wav",
+    "role": "ambient",
+    "time": "night",
+    "volume_db": -14
+  },
+  {
+    "id": "inkora:pond",
+    "file": "sounds/water.wav",
+    "role": "water",
+    "volume_db": -4
+  },
+  {
+    "id": "inkora:step_grass_1",
+    "file": "sounds/step_grass_1.wav",
+    "role": "steps",
+    "volume_db": -10
+  },
+  {
+    "id": "inkora:step_grass_2",
+    "file": "sounds/step_grass_2.wav",
+    "role": "steps",
+    "volume_db": -10
+  },
+  {
+    "id": "inkora:step_grass_3",
+    "file": "sounds/step_grass_3.wav",
+    "role": "steps",
+    "volume_db": -10
+  },
+  {
+    "id": "inkora:step_grass_4",
+    "file": "sounds/step_grass_4.wav",
+    "role": "steps",
+    "volume_db": -10
+  },
+  {
+    "id": "inkora:step_water_1",
+    "file": "sounds/step_water_1.wav",
+    "role": "steps_water",
+    "volume_db": -8
+  },
+  {
+    "id": "inkora:step_water_2",
+    "file": "sounds/step_water_2.wav",
+    "role": "steps_water",
+    "volume_db": -8
+  },
+  {
+    "id": "inkora:step_water_3",
+    "file": "sounds/step_water_3.wav",
+    "role": "steps_water",
+    "volume_db": -8
+  }
+]

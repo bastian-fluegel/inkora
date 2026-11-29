@@ -27,6 +27,24 @@ func test_save_and_load_round_trip() -> void:
 	_clean()
 
 
+func test_volume_round_trip_and_clamp() -> void:
+	_clean()
+	var settings := ClientSettings.new(PATH)
+	settings.load_from_disk()
+	check(is_equal_approx(settings.volume, 0.8), "ohne Datei: 80 % Lautstärke")
+	settings.set_volume(0.25)
+	settings.save_to_disk()
+	var again := ClientSettings.new(PATH)
+	again.load_from_disk()
+	check(is_equal_approx(again.volume, 0.25), "Lautstärke überlebt Speichern und Laden")
+	again.set_volume(7.0)
+	check(again.volume == 1.0, "Lautstärke auf 1 begrenzt")
+	again.set_volume(0.0)
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"Master")), "bei 0 ist alles still")
+	again.set_volume(0.8)
+	_clean()
+
+
 func test_values_are_clamped() -> void:
 	var settings := ClientSettings.new(PATH)
 	settings.set_watercolor_strength(3.0)

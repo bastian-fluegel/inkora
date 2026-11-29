@@ -33,7 +33,13 @@
       9,
       22
     ],
-    "active": "day"
+    "active": "day",
+    "call": [
+      "sounds/bird_1.wav",
+      "sounds/bird_2.wav",
+      "sounds/bird_3.wav"
+    ],
+    "call_every": 9
   },
   {
     "id": "inkora:brimstone",

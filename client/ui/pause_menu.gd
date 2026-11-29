@@ -29,6 +29,8 @@ var _dim: ColorRect
 var _pages: Dictionary = {}          # Name -> PanelContainer
 var _first_focus: Dictionary = {}    # Name -> Control, das beim Öffnen den Fokus bekommt
 var _slider: HSlider
+var _volume_slider: HSlider
+var _volume_label: Label
 var _value_label: Label
 var _new_game_button: HandButton
 var _new_game_note: Label
@@ -63,6 +65,8 @@ func setup(settings: ClientSettings, connection: ServerConnection, journal: Jour
 	_journal = journal
 	_slider.set_value_no_signal(roundf(settings.watercolor_strength * 100.0))
 	_update_value_label()
+	_volume_slider.set_value_no_signal(roundf(settings.volume * 100.0))
+	_volume_label.text = "%d %%" % roundi(_volume_slider.value)
 
 
 func is_open() -> bool:
@@ -189,6 +193,12 @@ func _on_slider_changed(value: float) -> void:
 	_update_value_label()
 
 
+func _on_volume_changed(value: float) -> void:
+	if _settings != null:
+		_settings.set_volume(value / 100.0)
+	_volume_label.text = "%d %%" % roundi(value)
+
+
 func _update_value_label() -> void:
 	_value_label.text = "%d %%" % roundi(_slider.value)
 
@@ -302,6 +312,30 @@ func _build_settings() -> void:
 	hint.text = "0 % zeigt ein schlichtes, ruhiges Bild ohne Pigment, Papierkorn, Tusche und Vignette."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(hint)
+	# Lautstärke (ADR-014)
+	var volume_row := HBoxContainer.new()
+	volume_row.add_theme_constant_override(&"separation", 12)
+	column.add_child(volume_row)
+	var volume_label := Label.new()
+	volume_label.text = "Lautstärke"
+	volume_row.add_child(volume_label)
+	_volume_slider = HSlider.new()
+	_volume_slider.min_value = 0.0
+	_volume_slider.max_value = 100.0
+	_volume_slider.step = 5.0
+	_volume_slider.value = 80.0
+	_volume_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_volume_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_volume_slider.value_changed.connect(_on_volume_changed)
+	volume_row.add_child(_volume_slider)
+	_volume_label = Label.new()
+	_volume_label.theme_type_variation = &"Count"
+	_volume_label.custom_minimum_size.x = 64
+	_volume_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	volume_row.add_child(_volume_label)
+	# Beide Beschriftungen gleich breit, damit die Regler bündig stehen.
+	label.custom_minimum_size.x = 130
+	volume_label.custom_minimum_size.x = 130
 	_first_focus[&"settings"] = _slider
 	var back: HandButton = _wide_button(column, "Zurück", &"menu", &"MainButton")
 	back.pressed.connect(_show_page.bind(&"main"))

@@ -115,6 +115,7 @@ func add_player(connection: LocalConnection) -> Dictionary:
 		"plants": _world.plants(),
 		"animal_types": _animal_definitions_for_client(),
 		"water": _water_for_client(),
+		"sounds": _sounds_for_client(),
 		"snapshot": PlayerSnapshot.to_dict(_tick, player_id, state, _world.items(), _game_hours, _animals.snapshot()),
 	}
 
@@ -252,6 +253,14 @@ func _water_for_client() -> Dictionary:
 	return {"level": _world.terrain.water_level(), "drinkable": not ids.is_empty(), "label": label}
 
 
+## Klänge aus den Packs (ADR-014): Rolle, Datei, Tageszeit, Lautstärke.
+func _sounds_for_client() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id: String in registry.ids(InkoraApi.CATEGORY_SOUNDS):
+		result.append((registry.get_entry(InkoraApi.CATEGORY_SOUNDS, id) as Dictionary).duplicate())
+	return result
+
+
 ## Was der Client über Gegenstände wissen muss: Name, Grafik, essbar.
 func _item_definitions_for_client() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -271,7 +280,8 @@ func _animal_definitions_for_client() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for id: String in registry.ids(InkoraApi.CATEGORY_ANIMALS):
 		var animal: Dictionary = registry.get_entry(InkoraApi.CATEGORY_ANIMALS, id)
-		result.append({"id": id, "name": animal["name"], "visual": animal["visual"], "movement": animal["movement"]})
+		result.append({"id": id, "name": animal["name"], "visual": animal["visual"], "movement": animal["movement"],
+			"calls": animal.get("call", PackedStringArray()), "call_every": animal.get("call_every", 10.0)})
 	return result
 
 

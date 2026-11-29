@@ -195,6 +195,33 @@ func test_real_water_comes_from_the_pack() -> void:
 	check(drink.get("satisfies", {}).has("inkora:thirst"), "Trinken stillt den Durst aus dem Pack")
 
 
+func test_sounds_are_loaded_and_checked() -> void:
+	var setup: Array = _load()
+	var registry: Registry = setup[0]
+	var breeze: Dictionary = registry.get_entry(InkoraApi.CATEGORY_SOUNDS, "base:breeze")
+	check(breeze.get("role") == "ambient" and breeze.get("time") == "night", "Rolle und Tageszeit übernommen")
+	check(String(breeze.get("file", "")).ends_with("base/sounds/tick.wav"), "Pfad im Pack aufgelöst")
+	check(is_equal_approx(breeze.get("volume_db", 0.0), -12.0), "Lautstärke übernommen")
+	var step: Dictionary = registry.get_entry(InkoraApi.CATEGORY_SOUNDS, "base:step")
+	check(step.get("time") == "always" and step.get("volume_db") == 0.0, "Standardwerte für Schritte")
+	check(_error_for(setup[1], "bad_sound").contains("role"), "unbekannte Rolle abgelehnt")
+	var fox: Dictionary = registry.get_entry(InkoraApi.CATEGORY_ANIMALS, "base:fox")
+	check((fox.get("call", []) as PackedStringArray).size() == 1 and is_equal_approx(fox.get("call_every", 0.0), 5.0),
+		"Tierruf übernommen")
+
+
+func test_real_sounds_come_from_the_pack() -> void:
+	var registry := Registry.new()
+	var report: PackLoader.Report = PackLoader.load_packs("res://packs/", registry)
+	check(report.errors.is_empty(), "Basisspiel lädt ohne Fehler (%s)" % ", ".join(report.errors))
+	var roles: Dictionary = {}
+	for id: String in registry.ids(InkoraApi.CATEGORY_SOUNDS):
+		roles[registry.get_entry(InkoraApi.CATEGORY_SOUNDS, id)["role"]] = true
+	check(roles.size() == InkoraApi.SOUND_ROLES.size(), "für jede Rolle ein Klang aus dem Pack")
+	var bird: Dictionary = registry.get_entry(InkoraApi.CATEGORY_ANIMALS, "inkora:bird")
+	check((bird.get("call", []) as PackedStringArray).size() == 3, "Vögel haben drei Rufe")
+
+
 func test_animals_are_loaded_and_checked() -> void:
 	var setup: Array = _load()
 	var registry: Registry = setup[0]

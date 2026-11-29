@@ -52,6 +52,10 @@ func _ready() -> void:
 	_world_items.setup(welcome["items"], welcome["snapshot"], connection)
 	_animals.setup(welcome.get("animal_types", []), welcome["snapshot"], connection)
 	_player.setup(connection, _input, _world_items, welcome, terrain)
+	var sounds := SoundScape.new()
+	sounds.name = "Sounds"
+	add_child(sounds)
+	sounds.setup(welcome, _player, terrain, _day_night)
 	_journal.setup(connection)
 	_hud.setup(welcome, connection, _player)
 	_hud.menu_requested.connect(_pause_menu.open)

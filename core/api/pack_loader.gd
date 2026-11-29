@@ -199,6 +199,8 @@ static func _check_entry(category: StringName, raw: Variant, context: Dictionary
 			result = _check_animal(data, context)
 		InkoraApi.CATEGORY_WATER:
 			result = _check_water(data, context)
+		InkoraApi.CATEGORY_SOUNDS:
+			result = _check_sound(data, context)
 	if result is Dictionary:
 		_note_unknown_fields(data, result, category, context)
 	return result
@@ -452,7 +454,24 @@ static func _check_animal(data: Dictionary, context: Dictionary) -> Variant:
 	if not height is Array or (height as Array).size() != 2 or not _is_number(height[0]) or not _is_number(height[1]) \
 			or float(height[0]) < 0.0 or float(height[1]) > 60.0 or float(height[0]) > float(height[1]):
 		return "%s: „flight_height“ muss [min, max] mit 0 ≤ min ≤ max ≤ 60 sein" % id
+	# Rufe (ADR-014): eine Klangdatei oder eine Liste von Varianten.
+	var calls: PackedStringArray = []
+	if data.has("call"):
+		var raw_calls: Variant = data["call"]
+		var list: Array = raw_calls if raw_calls is Array else [raw_calls]
+		if list.is_empty() or list.size() > 8:
+			return "%s: „call“ muss eine Klangdatei oder eine Liste mit 1 bis 8 Dateien sein" % id
+		for entry: Variant in list:
+			var call_result: Dictionary = _check_sound_file(entry, "call", id, context)
+			if call_result.has("error"):
+				return call_result["error"]
+			calls.append(call_result["path"])
+	var call_every: Variant = data.get("call_every", 10.0)
+	if not _is_number(call_every) or float(call_every) < 1.0 or float(call_every) > 600.0:
+		return "%s: „call_every“ muss eine Zahl zwischen 1 und 600 (Sekunden) sein" % id
 	return {
+		"call": calls,  # immer als Liste von Pfaden
+		"call_every": float(call_every),
 		"id": id,
 		"name": (data["name"] as String).strip_edges(),
 		"visual": visual_result["path"],
@@ -464,6 +483,41 @@ static func _check_animal(data: Dictionary, context: Dictionary) -> Variant:
 		"active": active,
 		"flight_height": [float(height[0]), float(height[1])],
 	}
+
+
+## Klang einer Rolle (ADR-014).
+static func _check_sound(data: Dictionary, context: Dictionary) -> Variant:
+	var id: String = data["id"]
+	var role: Variant = data.get("role")
+	if not role in InkoraApi.SOUND_ROLES:
+		return "%s: „role“ muss eine von %s sein" % [id, ", ".join(InkoraApi.SOUND_ROLES)]
+	var file_result: Dictionary = _check_sound_file(data.get("file"), "file", id, context)
+	if file_result.has("error"):
+		return file_result["error"]
+	var time: Variant = data.get("time", "always")
+	if not time in ["day", "night", "always"]:
+		return "%s: „time“ muss \"day\", \"night\" oder \"always\" sein" % id
+	if data.has("time") and role != "ambient":
+		return "%s: „time“ gibt es nur bei der Rolle ambient" % id
+	var volume: Variant = data.get("volume_db", 0.0)
+	if not _is_number(volume) or float(volume) < -40.0 or float(volume) > 6.0:
+		return "%s: „volume_db“ muss eine Zahl zwischen -40 und 6 sein" % id
+	return {"id": id, "role": role, "file": file_result["path"], "time": time, "volume_db": float(volume)}
+
+
+## Klangdatei im eigenen Pack (.wav oder .ogg). Gibt {"path"} oder {"error"} zurück.
+static func _check_sound_file(value: Variant, field: String, id: String, context: Dictionary) -> Dictionary:
+	if not value is String or (value as String).is_empty():
+		return {"error": "%s: „%s“ fehlt" % [id, field]}
+	var relative: String = value
+	if relative.contains("..") or relative.contains("://") or relative.begins_with("/"):
+		return {"error": "%s: „%s“ muss ein Pfad im eigenen Pack sein" % [id, field]}
+	if not ["wav", "ogg"].has(relative.get_extension().to_lower()):
+		return {"error": "%s: „%s“ muss eine .wav- oder .ogg-Datei sein" % [id, field]}
+	var sound_path: String = (context["pack_path"] as String).path_join(relative)
+	if not ResourceLoader.exists(sound_path):
+		return {"error": "%s: Klang %s nicht gefunden" % [id, relative]}
+	return {"path": sound_path}
 
 
 static func _check_name(data: Dictionary, id: String) -> String:

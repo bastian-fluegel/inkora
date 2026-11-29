@@ -18,6 +18,7 @@ var _world_items: WorldItemsView
 var _previous_position: Vector3
 var _current_position: Vector3
 var _focus: String = ""
+var _on_floor: bool = true
 var _terrain: ValleyTerrain
 ## Wasser aus der Begrüßung; leer oder nicht trinkbar = kein Trinken anbieten.
 var _water: Dictionary = {}
@@ -77,6 +78,11 @@ func _update_focus() -> void:
 			focus_changed.emit(focus, _world_items.definition_at(focus))
 
 
+## Steht die Figur laut letztem Snapshot auf dem Boden? (für Schrittgeräusche)
+func is_on_floor() -> bool:
+	return _on_floor
+
+
 func _can_drink() -> bool:
 	return _terrain != null and bool(_water.get("drinkable", false))
 
@@ -84,5 +90,6 @@ func _can_drink() -> bool:
 func _on_snapshot_received(snapshot: Dictionary) -> void:
 	_previous_position = _current_position
 	_current_position = snapshot["position"]
+	_on_floor = bool(snapshot.get("on_floor", true))
 	var offer: Dictionary = snapshot.get("note_offer", {})
 	_offer_id = int(offer.get("id", 0))

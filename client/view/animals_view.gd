@@ -3,16 +3,26 @@ extends Node3D
 ## Zeigt die Tiere aus den Snapshots (ADR-012) und belebt sie:
 ## Bewegung weich zwischen zwei Snapshots, Blickrichtung, Flügelschlag
 ## (Knoten `WingLeft`/`WingRight` in der Grafik), Wippen beim Laufen,
-## Hoppeln bei schnellen kleinen Tieren. Reine Wahrnehmung.
+## Hoppeln bei schnellen kleinen Tieren, Rufe am Ort des Tiers (ADR-014).
+## Reine Wahrnehmung.
 
 var _types: Dictionary = {}     # Art-ID -> {"visual", "movement"}
 var _animals: Dictionary = {}   # Tier-ID -> {"node", "body", "wings", "from", "to", "heading", "speed", "phase", "movement"}
 var _time: float = 0.0
+var _calls: Dictionary = {}     # Art-ID -> Array[AudioStream]
+## Rufe sind bis hierhin zu hören (Meter).
+const CALL_DISTANCE: float = 60.0
 
 
 func setup(types: Array, snapshot: Dictionary, connection: ServerConnection) -> void:
 	for definition: Dictionary in types:
 		_types[definition["id"]] = definition
+		var streams: Array[AudioStream] = []
+		for path: String in definition.get("calls", []):
+			var stream: AudioStream = load(path) as AudioStream
+			if stream != null:
+				streams.append(stream)
+		_calls[definition["id"]] = streams
 	_apply(snapshot)
 	connection.snapshot_received.connect(_apply)
 
@@ -52,11 +62,37 @@ func _spawn(data: Dictionary) -> Variant:
 		var wing: Node3D = node.get_node_or_null(wing_name)
 		if wing != null:
 			wings.append(wing)
+	var voice: AudioStreamPlayer3D = null
+	var streams: Array = _calls.get(data["species"], [])
+	if not streams.is_empty():
+		voice = AudioStreamPlayer3D.new()
+		voice.unit_size = 6.0
+		voice.max_distance = CALL_DISTANCE
+		voice.volume_db = -6.0
+		node.add_child(voice)
+	var every: float = float(definition.get("call_every", 10.0))
 	return {
 		"node": node, "wings": wings, "from": data["position"], "to": data["position"],
 		"heading": float(data["heading"]), "speed": 0.0, "phase": randf() * TAU,
 		"movement": definition.get("movement", "ground"),
+		"voice": voice, "calls": streams, "call_every": every, "next_call": randf_range(0.5, every * 1.5),
 	}
+
+
+## Ruft das Tier, wenn seine Zeit gekommen ist; der Abstand schwankt um call_every.
+func _maybe_call(animal: Dictionary, delta: float) -> void:
+	var voice: AudioStreamPlayer3D = animal["voice"]
+	if voice == null:
+		return
+	animal["next_call"] = float(animal["next_call"]) - delta
+	if float(animal["next_call"]) > 0.0:
+		return
+	var every: float = animal["call_every"]
+	animal["next_call"] = randf_range(every * 0.5, every * 1.5)
+	var streams: Array = animal["calls"]
+	voice.stream = streams[randi() % streams.size()]
+	voice.pitch_scale = randf_range(0.92, 1.08)
+	voice.play()
 
 
 func _process(delta: float) -> void:
@@ -75,6 +111,7 @@ func _process(delta: float) -> void:
 			var bounce: float = absf(sin(phase * (4.0 + speed * 1.5)))
 			position.y += bounce * clampf(speed * 0.03, 0.02, 0.18)
 		node.position = position
+		_maybe_call(animal, delta)
 
 
 func _flap(animal: Dictionary, phase: float, speed: float) -> void:
