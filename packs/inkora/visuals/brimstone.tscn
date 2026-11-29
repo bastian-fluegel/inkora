@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://client/view/shaders/watercolor_object.gdshader" id="1_object"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wing"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.96, 0.86, 0.36, 1)
+shader_parameter/wash = 0.05
+shader_parameter/pigment_scale = 40
+shader_parameter/pigment_strength = 0.3
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_body"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.3, 0.27, 0.22, 1)
+shader_parameter/wash = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_body"]
+top_radius = 0.009600000000000001
+bottom_radius = 0.0128
+height = 0.08000000000000002
+radial_segments = 4
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing"]
+size = Vector3(0.096, 0.0048000000000000004, 0.08800000000000001)
+
+[node name="Brimstone" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_body")
+surface_material_override/0 = SubResource("ShaderMaterial_body")
+
+[node name="WingLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.008, 0, 0)
+
+[node name="Wing" type="MeshInstance3D" parent="WingLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0512, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wing")
+surface_material_override/0 = SubResource("ShaderMaterial_wing")
+
+[node name="WingRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.008, 0, 0)
+
+[node name="Wing" type="MeshInstance3D" parent="WingRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0512, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wing")
+surface_material_override/0 = SubResource("ShaderMaterial_wing")

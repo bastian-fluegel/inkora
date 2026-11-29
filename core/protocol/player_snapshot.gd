@@ -6,8 +6,9 @@ extends RefCounted
 
 ## `world_items`: Platzierungen aus WorldState.items() (schon Kopien).
 ## `now`: vergangene Spielstunden, für die Restzeit des Notier-Angebots.
+## `animals`: aktive Tiere aus AnimalSystem.snapshot() (ADR-012).
 static func to_dict(tick: int, player_id: int, state: PlayerState, world_items: Array[Dictionary],
-		now: float) -> Dictionary:
+		now: float, animals: Array[Dictionary] = []) -> Dictionary:
 	return {
 		"tick": tick,
 		"player_id": player_id,
@@ -19,4 +20,5 @@ static func to_dict(tick: int, player_id: int, state: PlayerState, world_items: 
 		"note_offer": NoteOffers.for_client(state.note_offer, now),
 		"game_hours": now,
 		"world_items": world_items.duplicate(true),
+		"animals": animals.duplicate(true),
 	}

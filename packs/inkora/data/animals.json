@@ -1,0 +1,53 @@
+[
+  {
+    "id": "inkora:deer",
+    "name": "Reh",
+    "visual": "visuals/deer.tscn",
+    "movement": "ground",
+    "count": 7,
+    "speed": 1.1,
+    "flee_speed": 6.5,
+    "flee_distance": 16,
+    "active": "always"
+  },
+  {
+    "id": "inkora:hare",
+    "name": "Hase",
+    "visual": "visuals/hare.tscn",
+    "movement": "ground",
+    "count": 10,
+    "speed": 1.4,
+    "flee_speed": 7.5,
+    "flee_distance": 7,
+    "active": "always"
+  },
+  {
+    "id": "inkora:bird",
+    "name": "Vogel",
+    "visual": "visuals/bird.tscn",
+    "movement": "air",
+    "count": 12,
+    "speed": 7,
+    "flee_distance": 0,
+    "flight_height": [
+      9,
+      22
+    ],
+    "active": "day"
+  },
+  {
+    "id": "inkora:brimstone",
+    "name": "Zitronenfalter",
+    "visual": "visuals/brimstone.tscn",
+    "movement": "air",
+    "count": 26,
+    "speed": 1.3,
+    "flee_speed": 3,
+    "flee_distance": 2.5,
+    "flight_height": [
+      0.4,
+      1.6
+    ],
+    "active": "day"
+  }
+]

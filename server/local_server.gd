@@ -43,6 +43,7 @@ var _needs: NeedSystem
 var _journal: JournalSystem
 var _offers: NoteOffers
 var _drift: DriftSystem
+var _animals: AnimalSystem
 ## Spielstunde, zu der die Welt das nächste Mal driften darf.
 var _next_drift_at: float = DriftSystem.DRIFT_INTERVAL_HOURS
 ## Vergangene Spielstunden seit Serverstart.
@@ -109,7 +110,8 @@ func add_player(connection: LocalConnection) -> Dictionary:
 		"items": _item_definitions_for_client(),
 		"plant_types": _plant_definitions_for_client(),
 		"plants": _world.plants(),
-		"snapshot": PlayerSnapshot.to_dict(_tick, player_id, state, _world.items(), _game_hours),
+		"animal_types": _animal_definitions_for_client(),
+		"snapshot": PlayerSnapshot.to_dict(_tick, player_id, state, _world.items(), _game_hours, _animals.snapshot()),
 	}
 
 
@@ -132,6 +134,8 @@ func _ensure_world() -> void:
 	_world = WorldState.new(world_seed)
 	_world.place_items(registry)
 	_world.place_plants(registry, SPAWN_XZ, SPAWN_CLEAR, ITEM_CLEAR)
+	_animals = AnimalSystem.new(registry)
+	_animals.spawn(_world)
 	if not saved.is_empty():
 		_restore(saved)
 		_resumed = true
@@ -174,6 +178,8 @@ func tick(delta: float) -> void:
 		input.note_offer = 0           # verbraucht
 		_needs.update(player_id, state, delta)
 		_journal.update(state, delta)
+	# Tiere (ADR-012): wandern, grasen, fliehen vor Spielern.
+	_animals.update(_world, _players.values(), delta, WorldClock.hour_of_day(_game_hours))
 	# Kernregel: Nicht Notiertes darf sich verändern (ADR-008).
 	while _game_hours >= _next_drift_at:
 		_drift.drift(_world, _players.values())
@@ -184,9 +190,10 @@ func tick(delta: float) -> void:
 		save_game()
 	events.publish(EVENT_TICK, {"tick": _tick, "delta": delta})
 	var world_items: Array[Dictionary] = _world.items()
+	var animals: Array[Dictionary] = _animals.snapshot()
 	for player_id: int in _players:
 		var connection: LocalConnection = _connections[player_id]
-		connection.deliver(PlayerSnapshot.to_dict(_tick, player_id, _players[player_id], world_items, _game_hours))
+		connection.deliver(PlayerSnapshot.to_dict(_tick, player_id, _players[player_id], world_items, _game_hours, animals))
 
 
 ## Prüft den Vorschlag des Clients (ADR-006) und isst, wenn alles stimmt.
@@ -219,6 +226,20 @@ func _item_definitions_for_client() -> Array[Dictionary]:
 			"edible": not (item["satisfies"] as Dictionary).is_empty(),
 		})
 	return result
+
+
+## Was der Client über Tierarten wissen muss: Name, Grafik, Bewegungsart.
+func _animal_definitions_for_client() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for id: String in registry.ids(InkoraApi.CATEGORY_ANIMALS):
+		var animal: Dictionary = registry.get_entry(InkoraApi.CATEGORY_ANIMALS, id)
+		result.append({"id": id, "name": animal["name"], "visual": animal["visual"], "movement": animal["movement"]})
+	return result
+
+
+## Tiere für Tests und Werkzeuge im Server (Kopien).
+func animals() -> Array[Dictionary]:
+	return _animals.all()
 
 
 ## Was der Client über Pflanzenarten wissen muss: Name und Grafik.

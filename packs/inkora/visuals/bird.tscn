@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://client/view/shaders/watercolor_object.gdshader" id="1_object"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_feather"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.32, 0.29, 0.28, 1)
+shader_parameter/wash = 0.05
+shader_parameter/pigment_strength = 0.2
+
+[sub_resource type="SphereMesh" id="SphereMesh_ball"]
+radius = 0.5
+height = 1
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="BoxMesh_wing"]
+size = Vector3(0.7040000000000001, 0.026400000000000003, 0.28600000000000003)
+
+[node name="Bird" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.198, 0, 0, 0, 0.176, 0, 0, 0, 0.44, 0, 0, 0)
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_feather")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.154, 0, 0, 0, 0.154, 0, 0, 0, 0.154, 0, 0.066, -0.264)
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_feather")
+
+[node name="WingLeft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.066, 0.044000000000000004, 0)
+
+[node name="Feathers" type="MeshInstance3D" parent="WingLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35200000000000004, 0, 0.022000000000000002)
+mesh = SubResource("BoxMesh_wing")
+surface_material_override/0 = SubResource("ShaderMaterial_feather")
+
+[node name="WingRight" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.066, 0.044000000000000004, 0)
+
+[node name="Feathers" type="MeshInstance3D" parent="WingRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35200000000000004, 0, 0.022000000000000002)
+mesh = SubResource("BoxMesh_wing")
+surface_material_override/0 = SubResource("ShaderMaterial_feather")

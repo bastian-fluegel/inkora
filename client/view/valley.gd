@@ -15,6 +15,7 @@ extends Node3D
 @onready var _loading: LoadingScreen = $UI/LoadingScreen
 @onready var _title: TitleScreen = $UI/TitleScreen
 @onready var _day_night: DayNight = $DayNight
+@onready var _animals: AnimalsView = $Animals
 
 var _connection: ServerConnection
 
@@ -44,6 +45,7 @@ func _ready() -> void:
 	_day_night.setup($Sun, ($WorldEnvironment as WorldEnvironment).environment, connection,
 		float(welcome["snapshot"].get("game_hours", 0.0)))
 	_world_items.setup(welcome["items"], welcome["snapshot"], connection)
+	_animals.setup(welcome.get("animal_types", []), welcome["snapshot"], connection)
 	_player.setup(connection, _input, _world_items, welcome)
 	_journal.setup(connection)
 	_hud.setup(welcome, connection, _player)

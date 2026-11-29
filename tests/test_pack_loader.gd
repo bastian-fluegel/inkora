@@ -70,7 +70,7 @@ func test_unknown_category_is_only_a_note() -> void:
 	var report: PackLoader.Report = _load()[1]
 	var noted: bool = false
 	for note: String in report.notes:
-		noted = noted or (note.contains("base") and note.contains("animals"))
+		noted = noted or (note.contains("base") and note.contains("recipes"))
 	check(noted, "unbekannte Kategorie als Hinweis vermerkt")
 	check(_error_for(report, "base").is_empty(), "base deswegen nicht abgelehnt")
 
@@ -177,3 +177,13 @@ func test_real_plants_come_from_the_pack() -> void:
 	check(report.errors.is_empty(), "keine Fehler: %s" % [report.errors])
 	check(registry.has_entry(InkoraApi.CATEGORY_PLANTS, "inkora:birch"), "Birke aus dem Pack")
 	check(registry.ids(InkoraApi.CATEGORY_SCATTER).size() >= 1, "mindestens eine Streuregel")
+
+
+func test_animals_are_loaded_and_checked() -> void:
+	var setup: Array = _load()
+	var registry: Registry = setup[0]
+	var fox: Dictionary = registry.get_entry(InkoraApi.CATEGORY_ANIMALS, "base:fox")
+	check(fox.get("movement") == "ground" and fox.get("count") == 3, "Tier übernommen")
+	check(is_equal_approx(fox.get("flee_speed", 0.0), 2.4), "Fluchttempo ohne Angabe: doppeltes Tempo")
+	check(registry.get_entry(InkoraApi.CATEGORY_ANIMALS, "base:moth").get("active") == "night", "Aktivzeit übernommen")
+	check(_error_for(setup[1], "bad_animal").contains("movement"), "unbekannte Bewegungsart abgelehnt")

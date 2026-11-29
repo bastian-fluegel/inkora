@@ -1,1 +1,1 @@
-[]
+[{"id": "base:fox", "name": "Fuchs", "visual": "visuals/thing.tscn", "movement": "ground", "count": 3, "speed": 1.2, "flee_distance": 10}, {"id": "base:moth", "name": "Motte", "visual": "visuals/thing.tscn", "movement": "air", "count": 2, "flight_height": [1, 3], "active": "night"}]

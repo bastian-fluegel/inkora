@@ -195,6 +195,8 @@ static func _check_entry(category: StringName, raw: Variant, context: Dictionary
 			result = _check_plant(data, context)
 		InkoraApi.CATEGORY_SCATTER:
 			result = _check_scatter(data, context)
+		InkoraApi.CATEGORY_ANIMALS:
+			result = _check_animal(data, context)
 	if result is Dictionary:
 		_note_unknown_fields(data, result, category, context)
 	return result
@@ -383,6 +385,51 @@ static func _check_scatter(data: Dictionary, context: Dictionary) -> Variant:
 	if result["height_min"] > result["height_max"]:
 		return "%s: „height_min“ ist größer als „height_max“" % id
 	return result
+
+
+## Tier (ADR-012). Fehlende Felder bekommen ihre Standardwerte.
+static func _check_animal(data: Dictionary, context: Dictionary) -> Variant:
+	var id: String = data["id"]
+	var name_problem: String = _check_name(data, id)
+	if not name_problem.is_empty():
+		return name_problem
+	var visual_result: Dictionary = _check_visual(data, id, context)
+	if visual_result.has("error"):
+		return visual_result["error"]
+	var movement: Variant = data.get("movement")
+	if not movement in ["ground", "air"]:
+		return "%s: „movement“ muss \"ground\" oder \"air\" sein" % id
+	var count: Variant = data.get("count")
+	if not _is_number(count) or float(count) != floorf(float(count)) or int(count) < 1 or int(count) > 60:
+		return "%s: „count“ muss eine ganze Zahl zwischen 1 und 60 sein" % id
+	var speed: Variant = data.get("speed", 1.0)
+	if not _is_number(speed) or float(speed) <= 0.0 or float(speed) > 20.0:
+		return "%s: „speed“ muss eine Zahl über 0 und höchstens 20 sein" % id
+	var flee_speed: Variant = data.get("flee_speed", float(speed) * 2.0)
+	if not _is_number(flee_speed) or float(flee_speed) <= 0.0 or float(flee_speed) > 30.0:
+		return "%s: „flee_speed“ muss eine Zahl über 0 und höchstens 30 sein" % id
+	var flee_distance: Variant = data.get("flee_distance", 8.0)
+	if not _is_number(flee_distance) or float(flee_distance) < 0.0 or float(flee_distance) > 40.0:
+		return "%s: „flee_distance“ muss eine Zahl zwischen 0 und 40 sein" % id
+	var active: Variant = data.get("active", "always")
+	if not active in ["day", "night", "always"]:
+		return "%s: „active“ muss \"day\", \"night\" oder \"always\" sein" % id
+	var height: Variant = data.get("flight_height", [0.5, 2.0])
+	if not height is Array or (height as Array).size() != 2 or not _is_number(height[0]) or not _is_number(height[1]) \
+			or float(height[0]) < 0.0 or float(height[1]) > 60.0 or float(height[0]) > float(height[1]):
+		return "%s: „flight_height“ muss [min, max] mit 0 ≤ min ≤ max ≤ 60 sein" % id
+	return {
+		"id": id,
+		"name": (data["name"] as String).strip_edges(),
+		"visual": visual_result["path"],
+		"movement": movement,
+		"count": int(count),
+		"speed": float(speed),
+		"flee_speed": float(flee_speed),
+		"flee_distance": float(flee_distance),
+		"active": active,
+		"flight_height": [float(height[0]), float(height[1])],
+	}
 
 
 static func _check_name(data: Dictionary, id: String) -> String:

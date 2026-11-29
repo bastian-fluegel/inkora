@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://client/view/shaders/watercolor_object.gdshader" id="1_object"]
+[ext_resource type="Shader" path="res://client/view/shaders/ink_outline.gdshader" id="2_outline"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fur"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.66, 0.47, 0.31, 1)
+shader_parameter/wash = 0.12
+shader_parameter/pigment_scale = 3
+shader_parameter/pigment_strength = 0.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pale"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.93, 0.89, 0.8, 1)
+shader_parameter/wash = 0.05
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dark"]
+shader = ExtResource("1_object")
+shader_parameter/albedo_color = Color(0.3, 0.24, 0.2, 1)
+shader_parameter/wash = 0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ink"]
+shader = ExtResource("2_outline")
+shader_parameter/width_px = 1.4
+shader_parameter/wobble = 0.4
+shader_parameter/wobble_scale = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_ball"]
+radius = 0.5
+height = 1
+radial_segments = 14
+rings = 7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_leg"]
+top_radius = 0.022
+bottom_radius = 0.035
+height = 0.62
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_neck"]
+top_radius = 0.065
+bottom_radius = 0.095
+height = 0.38
+radial_segments = 6
+rings = 1
+
+[node name="Deer" type="Node3D"]
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.36, 0, 0, 0, 0.36, 0, 0, 0, 0.78, 0, 0.68, 0)
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_fur")
+
+[node name="BodyInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.36, 0, 0, 0, 0.36, 0, 0, 0, 0.78, 0, 0.68, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_ink")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6428, 0.766, 0, -0.766, 0.6428, 0, 0.9, -0.36)
+mesh = SubResource("CylinderMesh_neck")
+surface_material_override/0 = SubResource("ShaderMaterial_fur")
+
+[node name="NeckInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6428, 0.766, 0, -0.766, 0.6428, 0, 0.9, -0.36)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_neck")
+surface_material_override/0 = SubResource("ShaderMaterial_ink")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.141, -0.0889, 0, 0.0513, 0.2443, 0, 1.05, -0.56)
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_fur")
+
+[node name="HeadInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.141, -0.0889, 0, 0.0513, 0.2443, 0, 1.05, -0.56)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_ink")
+
+[node name="Nose" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.045, 0, 0, 0, 0.045, 0, 0, 0, 0.045, 0, 0.99, -0.69)
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_dark")
+
+[node name="EarLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0317, -0.0338, 0, 0.0148, 0.0725, 0, 0, 0, 0.03, -0.07, 1.18, -0.5)
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_fur")
+
+[node name="EarLeftInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0317, -0.0338, 0, 0.0148, 0.0725, 0, 0, 0, 0.03, -0.07, 1.18, -0.5)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_ink")
+
+[node name="EarRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0317, 0.0338, 0, -0.0148, 0.0725, 0, 0, 0, 0.03, 0.07, 1.18, -0.5)
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_fur")
+
+[node name="EarRightInk" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0317, 0.0338, 0, -0.0148, 0.0725, 0, 0, 0, 0.03, 0.07, 1.18, -0.5)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_ink")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.08, 0, 0, 0, 0.08, 0, 0, 0, 0.06, 0, 0.78, 0.37)
+mesh = SubResource("SphereMesh_ball")
+surface_material_override/0 = SubResource("ShaderMaterial_pale")
+
+[node name="Leg0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.31, -0.26)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("ShaderMaterial_fur")
+
+[node name="Leg0Ink" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.31, -0.26)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("ShaderMaterial_ink")
+
+[node name="Leg1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.31, -0.26)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("ShaderMaterial_fur")
+
+[node name="Leg1Ink" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.31, -0.26)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("ShaderMaterial_ink")
+
+[node name="Leg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.31, 0.26)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("ShaderMaterial_fur")
+
+[node name="Leg2Ink" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0.31, 0.26)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("ShaderMaterial_ink")
+
+[node name="Leg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.31, 0.26)
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("ShaderMaterial_fur")
+
+[node name="Leg3Ink" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0.31, 0.26)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_leg")
+surface_material_override/0 = SubResource("ShaderMaterial_ink")
