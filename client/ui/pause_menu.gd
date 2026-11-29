@@ -11,7 +11,10 @@ extends Control
 ##
 ## Regler „Stil-Stärke“: 0 % = schlichtes, lesbares Bild, 100 % = voller
 ## Aquarell-Stil (CLAUDE.md: Effekte müssen sich abschwächen lassen).
-## Gespeichert wird beim Schließen.
+## Die Einstellung wird beim Schließen gespeichert.
+##
+## „Spiel beenden“ bittet den Server zu speichern (ADR-010). „Neues Spiel“
+## fragt nach, legt den Spielstand beiseite (nie löschen) und startet neu.
 
 const COLOR_PAPER: Color = Color("efe6d2")
 const COLOR_INK: Color = Color("2b2622")
@@ -23,6 +26,10 @@ var _panel: PanelContainer
 var _slider: HSlider
 var _value_label: Label
 var _continue_button: Button
+var _connection: ServerConnection
+var _buttons: HBoxContainer
+var _confirm_row: VBoxContainer
+var _cancel_button: Button
 
 
 func _ready() -> void:
@@ -33,9 +40,11 @@ func _ready() -> void:
 	_panel.visible = false
 
 
-## Verbindet das Menü mit den Einstellungen (schon geladen und angewendet).
-func setup(settings: ClientSettings) -> void:
+## Verbindet das Menü mit den Einstellungen (schon geladen und angewendet)
+## und mit dem Server (für Speichern und Neues Spiel).
+func setup(settings: ClientSettings, connection: ServerConnection) -> void:
 	_settings = settings
+	_connection = connection
 	_slider.set_value_no_signal(roundf(settings.watercolor_strength * 100.0))
 	_update_value_label()
 
@@ -46,6 +55,7 @@ func is_open() -> bool:
 
 func open() -> void:
 	_panel.visible = true
+	_show_confirm(false)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_slider.grab_focus()
@@ -141,13 +151,16 @@ func _build() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override("separation", 10)
 	column.add_child(buttons)
+	_buttons = buttons
+
+	var new_game_button := Button.new()
+	new_game_button.text = "Neues Spiel"
+	new_game_button.pressed.connect(_show_confirm.bind(true))
+	buttons.add_child(new_game_button)
 
 	var quit_button := Button.new()
 	quit_button.text = "Spiel beenden"
-	quit_button.pressed.connect(func() -> void:
-		if _settings != null:
-			_settings.save_to_disk()
-		get_tree().quit())
+	quit_button.pressed.connect(_quit)
 	buttons.add_child(quit_button)
 
 	_continue_button = Button.new()
@@ -155,7 +168,31 @@ func _build() -> void:
 	_continue_button.pressed.connect(close)
 	buttons.add_child(_continue_button)
 
-	for button: Button in [quit_button, _continue_button]:
+	# Rückfrage für Neues Spiel, zuerst verborgen.
+	_confirm_row = VBoxContainer.new()
+	_confirm_row.add_theme_constant_override("separation", 10)
+	_confirm_row.visible = false
+	column.add_child(_confirm_row)
+	var question := Label.new()
+	question.text = "Wirklich neu beginnen? Der bisherige Stand wird beiseitegelegt, nicht gelöscht."
+	question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	question.add_theme_color_override("font_color", COLOR_INK)
+	_confirm_row.add_child(question)
+	var confirm_buttons := HBoxContainer.new()
+	confirm_buttons.alignment = BoxContainer.ALIGNMENT_END
+	confirm_buttons.add_theme_constant_override("separation", 10)
+	_confirm_row.add_child(confirm_buttons)
+	_cancel_button = Button.new()
+	_cancel_button.text = "Abbrechen"
+	_cancel_button.pressed.connect(_show_confirm.bind(false))
+	confirm_buttons.add_child(_cancel_button)
+	var confirm_button := Button.new()
+	confirm_button.text = "Ja, neu beginnen"
+	confirm_button.pressed.connect(_start_new_game)
+	confirm_buttons.add_child(confirm_button)
+	var cancel_button: Button = _cancel_button
+
+	for button: Button in [new_game_button, quit_button, _continue_button, cancel_button, confirm_button]:
 		button.add_theme_color_override("font_color", COLOR_INK)
 		button.add_theme_color_override("font_hover_color", COLOR_INK)
 		button.add_theme_color_override("font_focus_color", COLOR_INK)
@@ -163,6 +200,33 @@ func _build() -> void:
 		button.add_theme_stylebox_override("hover", _box(COLOR_OCHRE, COLOR_INK, 0, 8))
 		button.add_theme_stylebox_override("pressed", _box(COLOR_OCHRE, COLOR_INK, 0, 8))
 		button.add_theme_stylebox_override("focus", _box(Color(0, 0, 0, 0), COLOR_INDIGO, 0, 8, 2))
+
+
+## Zeigt die Rückfrage für Neues Spiel oder wieder die normalen Knöpfe.
+func _show_confirm(show: bool) -> void:
+	_buttons.visible = not show
+	_confirm_row.visible = show
+	if show:
+		_cancel_button.grab_focus()  # sicherer Standard: Abbrechen
+
+
+## Speichert über den Server und beendet das Spiel.
+func _quit() -> void:
+	if _settings != null:
+		_settings.save_to_disk()
+	if _connection != null:
+		_connection.request_save()
+	get_tree().quit()
+
+
+## Legt den Spielstand beiseite und lädt die Szene neu: ein frisches Tal.
+func _start_new_game() -> void:
+	if _settings != null:
+		_settings.save_to_disk()
+	if _connection != null:
+		_connection.request_new_game()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 func _box(fill: Color, border: Color, height: int = 0, padding: int = 0, border_width: int = 1) -> StyleBoxFlat:

@@ -29,3 +29,11 @@ func send_input(input: Dictionary) -> void:
 ## Vom Server aufgerufen: gibt einen Snapshot an den Client weiter.
 func deliver(snapshot: Dictionary) -> void:
 	snapshot_received.emit(snapshot.duplicate(true))
+
+
+func request_save() -> bool:
+	return _server.save_game() == OK
+
+
+func request_new_game() -> void:
+	_server.start_new_game()

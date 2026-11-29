@@ -25,6 +25,9 @@ Ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (Arbeitstitel). Godot 4 + 
 | Pausenmenü (Stil-Stärke, Beenden) | Esc | Start |
 | Maus wieder einfangen | Linksklick | – |
 
+## Spielstand
+Das Spiel speichert automatisch alle 2 Minuten, beim Beenden über das Pausenmenü und beim Schließen des Fensters. Der Spielstand liegt unter Windows in `%APPDATA%\Godot\app_userdata\Inkora\saves\default.json` (lesbares JSON). „Neues Spiel“ im Pausenmenü legt den alten Stand daneben (`default.json.old-…`), gelöscht wird nichts.
+
 ## Tests
 ```bash
 godot --headless --path . --script res://tests/run_tests.gd

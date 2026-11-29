@@ -15,20 +15,25 @@ extends Node3D
 @onready var _pause_menu: PauseMenu = $UI/PauseMenu
 @onready var _plants: PlantsView = $Plants
 
+var _connection: ServerConnection
+
 
 func _ready() -> void:
 	# Einstellungen dieses Rechners zuerst, damit schon das erste Bild stimmt.
 	var settings := ClientSettings.new()
 	settings.load_from_disk()
 	settings.apply()
-	_pause_menu.setup(settings)
 
 	var server := LocalServer.new()
 	server.name = "LocalServer"
+	# Einzelspieler: ein Spielstand auf diesem Rechner (ADR-010).
+	server.save_path = SaveGame.DEFAULT_PATH
 	add_child(server)
 
 	var connection := LocalConnection.new(server)
 	var welcome: Dictionary = connection.join()
+	_connection = connection
+	_pause_menu.setup(settings, connection)
 	_terrain_view.build(ValleyTerrain.new(welcome["world_seed"]))
 	_plants.setup(welcome["plant_types"], welcome["plants"])
 	_world_items.setup(welcome["items"], welcome["snapshot"], connection)
@@ -37,3 +42,11 @@ func _ready() -> void:
 	_needs_panel.setup(welcome["needs"], connection)
 	_journal.setup(connection)
 	_note_hint.setup(connection)
+	if not String(welcome.get("notice", "")).is_empty():
+		_journal.show_notice(welcome["notice"])
+
+
+## Beim Schließen des Fensters nichts verlieren (ADR-010).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and _connection != null:
+		_connection.request_save()

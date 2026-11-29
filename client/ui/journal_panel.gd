@@ -14,6 +14,7 @@ const COLOR_INDIGO: Color = Color("3f5f8a")
 ## Kaum noch Tinte ist trotzdem noch ein wenig zu sehen.
 const MIN_ALPHA: float = 0.15
 const TOAST_SECONDS: float = 3.0
+const NOTICE_SECONDS: float = 12.0
 ## Ab so viel Zunahme der Tinte gilt ein Eintrag als aufgefrischt.
 const REFRESH_NOTICE: float = 0.01
 
@@ -68,6 +69,12 @@ func _on_snapshot_received(snapshot: Dictionary) -> void:
 			_show_toast("Erinnerung aufgefrischt" + (" · " + place if not place.is_empty() else ""))
 		_update_row(entry)
 	_empty_label.visible = entries.is_empty()
+
+
+## Längere Meldung am unteren Rand, z. B. wenn ein Spielstand nicht geladen werden konnte.
+func show_notice(text: String) -> void:
+	_show_toast(text)
+	_toast_left = NOTICE_SECONDS
 
 
 func _show_toast(text: String) -> void:
@@ -162,8 +169,10 @@ func _build_toast() -> void:
 	_toast.anchor_right = 0.5
 	_toast.anchor_top = 1.0
 	_toast.anchor_bottom = 1.0
-	_toast.offset_left = -220.0
-	_toast.offset_right = 220.0
+	_toast.offset_left = -360.0
+	_toast.offset_right = 360.0
+	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toast.offset_top = -64.0
 	_toast.offset_bottom = -36.0
 	_toast.add_theme_color_override("font_color", COLOR_INK)

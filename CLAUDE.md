@@ -89,5 +89,12 @@ Fertig, wenn:
 - [ ] Pflanzen (Bäume, Büsche) über die API aus `packs/inkora` kommen, mit einfacher Kollision
 - [ ] die Ferne nicht mehr ausgewaschen wirkt
 
+## Danach: M4 „Was bleibt“ (Speichern, ADR-010)
+Fertig, wenn:
+- [ ] Welt (Spielzeit, gegessene und gewanderte Äpfel) und Spieler (Position, Bedürfnisse, Tagebuch) das Beenden überleben
+- [ ] automatisch gespeichert wird und beim Beenden oder Schließen des Fensters nichts verloren geht
+- [ ] kaputte oder zu neue Spielstände nie überschrieben werden und es eine klare Meldung gibt
+- [ ] man im Pausenmenü ein neues Spiel beginnen kann, mit Rückfrage
+
 ## Nicht jetzt
 Multiplayer, Weltgenerierung durch Addons (Gelände, Talform, Biome; Pflanzen nach Regeln streuen ist erlaubt, ADR-009), Addon-Oberflächen, Sandbox, Workshop, Mobile-Anpassung.

@@ -31,6 +31,8 @@ func setup(connection: ServerConnection, input: InputCollector, world_items: Wor
 	_input = input
 	_world_items = world_items
 	_head.position.y = Interaction.EYE_HEIGHT
+	# Blickrichtung aus dem Spielstand übernehmen (ADR-010).
+	_input.yaw = float(welcome.get("yaw", 0.0))
 	var snapshot: Dictionary = welcome["snapshot"]
 	_previous_position = snapshot["position"]
 	_current_position = _previous_position

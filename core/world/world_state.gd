@@ -16,6 +16,8 @@ var obstacles: ObstacleGrid = ObstacleGrid.new()
 
 var _items: Dictionary = {}  # Platzierungs-ID -> {"id", "item", "position", "place"}
 var _plants: Array[Dictionary] = []
+## Gegessene oder sonst entfernte Platzierungen (für den Spielstand, ADR-010).
+var _removed: Dictionary = {}  # Platzierungs-ID -> true
 ## Nur für den Server: Ursprungsort und Drift-Radius je Platzierung.
 ## Bleibt aus den Snapshots heraus, damit der Client nicht verrät, was wandern kann.
 var _drift: Dictionary = {}  # Platzierungs-ID -> {"anchor": Vector3, "radius": float, "moves": int}
@@ -74,6 +76,8 @@ func get_item(placement_id: String) -> Dictionary:
 
 
 func remove_item(placement_id: String) -> void:
+	if _items.has(placement_id):
+		_removed[placement_id] = true
 	_items.erase(placement_id)
 	_drift.erase(placement_id)
 
@@ -107,3 +111,48 @@ func move_item(placement_id: String, x: float, z: float) -> void:
 	_items[placement_id]["position"] = Vector3(x, terrain.height_at(x, z), z)
 	if _drift.has(placement_id):
 		_drift[placement_id]["moves"] = int(_drift[placement_id]["moves"]) + 1
+
+
+# --- Spielstand (ADR-010) ---------------------------------------------------
+
+## Was von der Welt gespeichert wird. Gelände und Pflanzen nicht: Sie
+## entstehen aus Seed und Packs neu.
+func to_save() -> Dictionary:
+	var placements: Dictionary = {}
+	for id: String in _items:
+		var entry: Dictionary = {"present": true, "position": SaveGame.vec3_to_list(_items[id]["position"])}
+		if _drift.has(id):
+			entry["moves"] = _drift[id]["moves"]
+		placements[id] = entry
+	for id: String in _removed:
+		placements[id] = {"present": false}
+	return {"world_seed": seed_value, "drift_rounds": drift_rounds, "placements": placements}
+
+
+## Übernimmt einen gespeicherten Stand. Aufrufen nach place_items() und
+## place_plants(). Gibt Hinweise zurück (z. B. Platzierungen, die es im Pack
+## nicht mehr gibt).
+func apply_save(data: Dictionary) -> PackedStringArray:
+	var notes: PackedStringArray = []
+	drift_rounds = int(SaveGame.number(data.get("drift_rounds"), 0.0))
+	var placements: Variant = data.get("placements", {})
+	if not placements is Dictionary:
+		return notes
+	for id: Variant in placements:
+		var entry: Variant = placements[id]
+		if not id is String or not entry is Dictionary:
+			continue
+		if not _items.has(id):
+			notes.append("Platzierung %s gibt es nicht mehr, übersprungen" % id)
+			continue
+		if not (entry as Dictionary).get("present", true):
+			remove_item(id)
+			continue
+		var position: Vector3 = SaveGame.list_to_vec3(entry.get("position"), _items[id]["position"])
+		var limit: float = ValleyTerrain.SIZE * 0.5
+		if absf(position.x) <= limit and absf(position.z) <= limit:
+			_items[id]["position"] = Vector3(position.x, terrain.height_at(position.x, position.z), position.z)
+		if _drift.has(id):
+			_drift[id]["moves"] = int(SaveGame.number(entry.get("moves"), 0.0))
+	return notes
+

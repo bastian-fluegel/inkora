@@ -22,9 +22,15 @@ const SPAWN_XZ: Vector2 = Vector2(0.0, 40.0)
 ## Um den Startplatz und um Platzierungen wächst nichts (ADR-009).
 const SPAWN_CLEAR: float = 6.0
 const ITEM_CLEAR: float = 2.5
+## Automatisch speichern nach so vielen Sekunden Spielzeit (ADR-010).
+const AUTOSAVE_SECONDS: float = 120.0
 
-## Seed der Welt. Später aus dem gespeicherten Weltzustand.
+## Seed der Welt; kommt aus dem Spielstand, wenn es einen gibt.
 var world_seed: int = 1
+## Pfad des Spielstands (ADR-010). Leer = nicht speichern (z. B. in Tests).
+var save_path: String = ""
+## Meldung für den Client nach dem Laden (z. B. Spielstand beschädigt), sonst "".
+var load_notice: String = ""
 ## Ordner, aus dem die Packs geladen werden.
 var packs_root: String = "res://packs/"
 var events: EventBus = EventBus.new()
@@ -46,6 +52,11 @@ var _next_player_id: int = 1
 var _players: Dictionary = {}       # player_id -> PlayerState
 var _inputs: Dictionary = {}        # player_id -> PlayerInput (zuletzt erhalten)
 var _connections: Dictionary = {}   # player_id -> LocalConnection
+## Gespeichertes Profil für den ersten Spieler, bis er beitritt.
+var _saved_profile: Dictionary = {}
+var _since_save: float = 0.0
+## Nach „Neues Spiel“ nichts mehr schreiben, bis die Szene neu startet.
+var _saving_disabled: bool = false
 
 
 func _init() -> void:
@@ -78,6 +89,9 @@ func add_player(connection: LocalConnection) -> Dictionary:
 	state.position = Vector3(SPAWN_XZ.x, ground, SPAWN_XZ.y)
 	state.on_floor = true
 	state.needs = _needs.initial_needs()
+	if player_id == 1 and not _saved_profile.is_empty():
+		_apply_profile(state, _saved_profile)
+		_saved_profile = {}
 	_players[player_id] = state
 	_inputs[player_id] = PlayerInput.new()
 	_connections[player_id] = connection
@@ -86,6 +100,8 @@ func add_player(connection: LocalConnection) -> Dictionary:
 	return {
 		"player_id": player_id,
 		"world_seed": world_seed,
+		"notice": load_notice,
+		"yaw": state.yaw,
 		"needs": _needs.definitions_for_client(),
 		"items": _item_definitions_for_client(),
 		"plant_types": _plant_definitions_for_client(),
@@ -107,9 +123,14 @@ func _ensure_world() -> void:
 	_journal = JournalSystem.new(events)
 	_offers = NoteOffers.new(registry, _journal)
 	_drift = DriftSystem.new(events)
+	var saved: Dictionary = _read_save()
+	if saved.get("world") is Dictionary:
+		world_seed = int(SaveGame.number((saved["world"] as Dictionary).get("world_seed"), world_seed))
 	_world = WorldState.new(world_seed)
 	_world.place_items(registry)
 	_world.place_plants(registry, SPAWN_XZ, SPAWN_CLEAR, ITEM_CLEAR)
+	if not saved.is_empty():
+		_restore(saved)
 
 
 ## Nimmt eine Eingabe entgegen. Wirkt erst beim nächsten Takt.
@@ -153,6 +174,10 @@ func tick(delta: float) -> void:
 	while _game_hours >= _next_drift_at:
 		_drift.drift(_world, _players.values())
 		_next_drift_at += DriftSystem.DRIFT_INTERVAL_HOURS
+	# Automatisch speichern (ADR-010); im Pausenmenü steht der Takt, also auch das.
+	_since_save += delta
+	if _since_save >= AUTOSAVE_SECONDS and not save_path.is_empty():
+		save_game()
 	events.publish(EVENT_TICK, {"tick": _tick, "delta": delta})
 	var world_items: Array[Dictionary] = _world.items()
 	for player_id: int in _players:
@@ -218,3 +243,148 @@ func get_player_state(player_id: int) -> PlayerState:
 	copy.next_offer_id = state.next_offer_id
 	copy.near_entries = state.near_entries.duplicate()
 	return copy
+
+
+# --- Spielstand (ADR-010) ---------------------------------------------------
+
+## Speichert Welt und Spieler nach save_path. Gibt OK oder einen Fehlercode zurück.
+func save_game() -> Error:
+	_since_save = 0.0
+	if save_path.is_empty() or _saving_disabled or _world == null:
+		return ERR_UNCONFIGURED
+	var profile: Dictionary = _saved_profile
+	if _players.has(1):
+		profile = _profile_of(_players[1])
+	var data: Dictionary = {
+		"format_version": SaveGame.FORMAT_VERSION,
+		"api_version": InkoraApi.VERSION,
+		"packs": Array(load_report.loaded),
+		"saved_at": Time.get_datetime_string_from_system(),
+		"world": _world.to_save(),
+		"game_hours": _game_hours,
+		"next_drift_at": _next_drift_at,
+		"players": {SaveGame.LOCAL_PROFILE: profile},
+	}
+	var result: Error = SaveGame.write_atomic(save_path, data)
+	if result != OK:
+		push_warning("Speichern fehlgeschlagen (%s)" % error_string(result))
+	return result
+
+
+## Legt den Spielstand beiseite (nie löschen) und schreibt bis zum Neustart
+## der Szene nichts mehr. Gibt den neuen Pfad des alten Stands zurück.
+func start_new_game() -> String:
+	_saving_disabled = true
+	if save_path.is_empty():
+		return ""
+	return SaveGame.set_aside(save_path, "old")
+
+
+func _read_save() -> Dictionary:
+	if save_path.is_empty():
+		return {}
+	var result: Dictionary = SaveGame.read(save_path)
+	match result["status"]:
+		"ok":
+			return result["data"]
+		"broken", "too_new":
+			var aside: String = SaveGame.set_aside(save_path, "broken")
+			load_notice = "%s Er wurde beiseitegelegt (%s), es beginnt ein neues Spiel." % [
+				result["message"], aside.get_file()]
+			push_warning(load_notice)
+	return {}
+
+
+func _restore(saved: Dictionary) -> void:
+	var world: Variant = saved.get("world", {})
+	if world is Dictionary:
+		for note: String in _world.apply_save(world):
+			print(note)
+	_game_hours = maxf(SaveGame.number(saved.get("game_hours"), 0.0), 0.0)
+	var default_next: float = _game_hours + DriftSystem.DRIFT_INTERVAL_HOURS
+	_next_drift_at = maxf(SaveGame.number(saved.get("next_drift_at"), default_next), _game_hours)
+	var players: Variant = saved.get("players", {})
+	if players is Dictionary and (players as Dictionary).get(SaveGame.LOCAL_PROFILE) is Dictionary:
+		_saved_profile = players[SaveGame.LOCAL_PROFILE]
+
+
+## Was von einem Spieler gespeichert wird. Das laufende Notier-Angebot und die
+## Geschwindigkeit sind flüchtig und bleiben draußen.
+func _profile_of(state: PlayerState) -> Dictionary:
+	var journal: Array = []
+	for entry: Dictionary in state.journal:
+		var saved_entry: Dictionary = entry.duplicate()
+		if entry.has("position"):
+			saved_entry["position"] = SaveGame.vec3_to_list(entry["position"])
+		journal.append(saved_entry)
+	return {
+		"position": SaveGame.vec3_to_list(state.position),
+		"yaw": state.yaw,
+		"needs": state.needs.duplicate(),
+		"journal": journal,
+		"offered_moments": state.offered_moments.keys(),
+		"next_offer_id": state.next_offer_id,
+	}
+
+
+## Übernimmt ein gespeichertes Profil. Jeder Wert wird geprüft; Unbekanntes
+## (z. B. Bedürfnisse, die es im Pack nicht mehr gibt) fällt weg.
+func _apply_profile(state: PlayerState, profile: Dictionary) -> void:
+	var limit: float = ValleyTerrain.SIZE * 0.5 - PlayerMotion.EDGE_MARGIN
+	var position: Vector3 = SaveGame.list_to_vec3(profile.get("position"), state.position)
+	if absf(position.x) <= limit and absf(position.z) <= limit:
+		var pushed: Dictionary = _world.obstacles.push_out(Vector2(position.x, position.z), PlayerMotion.PLAYER_RADIUS)
+		var spot: Vector2 = pushed["point"]
+		state.position = Vector3(spot.x, _world.terrain.height_at(spot.x, spot.y), spot.y)
+	state.yaw = wrapf(SaveGame.number(profile.get("yaw"), 0.0), -PI, PI)
+	var needs: Variant = profile.get("needs", {})
+	if needs is Dictionary:
+		for id: String in state.needs:
+			if (needs as Dictionary).has(id):
+				var maximum: float = registry.get_entry(InkoraApi.CATEGORY_NEEDS, id)["max"]
+				state.needs[id] = clampf(SaveGame.number(needs[id], state.needs[id]), 0.0, maximum)
+	state.journal.clear()
+	var journal: Variant = profile.get("journal", [])
+	if journal is Array:
+		for raw: Variant in journal:
+			var entry: Variant = _entry_from_save(raw)
+			if entry != null:
+				state.journal.append(entry)
+	var moments: Variant = profile.get("offered_moments", [])
+	if moments is Array:
+		for key: Variant in moments:
+			if key is String:
+				state.offered_moments[key] = true
+	state.next_offer_id = maxi(int(SaveGame.number(profile.get("next_offer_id"), 0.0)), 0)
+	# Wer beim Laden schon an einem Eintragsort steht, hat ihn nicht neu besucht.
+	var feet := Vector2(state.position.x, state.position.z)
+	for entry: Dictionary in state.journal:
+		if entry.has("position"):
+			var place: Vector3 = entry["position"]
+			if feet.distance_to(Vector2(place.x, place.z)) <= JournalSystem.REFRESH_DISTANCE:
+				state.near_entries[entry["id"]] = true
+
+
+## Ein Tagebucheintrag aus dem Spielstand, geprüft; null, wenn er unbrauchbar ist.
+func _entry_from_save(raw: Variant) -> Variant:
+	if not raw is Dictionary:
+		return null
+	var data: Dictionary = raw
+	if not data.get("text") is String:
+		return null
+	var entry: Dictionary = {
+		"id": int(SaveGame.number(data.get("id"), 0.0)),
+		"text": String(data["text"]).left(JournalSystem.MAX_TEXT_LENGTH),
+		"written_at": SaveGame.number(data.get("written_at"), 0.0),
+		"ink": clampf(SaveGame.number(data.get("ink"), 0.0), 0.0, 1.0),
+		"kind": _text_or_empty(data.get("kind")),
+		"source": _text_or_empty(data.get("source")),
+		"place": _text_or_empty(data.get("place")),
+	}
+	if data.has("position"):
+		entry["position"] = SaveGame.list_to_vec3(data["position"])
+	return entry
+
+
+static func _text_or_empty(value: Variant) -> String:
+	return value if value is String else ""

@@ -116,15 +116,15 @@ note={
 
 3d/physics_engine="Jolt Physics"
 
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
 [shader_globals]
 
 watercolor_strength={
 "type": "float",
 "value": 1.0
 }
-
-[rendering]
-
-rendering_device/driver.windows="d3d12"
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
