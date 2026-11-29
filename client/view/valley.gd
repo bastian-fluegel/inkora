@@ -7,11 +7,9 @@ extends Node3D
 @onready var _terrain_view: TerrainView = $Terrain
 @onready var _player: FirstPersonPlayer = $Player
 @onready var _input: InputCollector = $Input
-@onready var _needs_panel: NeedsPanel = $UI/NeedsPanel
 @onready var _world_items: WorldItemsView = $WorldItems
-@onready var _hint: InteractionHint = $UI/InteractionHint
+@onready var _hud: Hud = $UI/Hud
 @onready var _journal: JournalPanel = $UI/JournalPanel
-@onready var _note_hint: NoteHint = $UI/NoteHint
 @onready var _pause_menu: PauseMenu = $UI/PauseMenu
 @onready var _plants: PlantsView = $Plants
 
@@ -38,12 +36,15 @@ func _ready() -> void:
 	_plants.setup(welcome["plant_types"], welcome["plants"])
 	_world_items.setup(welcome["items"], welcome["snapshot"], connection)
 	_player.setup(connection, _input, _world_items, welcome)
-	_player.focus_changed.connect(_hint.show_focus)
-	_needs_panel.setup(welcome["needs"], connection)
 	_journal.setup(connection)
-	_note_hint.setup(connection)
+	_journal.theme = InkoraTheme.get_theme()
+	_pause_menu.theme = InkoraTheme.get_theme()
+	_hud.setup(welcome, connection, _player)
+	_hud.menu_requested.connect(_pause_menu.open)
+	_hud.journal_requested.connect(_journal.toggle)
+	_journal.message.connect(_hud.toast)
 	if not String(welcome.get("notice", "")).is_empty():
-		_journal.show_notice(welcome["notice"])
+		_hud.toast(welcome["notice"], 12.0)
 
 
 ## Beim Schließen des Fensters nichts verlieren (ADR-010).

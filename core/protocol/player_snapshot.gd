@@ -17,5 +17,6 @@ static func to_dict(tick: int, player_id: int, state: PlayerState, world_items: 
 		"needs": state.needs.duplicate(),
 		"journal": state.journal.duplicate(true),
 		"note_offer": NoteOffers.for_client(state.note_offer, now),
+		"game_hours": now,
 		"world_items": world_items.duplicate(true),
 	}

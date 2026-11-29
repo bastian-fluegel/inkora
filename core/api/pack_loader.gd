@@ -216,7 +216,7 @@ static func _check_need(data: Dictionary) -> Variant:
 		return "%s: „start“ ist größer als „max“" % id
 	if float(data["critical_below"]) > maximum:
 		return "%s: „critical_below“ ist größer als „max“" % id
-	return {
+	var result: Dictionary = {
 		"id": id,
 		"name": (data["name"] as String).strip_edges(),
 		"max": maximum,
@@ -224,6 +224,17 @@ static func _check_need(data: Dictionary) -> Variant:
 		"decay_per_hour": float(data["decay_per_hour"]),
 		"critical_below": float(data["critical_below"]),
 	}
+	# Darstellung (M5), beide optional: Balkenfarbe und Satz, wenn es knapp wird.
+	if data.has("color"):
+		if not data["color"] is String or not Color.html_is_valid(data["color"]):
+			return "%s: „color“ muss eine Farbe wie \"#c98b3e\" sein" % id
+		result["color"] = data["color"]
+	if data.has("warning"):
+		var warning_problem: String = _check_text(data["warning"], "warning", id, 200)
+		if not warning_problem.is_empty():
+			return warning_problem
+		result["warning"] = (data["warning"] as String).strip_edges()
+	return result
 
 
 ## Gegenstand (ADR-006).

@@ -4,13 +4,12 @@
 [ext_resource type="Script" path="res://client/view/terrain_view.gd" id="2_terrain"]
 [ext_resource type="PackedScene" path="res://client/view/first_person_player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://client/input/input_collector.gd" id="4_input"]
-[ext_resource type="Script" path="res://client/ui/needs_panel.gd" id="5_needs"]
 [ext_resource type="Script" path="res://client/view/world_items_view.gd" id="6_items"]
-[ext_resource type="Script" path="res://client/ui/interaction_hint.gd" id="7_hint"]
 [ext_resource type="Script" path="res://client/ui/journal_panel.gd" id="8_journal"]
-[ext_resource type="Script" path="res://client/ui/note_hint.gd" id="9_note"]
 [ext_resource type="Script" path="res://client/ui/pause_menu.gd" id="10_pause"]
 [ext_resource type="Script" path="res://client/view/plants_view.gd" id="11_plants"]
+[ext_resource type="Script" path="res://client/ui/hud.gd" id="12_hud"]
+[ext_resource type="Shader" path="res://client/ui/vignette.gdshader" id="13_vignette"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_paper"]
 sky_top_color = Color(0.62, 0.69, 0.79, 1)
@@ -21,6 +20,9 @@ sun_angle_max = 0.0
 
 [sub_resource type="Sky" id="Sky_paper"]
 sky_material = SubResource("ProceduralSkyMaterial_paper")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("13_vignette")
 
 [sub_resource type="Environment" id="Environment_valley"]
 background_mode = 2
@@ -64,7 +66,16 @@ script = ExtResource("6_items")
 
 [node name="UI" type="CanvasLayer" parent="."]
 
-[node name="InteractionHint" type="Control" parent="UI"]
+[node name="Vignette" type="ColorRect" parent="UI"]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Hud" type="Control" parent="UI"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -72,15 +83,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("7_hint")
-
-[node name="NeedsPanel" type="PanelContainer" parent="UI"]
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 384.0
-offset_bottom = 64.0
-mouse_filter = 2
-script = ExtResource("5_needs")
+script = ExtResource("12_hud")
 
 [node name="JournalPanel" type="Control" parent="UI"]
 layout_mode = 3
@@ -91,16 +94,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("8_journal")
-
-[node name="NoteHint" type="Control" parent="UI"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("9_note")
 
 [node name="PauseMenu" type="Control" parent="UI"]
 layout_mode = 3

@@ -164,7 +164,7 @@ func _build() -> void:
 	buttons.add_child(quit_button)
 
 	_continue_button = Button.new()
-	_continue_button.text = "Weiter  [%s]" % InteractionHint.key_for("menu")
+	_continue_button.text = "Weiter  [%s]" % InputHints.key_for("menu")
 	_continue_button.pressed.connect(close)
 	buttons.add_child(_continue_button)
 

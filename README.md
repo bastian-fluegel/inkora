@@ -36,3 +36,6 @@ Der Runner führt alle `tests/test_*.gd` aus (Methoden `test_*`, Basis `TestCase
 
 ## Addons
 Spiel-Addons liegen in `packs/`. Das Basisspiel ist selbst ein Addon: `packs/inkora/`.
+
+## Schriften
+Caveat und Patrick Hand liegen in `client/ui/fonts/`, beide unter der SIL Open Font License 1.1 (Lizenztexte daneben). Quelle: github.com/google/fonts.

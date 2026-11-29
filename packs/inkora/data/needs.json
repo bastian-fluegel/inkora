@@ -1,10 +1,12 @@
 [
   {
     "id": "inkora:satiety",
-    "name": "Sättigung",
+    "name": "Essen",
     "max": 100,
     "start": 80,
     "decay_per_hour": 4,
-    "critical_below": 20
+    "critical_below": 20,
+    "color": "#c98b3e",
+    "warning": "Dein Magen knurrt. Vielleicht liegt irgendwo ein Apfel."
   }
 ]

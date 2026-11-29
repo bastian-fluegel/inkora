@@ -6,23 +6,23 @@ extends Control
 ## Die Einträge kommen aus dem Snapshot. Die Deckkraft folgt dem Tintenstand
 ## aus dem Server; ist die Tinte bei 0, steht dort „verblasst“ statt des Textes.
 ## Die Oberfläche zeigt also, was ist, und erfindet nichts dazu.
-## Neue und aufgefrischte Einträge meldet ein kurzer Hinweis am unteren Rand.
+## Neue und aufgefrischte Einträge meldet es über das Signal `message`; das
+## HUD zeigt die Kurzmeldung an.
+
+## Eine Kurzmeldung fürs HUD.
+signal message(text: String, seconds: float)
 
 const COLOR_PAPER: Color = Color("efe6d2")
 const COLOR_INK: Color = Color("2b2622")
 const COLOR_INDIGO: Color = Color("3f5f8a")
 ## Kaum noch Tinte ist trotzdem noch ein wenig zu sehen.
 const MIN_ALPHA: float = 0.15
-const TOAST_SECONDS: float = 3.0
-const NOTICE_SECONDS: float = 12.0
 ## Ab so viel Zunahme der Tinte gilt ein Eintrag als aufgefrischt.
 const REFRESH_NOTICE: float = 0.01
 
 var _page: PanelContainer
 var _list: VBoxContainer
 var _empty_label: Label
-var _toast: Label
-var _toast_left: float = 0.0
 var _rows: Dictionary = {}  # Eintrags-ID -> {"text": Label, "date": Label, "body": String}
 var _known_count: int = -1
 
@@ -31,7 +31,6 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_page()
-	_build_toast()
 
 
 ## Mit der Verbindung verbinden; Einträge kommen über die Snapshots.
@@ -41,14 +40,13 @@ func setup(connection: ServerConnection) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("journal"):
-		_page.visible = not _page.visible
+		toggle()
 		get_viewport().set_input_as_handled()
 
 
-func _process(delta: float) -> void:
-	if _toast_left > 0.0:
-		_toast_left -= delta
-		_toast.visible = _toast_left > 0.0
+## Öffnet oder schließt die Seite.
+func toggle() -> void:
+	_page.visible = not _page.visible
 
 
 func is_open() -> bool:
@@ -58,7 +56,7 @@ func is_open() -> bool:
 func _on_snapshot_received(snapshot: Dictionary) -> void:
 	var entries: Array = snapshot.get("journal", [])
 	if _known_count >= 0 and entries.size() > _known_count:
-		_show_toast("Ins Tagebuch geschrieben  [%s]" % InteractionHint.key_for("journal"))
+		message.emit("Ins Tagebuch geschrieben", 2.8)
 	_known_count = entries.size()
 	for entry: Dictionary in entries:
 		if not _rows.has(entry["id"]):
@@ -66,21 +64,9 @@ func _on_snapshot_received(snapshot: Dictionary) -> void:
 		elif float(entry["ink"]) > float(_rows[entry["id"]]["ink"]) + REFRESH_NOTICE:
 			# Der Server hat die Tinte aufgefrischt: Besuch am Ort (ADR-008).
 			var place: String = entry.get("place", "")
-			_show_toast("Erinnerung aufgefrischt" + (" · " + place if not place.is_empty() else ""))
+			message.emit("Erinnerung aufgefrischt" + (" · " + place if not place.is_empty() else ""), 2.8)
 		_update_row(entry)
 	_empty_label.visible = entries.is_empty()
-
-
-## Längere Meldung am unteren Rand, z. B. wenn ein Spielstand nicht geladen werden konnte.
-func show_notice(text: String) -> void:
-	_show_toast(text)
-	_toast_left = NOTICE_SECONDS
-
-
-func _show_toast(text: String) -> void:
-	_toast.text = text
-	_toast_left = TOAST_SECONDS
-	_toast.visible = true
 
 
 func _add_row(entry: Dictionary) -> void:
@@ -160,22 +146,3 @@ func _build_page() -> void:
 	_empty_label.add_theme_color_override("font_color", Color(COLOR_INK, 0.6))
 	_list.add_child(_empty_label)
 
-
-func _build_toast() -> void:
-	_toast = Label.new()
-	_toast.visible = false
-	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.anchor_left = 0.5
-	_toast.anchor_right = 0.5
-	_toast.anchor_top = 1.0
-	_toast.anchor_bottom = 1.0
-	_toast.offset_left = -360.0
-	_toast.offset_right = 360.0
-	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_toast.offset_top = -64.0
-	_toast.offset_bottom = -36.0
-	_toast.add_theme_color_override("font_color", COLOR_INK)
-	_toast.add_theme_color_override("font_outline_color", COLOR_PAPER)
-	_toast.add_theme_constant_override("outline_size", 6)
-	add_child(_toast)

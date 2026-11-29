@@ -59,5 +59,5 @@ func test_critical_is_reported_once() -> void:
 func test_client_definitions_contain_only_display_fields() -> void:
 	var definitions: Array[Dictionary] = _system().definitions_for_client()
 	check(definitions.size() == 1, "eine Definition")
-	check(definitions[0].keys() == ["id", "name", "max", "critical_below"],
+	check(definitions[0].keys() == ["id", "name", "max", "critical_below", "color", "warning"],
 		"nur Anzeige-Felder (war %s)" % [definitions[0].keys()])

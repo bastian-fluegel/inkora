@@ -37,6 +37,8 @@ func definitions_for_client() -> Array[Dictionary]:
 			"name": definition["name"],
 			"max": definition["max"],
 			"critical_below": definition["critical_below"],
+			"color": definition.get("color", "#efd29b"),
+			"warning": definition.get("warning", ""),
 		})
 	return result
 
