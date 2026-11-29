@@ -10,6 +10,8 @@
 [ext_resource type="Script" path="res://client/view/plants_view.gd" id="11_plants"]
 [ext_resource type="Script" path="res://client/ui/hud.gd" id="12_hud"]
 [ext_resource type="Shader" path="res://client/ui/vignette.gdshader" id="13_vignette"]
+[ext_resource type="Script" path="res://client/ui/title_screen.gd" id="14_title"]
+[ext_resource type="Script" path="res://client/ui/loading_screen.gd" id="15_loading"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_paper"]
 sky_top_color = Color(0.62, 0.69, 0.79, 1)
@@ -95,6 +97,16 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("8_journal")
 
+[node name="TitleScreen" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("14_title")
+
 [node name="PauseMenu" type="Control" parent="UI"]
 layout_mode = 3
 anchors_preset = 15
@@ -104,3 +116,13 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("10_pause")
+
+[node name="LoadingScreen" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("15_loading")

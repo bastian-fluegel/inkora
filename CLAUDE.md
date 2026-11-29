@@ -96,5 +96,19 @@ Fertig, wenn:
 - [ ] kaputte oder zu neue Spielstände nie überschrieben werden und es eine klare Meldung gibt
 - [ ] man im Pausenmenü ein neues Spiel beginnen kann, mit Rückfrage
 
+## Danach: M5 „Ein Skizzenbuch zum Anfassen“ (Oberfläche nach dem Vorbild Tuschtal)
+Fertig, wenn:
+- [ ] HUD, Menüs und Fenster im Tuschtal-Stil erscheinen (Caveat und Patrick Hand, handgezeichnete Ränder, Papier und Tusche)
+- [ ] es einen richtigen Pausenbildschirm gibt (Weiterspielen, Steuerung und Tipps, Einstellungen, Neues Spiel, Zum Titelbildschirm, Speichern und beenden)
+- [ ] das Tagebuch sich zurücknimmt: Notieren ist ein kleiner Nebenknopf, kein Kasten mitten im Bild
+- [ ] es einen Titel- und einen Ladebildschirm gibt
+
+## Oberfläche (M5)
+- Vorbild ist Tuschtal (github.com/bastian-fluegel/tuschtal, `index.html` und `js/ui.js`): Werte oben links, Menü und Uhr oben rechts, Aktionen unten rechts, Kurzmeldungen unten mittig.
+- Ein gemeinsames Theme: `client/ui/theme/inkora_theme.gd` (Typ-Varianten MainButton, HudButton, Title, Heading, Sub, KeyCap, HudText, Count, Card, HudCard, Toast, StatBar). Keine eigenen Farben in einzelnen Fenstern.
+- Jedes Fenster setzt `theme = InkoraTheme.get_theme()` in `_ready`, **bevor** es etwas baut (HandButtons lesen ihre Ränder beim Aufbau).
+- Knöpfe mit Tasten-Hinweis: `HandButton` (`client/ui/widgets/`), Tastennamen immer über `InputHints.key_for` aus der Input Map.
+- Schriften nicht per preload-Konstante halten (Warnungen beim Beenden), sondern über `InkoraTheme.body_font()` / `hand_font()`.
+
 ## Nicht jetzt
 Multiplayer, Weltgenerierung durch Addons (Gelände, Talform, Biome; Pflanzen nach Regeln streuen ist erlaubt, ADR-009), Addon-Oberflächen, Sandbox, Workshop, Mobile-Anpassung.

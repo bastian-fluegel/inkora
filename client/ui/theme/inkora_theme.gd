@@ -25,18 +25,36 @@ const WARN_BORDER: Color = Color("c0583f")
 const WARN_FILL: Color = Color(0.941, 0.745, 0.667, 0.9)
 const DIM: Color = Color(0.169, 0.149, 0.133, 0.3)        # Abdunklung hinter Fenstern
 
-const BODY_FONT: FontFile = preload("res://client/ui/fonts/PatrickHand-Regular.ttf")
-const HAND_FONT_FILE: FontFile = preload("res://client/ui/fonts/Caveat-Variable.ttf")
+## Schriften werden bei Bedarf geladen statt per preload-Konstante: Konstanten
+## gibt Godot erst nach dem Grafik-Server frei, das ergibt Warnungen beim Beenden.
+const BODY_FONT_PATH: String = "res://client/ui/fonts/PatrickHand-Regular.ttf"
+const HAND_FONT_PATH: String = "res://client/ui/fonts/Caveat-Variable.ttf"
 
 static var _theme: Theme
 static var _hand_font: FontVariation
+static var _body_font: FontFile
+
+
+## Gibt Theme und Schrift frei (beim Beenden), damit Godot keine
+## Speicher-Warnungen für statisch gehaltene Ressourcen meldet.
+static func release() -> void:
+	_theme = null
+	_hand_font = null
+	_body_font = null
+
+
+## Patrick Hand für Fließtext.
+static func body_font() -> FontFile:
+	if _body_font == null:
+		_body_font = load(BODY_FONT_PATH) as FontFile
+	return _body_font
 
 
 ## Caveat in Stärke 600 (wie in Tuschtal).
 static func hand_font() -> FontVariation:
 	if _hand_font == null:
 		_hand_font = FontVariation.new()
-		_hand_font.base_font = HAND_FONT_FILE
+		_hand_font.base_font = load(HAND_FONT_PATH) as FontFile
 		var tag: int = TextServerManager.get_primary_interface().name_to_tag("wght")
 		_hand_font.variation_opentype = {tag: 600}
 	return _hand_font
@@ -70,15 +88,15 @@ static func get_theme() -> Theme:
 
 static func _build() -> Theme:
 	var theme := Theme.new()
-	theme.default_font = BODY_FONT
+	theme.default_font = body_font()
 	theme.default_font_size = 18
 
 	# --- Knöpfe -------------------------------------------------------------
-	_button_styles(theme, &"Button", CARD, 18, BODY_FONT, 48.0, 14.0)
+	_button_styles(theme, &"Button", CARD, 18, body_font(), 48.0, 14.0)
 	theme.set_type_variation(&"MainButton", &"Button")
 	_button_styles(theme, &"MainButton", OCHRE, 28, hand_font(), 58.0, 26.0, 2)
 	theme.set_type_variation(&"HudButton", &"Button")
-	_button_styles(theme, &"HudButton", CARD, 16, BODY_FONT, 40.0, 10.0)
+	_button_styles(theme, &"HudButton", CARD, 16, body_font(), 40.0, 10.0)
 
 	# --- Schrift ------------------------------------------------------------
 	theme.set_color(&"font_color", &"Label", INK)

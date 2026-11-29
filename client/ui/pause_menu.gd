@@ -12,7 +12,11 @@ extends Control
 ##
 ## „Neues Spiel beginnen“ braucht zwei Klicks (wie in Tuschtal) und legt den
 ## Spielstand beiseite, gelöscht wird nichts (ADR-010). „Speichern und
-## beenden“ bittet den Server zu speichern.
+## beenden“ bittet den Server zu speichern. „Zum Titelbildschirm“ speichert
+## ebenfalls und meldet sich über `title_requested`.
+
+## Der Spieler will zurück zum Titelbildschirm (Spiel ist schon gespeichert).
+signal title_requested
 
 const CARD_WIDTH: float = 460.0
 ## So lange wartet „Neues Spiel beginnen“ auf den zweiten Klick.
@@ -29,6 +33,10 @@ var _value_label: Label
 var _new_game_button: HandButton
 var _new_game_note: Label
 var _confirm_until: float = 0.0
+## Steuerungskarte wurde vom Titelbildschirm aus geöffnet: „Zurück“ führt dorthin.
+var _from_title: bool = false
+## Solange der Titelbildschirm zu sehen ist, öffnet Esc keine Pause.
+var blocked: bool = false
 
 
 func _ready() -> void:
@@ -67,6 +75,21 @@ func open() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
+## Steuerungskarte über dem Titelbildschirm (das Spiel ist dort schon pausiert).
+func open_help() -> void:
+	_from_title = true
+	_show_page(&"help")
+
+
+## „Zurück“ in der Steuerungskarte: zur Pause oder, vom Titel aus, zum Titel.
+func _back_from_help() -> void:
+	if _from_title:
+		_from_title = false
+		_show_page(&"")
+	else:
+		_show_page(&"main")
+
+
 func close() -> void:
 	_show_page(&"")
 	get_tree().paused = false
@@ -78,12 +101,16 @@ func close() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("menu"):
 		return
+	if blocked and not is_open():
+		return
 	get_viewport().set_input_as_handled()
 	if not is_open():
 		if _journal != null and _journal.is_open():
 			_journal.toggle()   # erst das Tagebuch schließen
 		else:
 			open()
+	elif _from_title:
+		_back_from_help()
 	elif not (_pages[&"main"] as Control).visible:
 		_show_page(&"main")      # aus einer Unterkarte zurück
 	else:
@@ -127,6 +154,14 @@ func _disarm_new_game() -> void:
 		_new_game_note.visible = false
 		if (_pages[&"main"] as Control).visible:
 			_fit_to_window.call_deferred(_pages[&"main"])
+
+
+## Speichert und kehrt zum Titelbildschirm zurück.
+func _to_title() -> void:
+	if _connection != null:
+		_connection.request_save()
+	close()
+	title_requested.emit()
 
 
 ## Speichert über den Server und beendet das Spiel.
@@ -209,6 +244,7 @@ func _build_main() -> void:
 	_new_game_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_new_game_note.visible = false
 	column.add_child(_new_game_note)
+	_wide_button(column, "Zum Titelbildschirm").pressed.connect(_to_title)
 	_wide_button(column, "Speichern und beenden").pressed.connect(_quit)
 
 
@@ -235,7 +271,7 @@ func _build_help() -> void:
 		["Erinnern", "Am notierten Ort wird die Tinte wieder frisch."],
 	])
 	var back: HandButton = _wide_button(column, "Zurück", &"menu", &"MainButton")
-	back.pressed.connect(_show_page.bind(&"main"))
+	back.pressed.connect(_back_from_help)
 	_first_focus[&"help"] = back
 
 

@@ -57,6 +57,8 @@ var _saved_profile: Dictionary = {}
 var _since_save: float = 0.0
 ## Nach „Neues Spiel“ nichts mehr schreiben, bis die Szene neu startet.
 var _saving_disabled: bool = false
+## Wurde ein Spielstand geladen? (für „Weiterspielen“ auf dem Titel)
+var _resumed: bool = false
 
 
 func _init() -> void:
@@ -101,6 +103,7 @@ func add_player(connection: LocalConnection) -> Dictionary:
 		"player_id": player_id,
 		"world_seed": world_seed,
 		"notice": load_notice,
+		"resumed": _resumed,
 		"yaw": state.yaw,
 		"needs": _needs.definitions_for_client(),
 		"items": _item_definitions_for_client(),
@@ -131,6 +134,7 @@ func _ensure_world() -> void:
 	_world.place_plants(registry, SPAWN_XZ, SPAWN_CLEAR, ITEM_CLEAR)
 	if not saved.is_empty():
 		_restore(saved)
+		_resumed = true
 
 
 ## Nimmt eine Eingabe entgegen. Wirkt erst beim nächsten Takt.

@@ -9,7 +9,7 @@ Ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (Arbeitstitel). Godot 4 + 
 ## Starten
 1. Godot 4 (Standardversion, nicht .NET) von godotengine.org installieren.
 2. In Godot „Importieren“ bzw. „Neues Projekt“ in diesem Ordner anlegen.
-3. Mit F5 startet das Tal (`client/view/valley.tscn`).
+3. Mit F5 startet das Spiel (`client/view/valley.tscn`): erst „Die Welt wird gemalt …“, dann der Titelbildschirm.
 4. Meilenstein M1 steht in `CLAUDE.md`.
 
 ## Steuerung
@@ -22,7 +22,7 @@ Ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (Arbeitstitel). Godot 4 + 
 | Interagieren (z. B. Apfel essen) | E | X |
 | Moment notieren (wenn angeboten) | N | Y |
 | Tagebuch öffnen / schließen | J | Back |
-| Pausenmenü (Stil-Stärke, Beenden) | Esc | Start |
+| Pausenmenü, in Fenstern einen Schritt zurück | Esc | Start |
 | Maus wieder einfangen | Linksklick | – |
 
 ## Spielstand
