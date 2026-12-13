@@ -240,7 +240,7 @@ const HERB_SPOTS = [{ id: 'h0', x: -15, z: 4 }, { id: 'h1', x: 17, z: -13 }];
 const newState = () => ({ v: SAVE_V, map: 'dorf', x: BED.x, z: BED.z, food: 70, water: 70, carried: 2, wood: 1, reeds: 0, shells: 0, herbs: 0,
   wool: false, sick: false, herbKnown: false, hours: 7, day: 1, flags: {}, chron: [], mem: [], visited: ['dorf'],
   taken: { dorf: [], wald: [], see: [] }, gone: [], hasBird: false, cycleDone: false, nightToast: 0 });
-const clock = S => { const h = Math.floor(S.hours) % 24, m = Math.floor((S.hours % 1) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
+const clock = S => { if (S.hours >= 24) return 'Mitternacht'; const h = Math.floor(S.hours) % 24, m = Math.floor((S.hours % 1) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
 const chron = (S, text) => { S.chron.push({ day: S.day, t: clock(S), text }); };
 const dec = (S, k, v) => { S.flags[k] = v; S.flags[k + 'Day'] = S.day; S.flags[k + 'Hour'] = S.hours; };
 const apfel = n => n === 0 ? 'keinen Apfel' : n === 1 ? 'einen Apfel' : n + ' Äpfel';
