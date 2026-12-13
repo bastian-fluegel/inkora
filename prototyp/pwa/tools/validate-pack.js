@@ -26,6 +26,7 @@ if (!/^[a-z0-9-]+$/.test(pack.id || '')) err('pack.json', 'id darf nur a-z, 0-9 
 pack.maps = (pack.files.maps || []).map(readJson).filter(Boolean);
 pack.characters = (pack.files.characters || []).map(readJson).filter(Boolean);
 pack.story = Object.assign({ predicates: readJson(pack.files.predicates) || {} }, pack.files.story ? readJson(pack.files.story) || {} : {});
+pack.book = pack.files.book ? readJson(pack.files.book) : null;
 if (errors.length) finish();
 
 const MAPS = {}, CHARS = {};
@@ -148,6 +149,21 @@ for (const t of pack.story.triggers || []) {
 }
 for (const k of ['onSleep', 'onCycleEnd', 'onDayStart']) for (const r of pack.story[k] || []) { checkCond('story/' + k, r.when); checkEffects('story/' + k, r.do); }
 for (const k of ['opening', 'mirrorIntro']) if (!SCENES[k]) err('scenes', 'Pflichtszene „' + k + '“ fehlt');
+
+// ---------- Buch „Mehr erfahren“ ----------
+if (pack.book) {
+  const ids = new Set();
+  for (const k of ['title', 'lead', 'lockedText', 'entries']) if (!pack.book[k]) err('book', 'Feld „' + k + '“ fehlt');
+  for (const e of pack.book.entries || []) {
+    const w = 'book/' + e.id;
+    if (ids.has(e.id)) err(w, 'id doppelt'); ids.add(e.id);
+    for (const k of ['title', 'question', 'inGame', 'positions']) if (!e[k]) err(w, 'Feld „' + k + '“ fehlt');
+    if ((e.positions || []).length < 2) err(w, 'mindestens zwei Positionen nötig (das Buch urteilt nicht)');
+    for (const p of e.positions || []) if (!p.who || !p.when || !p.text) err(w, 'Position braucht who, when und text');
+    if (!e.read) warn(w, 'keine Quelle zum Weiterlesen');
+    checkCond(w, e.seen);
+  }
+}
 
 // ---------- Karten: Ausgänge und Erreichbarkeit ----------
 for (const m of pack.maps) {

@@ -1,0 +1,136 @@
+{
+ "title": "Mehr erfahren",
+ "lead": "Hinter jeder Wahl im Tal steht eine alte Frage. Hier sind die Gedanken, die Menschen sich dazu gemacht haben. Keiner davon ist die Lösung.",
+ "lockedText": "Dieses Buch öffnet sich, wenn die fünf Tage vorbei sind.",
+ "entries": [
+  {
+   "id": "teilen",
+   "title": "Teilen, wenn man selbst wenig hat",
+   "seen": [{"flag": "mara", "set": true}],
+   "inGame": "Mara bittet um Äpfel für den Winter. Du weißt nicht, ob dein eigener Vorrat reicht.",
+   "question": "Wie viel schulde ich anderen, wenn Helfen mich selbst etwas kostet?",
+   "positions": [
+    {"who": "Aristoteles", "when": "4. Jh. v. Chr.", "text": "Großzügigkeit ist eine Tugend der Mitte: zwischen Geiz und Verschwendung. Wer alles weggibt, handelt nicht besser als der, der nichts gibt."},
+    {"who": "Thomas Hobbes", "when": "1651", "text": "Jeder Mensch hat ein natürliches Recht, sich selbst zu erhalten. Wer für sich selbst sorgt, tut nichts Unrechtes."},
+    {"who": "Peter Singer", "when": "1972", "text": "Wenn wir großes Leid verhindern können, ohne etwas vergleichbar Wichtiges zu opfern, sind wir dazu verpflichtet. Das fordert viel mehr, als die meisten glauben."}
+   ],
+   "read": "Peter Singer: „Hunger, Wohlstand und Moral“ (1972)"
+  },
+  {
+   "id": "luege",
+   "title": "Darf man lügen, um jemanden zu schützen?",
+   "seen": [{"any": [{"flag": "bero", "set": true}, {"flag": "botschaft", "set": true}]}],
+   "inGame": "Bero fragt nach seinem Lamm. Tomas fragt nach seiner Mutter. Die Wahrheit hätte jemandem geschadet.",
+   "question": "Ist eine Lüge falsch, auch wenn sie Gutes bewirkt?",
+   "positions": [
+    {"who": "Immanuel Kant", "when": "1797", "text": "Wahrhaftigkeit ist eine unbedingte Pflicht. Auch eine gut gemeinte Lüge beschädigt das Vertrauen, auf dem jedes Zusammenleben ruht."},
+    {"who": "Benjamin Constant", "when": "1797", "text": "Eine Pflicht zur Wahrheit besteht nur gegenüber dem, der ein Recht auf sie hat. Kant widersprach ihm mit dem Beispiel vom Mörder an der Tür."},
+    {"who": "John Stuart Mill", "when": "1861", "text": "Ob eine Handlung richtig ist, hängt an ihren Folgen für das Wohl aller. Eine Lüge kann deshalb erlaubt sein, aber ihr Schaden für das Vertrauen zählt mit."}
+   ],
+   "read": "Kant: „Über ein vermeintes Recht aus Menschenliebe zu lügen“ (1797)"
+  },
+  {
+   "id": "versprechen",
+   "title": "Das Versprechen",
+   "seen": [{"any": [{"flag": "lamb", "set": true}, {"flag": "maraAsk", "set": true}]}],
+   "inGame": "Tomas bittet dich zu schweigen, Mara auch. Später stehen andere Pflichten gegen dein Wort.",
+   "question": "Was gilt, wenn ein Versprechen mit einer anderen Pflicht kollidiert?",
+   "positions": [
+    {"who": "David Hume", "when": "1740", "text": "Versprechen sind keine Naturtatsache, sondern eine menschliche Übereinkunft. Sie binden, weil wir ohne sie einander nicht vertrauen könnten."},
+    {"who": "W. D. Ross", "when": "1930", "text": "Es gibt mehrere Pflichten zugleich: Treue, Nicht-Schaden, Wohltun, Gerechtigkeit. Sie gelten zunächst alle. Welche im Einzelfall siegt, lässt sich nicht vorher ausrechnen."},
+    {"who": "Hannah Arendt", "when": "1958", "text": "Versprechen sind eine Art, die ungewisse Zukunft ein Stück verlässlich zu machen. Darin liegt ihre Würde und ihr Gewicht."}
+   ],
+   "read": "W. D. Ross: „The Right and the Good“ (1930)"
+  },
+  {
+   "id": "allmende",
+   "title": "Wem gehört das Wasser?",
+   "seen": [{"flag": "quelle", "set": true}],
+   "inGame": "Die Quelle im Wald nährt den Wald. Das Dorf braucht sie auch.",
+   "question": "Wie teilt man etwas, das allen gehört und niemandem?",
+   "positions": [
+    {"who": "Garrett Hardin", "when": "1968", "text": "Wenn jeder frei aus einem gemeinsamen Gut nimmt, lohnt es sich für jeden Einzelnen, mehr zu nehmen. Am Ende ist das Gut für alle verloren."},
+    {"who": "Elinor Ostrom", "when": "1990", "text": "Gemeinschaften können Gemeingüter sehr wohl selbst verwalten, ohne Staat und ohne Privatbesitz, wenn sie klare Regeln und Vertrauen aufbauen."},
+    {"who": "Aldo Leopold", "when": "1949", "text": "Die Gemeinschaft, der wir Rücksicht schulden, umfasst auch Boden, Wasser, Pflanzen und Tiere."}
+   ],
+   "read": "Elinor Ostrom: „Die Verfassung der Allmende“ (1990)"
+  },
+  {
+   "id": "gast",
+   "title": "Der Fremde vor der Tür",
+   "seen": [{"flag": "fremder", "set": true}],
+   "inGame": "Ein Fremder bittet um Obdach. Man sagt, er habe Fieber.",
+   "question": "Was schulden wir jemandem, den wir nicht kennen?",
+   "positions": [
+    {"who": "Immanuel Kant", "when": "1795", "text": "Jeder Mensch hat ein Recht, nicht feindselig behandelt zu werden, wenn er irgendwo ankommt. Ein Recht auf ein Dach gibt es bei Kant aber nicht."},
+    {"who": "Emmanuel Levinas", "when": "1961", "text": "Das Gesicht des anderen fordert mich an, bevor ich nachdenke. Verantwortung beginnt nicht mit einem Vertrag, sondern mit der Begegnung."},
+    {"who": "Jacques Derrida", "when": "1997", "text": "Unbedingte Gastfreundschaft, ohne Fragen und Bedingungen, ist unmöglich und trotzdem der Maßstab, an dem jede wirkliche Gastfreundschaft sich messen lässt."}
+   ],
+   "read": "Kant: „Zum ewigen Frieden“ (1795), dritter Definitivartikel"
+  },
+  {
+   "id": "naehe",
+   "title": "Nah und fern",
+   "seen": [{"flag": "cutLioRun", "set": true}],
+   "inGame": "Lio ist im Wald verschwunden, als der Fremde ankam. Du konntest nicht bei beiden sein.",
+   "question": "Darf ich die bevorzugen, die mir nahe sind?",
+   "positions": [
+    {"who": "Peter Singer", "when": "1972", "text": "Entfernung und Bekanntschaft ändern nichts daran, wie viel ein Leid zählt. Wer nah ist, hat keinen größeren Anspruch."},
+    {"who": "Bernard Williams", "when": "1976", "text": "Wer erst nachrechnet, ob er den eigenen Menschen vor einem Fremden retten darf, hat schon einen Gedanken zu viel. Nähe ist kein Fehler, sondern Teil eines Lebens."},
+    {"who": "Carol Gilligan, Nel Noddings", "when": "1980er", "text": "Die Ethik der Fürsorge beginnt bei konkreten Beziehungen und Verletzlichkeit, nicht bei allgemeinen Regeln."}
+   ],
+   "read": "Bernard Williams: „Persons, Character and Morality“ (1976)"
+  },
+  {
+   "id": "wahrhaftig",
+   "title": "Die Wahrheit, die wehtut",
+   "seen": [{"flag": "vogel", "set": true}],
+   "inGame": "Lios Holzvogel war zerbrochen. Du hättest ihn reparieren, so geben oder verschweigen können.",
+   "question": "Sind kleine Lügen aus Freundlichkeit harmlos?",
+   "positions": [
+    {"who": "Aristoteles", "when": "4. Jh. v. Chr.", "text": "Wahrhaftigkeit ist eine Haltung: weder prahlen noch kleinreden, sondern zeigen, wie es ist."},
+    {"who": "Sissela Bok", "when": "1978", "text": "Auch kleine Lügen brauchen eine Rechtfertigung. Wer belogen wird, verliert ein Stück Kontrolle über sein eigenes Leben, oft ohne es zu merken."},
+    {"who": "Ethik der Fürsorge", "when": "20. Jh.", "text": "Was richtig ist, hängt auch daran, was ein bestimmter Mensch in einem bestimmten Moment tragen kann."}
+   ],
+   "read": "Sissela Bok: „Lügen. Vom täglichen Zwang zur Unaufrichtigkeit“ (1978)"
+  },
+  {
+   "id": "brief",
+   "title": "Der ungeöffnete Brief",
+   "seen": [{"flag": "letter", "set": true}],
+   "inGame": "Den Brief deiner Schwester Jona hast du lange bei dir getragen. In der letzten Nacht musstest du entscheiden.",
+   "question": "Muss man wissen wollen, was einen verändern könnte?",
+   "positions": [
+    {"who": "Sokrates (bei Platon)", "when": "um 399 v. Chr.", "text": "Ein Leben, das sich nicht selbst prüft, ist für ihn nicht lebenswert. Wissen über sich selbst ist Pflicht, auch wenn es schmerzt."},
+    {"who": "Søren Kierkegaard", "when": "1843", "text": "Leben wird vorwärts gelebt und erst rückwärts verstanden. Wer wählt, wählt immer auch, wer er wird."},
+    {"who": "Medizinethik", "when": "Gegenwart", "text": "Es gibt auch ein Recht auf Nichtwissen: Niemand muss erfahren, was er nicht erfahren will."}
+   ],
+   "read": "Kierkegaard: „Entweder – Oder“ (1843)"
+  },
+  {
+   "id": "erinnerung",
+   "title": "Erinnerung und Wahrheit",
+   "seen": [],
+   "inGame": "Im Spiegel lagen deine Erinnerungen neben dem, was wirklich geschah.",
+   "question": "Bin ich, woran ich mich erinnere?",
+   "positions": [
+    {"who": "John Locke", "when": "1690", "text": "Eine Person reicht genau so weit zurück, wie ihr Bewusstsein sich erinnern kann. Erinnerung stiftet Identität."},
+    {"who": "Thomas Reid", "when": "1785", "text": "Einwand mit einem Beispiel: Ein alter General erinnert sich an seine Zeit als Offizier, aber nicht mehr an seine Kindheit. Nach Locke wäre er zugleich derselbe und nicht derselbe wie das Kind."},
+    {"who": "Friedrich Nietzsche", "when": "1887", "text": "Vergessen ist nicht nur Schwäche, sondern auch eine Kraft. Ohne Vergessen gäbe es kein Glück und keine Gegenwart."}
+   ],
+   "read": "John Locke: „Versuch über den menschlichen Verstand“, Buch II, Kapitel 27"
+  },
+  {
+   "id": "ring",
+   "title": "Gut sein, wenn keiner zusieht",
+   "seen": [],
+   "inGame": "Die Chronik hat alles festgehalten. Im Tal hat sie niemand gesehen.",
+   "question": "Würdest du anders handeln, wenn niemand je davon erführe?",
+   "positions": [
+    {"who": "Glaukon (bei Platon)", "when": "um 375 v. Chr.", "text": "Mit einem Ring, der unsichtbar macht, würde jeder Unrecht tun. Gerecht sind wir nur aus Angst vor den Folgen."},
+    {"who": "Sokrates (bei Platon)", "when": "um 375 v. Chr.", "text": "Ungerechtigkeit schadet vor allem dem, der sie tut: Sie bringt seine Seele in Unordnung, ob es jemand sieht oder nicht."}
+   ],
+   "read": "Platon: „Politeia“, Buch II"
+  }
+ ]
+}

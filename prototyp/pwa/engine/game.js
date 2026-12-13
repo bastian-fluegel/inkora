@@ -13,6 +13,7 @@ async function loadPack(base) {
   p.maps = await Promise.all(p.files.maps.map(get));
   p.characters = await Promise.all((p.files.characters || []).map(get));
   p.story = Object.assign({ predicates: await get(p.files.predicates) }, p.files.story ? await get(p.files.story) : {});
+  p.book = p.files.book ? await get(p.files.book) : null;
   return p;
 }
 const wantPack = (new URLSearchParams(location.search).get('pack') || 'inkora').replace(/[^a-z0-9-]/g, '');
@@ -309,7 +310,7 @@ function refreshDyn() {
 }
 
 // ---------- Oberfläche ----------
-const sheets = ['sIntro', 'sPause', 'sConfirm', 'sMap', 'sBook', 'sSet', 'sHelp', 'sAbout', 'mirror'];
+const sheets = ['sIntro', 'sPause', 'sConfirm', 'sMap', 'sBook', 'sSet', 'sHelp', 'sAbout', 'sLearn', 'mirror'];
 let sheetStack = [];
 function showSheet(id) {
   for (const s of sheets) $(s).style.display = s === id ? 'flex' : 'none';
@@ -334,6 +335,29 @@ $('cMarks').addEventListener('change', e => { settings.marks = e.target.checked;
 $('cScenes').addEventListener('change', e => { settings.scenes = e.target.checked; saveSettings(); });
 $('cShadow').addEventListener('change', e => { settings.shadows = e.target.checked; renderer.shadowMap.enabled = settings.shadows; for (const k in matCache) matCache[k].needsUpdate = true; if (level) for (const o of level.objs) if (o.material) o.material.needsUpdate = true; saveSettings(); });
 $('pTitle').addEventListener('click', () => { save(); closeAll(); toTitle(); });
+// „Mehr erfahren“: das Buch zum Spiel, erst nach dem Zyklus offen (ADR-022)
+function drawLearn() {
+  const B = PACK.book, el = $('learnList'); el.innerHTML = '';
+  $('learnTitle').textContent = B.title; $('learnLead').textContent = G.cycleDone ? B.lead : B.lockedText;
+  if (!G.cycleDone) return;
+  const list = B.entries.map(e => ({ e, seen: !e.seen || !e.seen.length || Core.C(G, e.seen) }));
+  list.sort((a, b) => b.seen - a.seen);
+  for (const { e, seen } of list) {
+    const d = document.createElement('details'), sm = document.createElement('summary');
+    sm.textContent = e.title;
+    if (seen && e.seen && e.seen.length) { const t = document.createElement('span'); t.className = 'seen'; t.textContent = '· in deinem Tal'; sm.appendChild(t); }
+    d.appendChild(sm);
+    const add = (cls, txt) => { const p = document.createElement('div'); p.className = cls; p.textContent = txt; d.appendChild(p); return p; };
+    add('q', e.question); add('ig', 'Im Tal: ' + e.inGame);
+    for (const p of e.positions) { const b = document.createElement('div'); b.className = 'pos'; const h = document.createElement('b'); h.textContent = p.who + ' '; const w = document.createElement('small'); w.textContent = '(' + p.when + ')'; h.appendChild(w); b.appendChild(h); b.append(p.text); d.appendChild(b); }
+    if (e.read) add('rd', 'Zum Weiterlesen: ' + e.read);
+    el.appendChild(d);
+  }
+}
+$('pLearn').style.display = PACK.book ? '' : 'none';
+$('pLearn').addEventListener('click', () => { openSheet('sLearn'); drawLearn(); });
+$('mLearn').style.display = PACK.book ? '' : 'none';
+$('mLearn').addEventListener('click', () => { openSheet('sLearn'); drawLearn(); });
 $('pMirror').addEventListener('click', () => { openSheet('mirror'); drawMirror(false); });
 $('cYes').addEventListener('click', () => { closeAll(); startNew(); });
 

@@ -15,6 +15,7 @@ Die Engine kennt keine Geschichte. Alles Erzählte steckt als Daten im Pack.
 | `packs/<id>/characters/*.json` | eine Datei je Figur: Aussehen, Stimme, wo sie wann steht, Dialoge, was sie im Spiegel sagt |
 | `packs/<id>/predicates.json` | benannte Bedingungen, z. B. `lioSick` |
 | `packs/<id>/story.json` | Szenen, Auslöser, Nacht- und Morgenregeln, Träume, Epilog |
+| `packs/<id>/book.json` | Buch „Mehr erfahren“: die Philosophie hinter jeder Wahl, öffnet sich erst nach dem Zyklus (ADR-022) |
 | `tools/validate-pack.js` | prüft ein Pack (unbekannte Namen, Ausgänge ohne Rückweg, unerreichbare Plätze) |
 | `tools/sim-pack.js` | spielt ein Pack hunderte Male zufällig durch |
 

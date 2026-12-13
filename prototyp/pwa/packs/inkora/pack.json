@@ -1,64 +1,304 @@
 {
-  "api": 1,
-  "id": "inkora",
-  "version": "1.0.0",
-  "saveVersion": 4,
-  "name": "Inkora",
-  "subtitle": "Fünf Tage im Tal",
-  "files": {
-    "maps": ["maps/dorf.json", "maps/wald.json", "maps/see.json"],
-    "characters": ["characters/mara.json", "characters/lio.json", "characters/bero.json", "characters/tomas.json", "characters/ena.json", "characters/fremder.json"],
-    "predicates": "predicates.json",
-    "story": "story.json"
-  },
-  "start": { "map": "dorf", "x": 7.5, "z": -3.7, "food": 70, "water": 70, "inventory": { "apple": 2, "wood": 1 } },
-  "cycle": { "days": 5, "hourSeconds": 12, "startHour": 7, "warnHour": 17, "darkHour": 19, "tiredHour": 23 },
-  "bed": { "map": "dorf", "x": 7.5, "z": -3.7, "label": "deine Hütte" },
-  "weather": { "snowFromDay": 5 },
-  "items": {
-    "apple": { "name": "Apfel", "plural": "Äpfel", "none": "keinen Apfel", "one": "einen Apfel", "hud": "Äpfel", "food": 18, "eatLabel": "essen", "model": "apple", "mark": "#ff4a3a", "bob": true, "ping": "+1 Apfel", "sfx": "pick" },
-    "wood": { "name": "Äste", "plural": "Äste", "hud": "Äste", "model": "wood", "mark": "#d08a40", "ping": "+1 Äste ({n:wood})", "sfx": "wood" },
-    "reed": { "name": "Schilf", "plural": "Schilfhalme", "hud": "Schilf", "model": "reed", "mark": "#f0e070", "ping": "+1 Schilf ({n:reed})", "sfx": "reed" },
-    "shell": { "name": "Muschel", "plural": "Muscheln", "hud": "Muscheln", "model": "shell", "mark": "#ffc8dc", "permanent": true, "ping": "+1 Muschel ({n:shell})", "sfx": "shell" },
-    "herb": { "name": "Heilkraut", "plural": "Heilkräuter", "hud": "Heilkraut", "model": "herb", "mark": "#7a9aff", "permanent": true, "ping": "Heilkraut gefunden. Es gibt nur wenig davon.", "sfx": "herb",
-      "use": { "when": [{ "flag": "sick" }], "do": [{ "give": { "herb": -1 } }, { "set": { "sick": false } }, { "chron": "Selbst ein Heilkraut genommen." }, { "remember": { "text": "Das Heilkraut hat geholfen. Der Husten ist weg.", "vague": "Ich war krank, glaube ich." } }], "ping": "Der Husten lässt nach." },
-      "mapWhen": [{ "flag": "herbKnown" }], "mapLabel": "Heilkraut" },
-    "bird": { "name": "Holzvogel", "plural": "Holzvögel", "hud": "Holzvogel", "noCount": true }
-  },
-  "needs": {
-    "food": { "perHour": 6, "night": 12 },
-    "water": { "perHour": 8, "perHourSick": 10, "night": 15, "drink": 40 },
-    "sickFlag": "sick", "sickSpeed": 0.78,
-    "faint": { "after": 1.5, "chron": "Vor {what} zusammengebrochen.", "remember": "Mir wurde schwarz vor Augen. Ich bin in meiner Hütte aufgewacht.", "vague": "Ich war einmal sehr schwach.", "hours": 3, "min": 15, "lose": { "apple": 1 } }
-  },
-  "fire": {
-    "item": "wood", "perDay": [1, 2, 2, 3, 3],
-    "mods": [
-      { "when": [{ "flag": "wool" }], "add": -1 },
-      { "when": [{ "flag": "fremder", "is": "blanket" }, { "since": { "flag": "fremder", "days": 0 } }, { "until": { "flag": "fremder", "days": 0 } }], "add": 1 }],
-    "cold": { "food": 10, "water": 10, "chron": "Ohne genug Feuerholz geschlafen.", "chronCollapsed": "Fern der Hütte eingeschlafen, ohne Feuer.",
-      "remember": "Eine kalte Nacht ohne Feuer. Seitdem huste ich.", "rememberAgain": "Wieder eine kalte Nacht.", "vague": "Mir war einmal sehr kalt." }
-  },
-  "hud": {
-    "main": ["apple", "wood"],
-    "extra": [{ "item": "reed" }, { "item": "shell" }, { "item": "herb" }, { "item": "bird" },
-      { "label": "Brief von Jona", "when": [{ "any": [{ "flag": "letter", "set": false }, { "flag": "letter", "is": "kept" }] }] }],
-    "status": [{ "when": [{ "flag": "sick" }], "text": "Du hustest", "useItem": "herb", "button": "Heilkraut" }],
-    "fire": "Feuer heute Nacht: Äste", "fireExtra": { "when": [{ "flag": "wool" }], "text": " (Wolldecke)" },
-    "picture": { "when": [{ "flag": "muscheln", "is": "done" }] }
-  },
-  "intro": {
-    "title": "Herbst",
-    "lead": "Du bist im Herbst ins Tal gekommen. Mara aus dem Dorf hat dir die kleine Hütte am Hang überlassen. **In fünf Tagen fällt der erste Schnee.**",
-    "points": [
-      "**Essen und Trinken:** Äpfel wachsen jeden Morgen neu. Wasser gibt es im Teich und im See.",
-      "**Feuer:** Jede Nacht brauchst du Äste für dein Feuer, und jede Nacht mehr. Die meisten liegen im Alten Wald. Ohne Feuer wirst du krank.",
-      "**Schlafen:** ab 19 Uhr an der Tür deiner Hütte.",
-      "**Hunger und Durst:** Wenn Essen oder Trinken leer sind, brichst du nach einer Weile zusammen.",
-      "**Menschen:** Wer dich noch nicht kennt, hat für dich noch keinen Namen. Ein **!** über dem Kopf heißt: Jemand will dir etwas sagen. Ein **?** heißt: Du kannst etwas geben. Nicht jede Bitte hat eine richtige Antwort.",
-      "**Du:** In deiner Tasche steckt ein Brief deiner Schwester Jona. Du hast ihn nie geöffnet.",
-      "**Erinnerung:** Was du erlebst, merkst du dir von selbst. Aber Erinnerungen verblassen, wenn du Menschen und Orte nicht wiedersiehst. Sogar Namen.",
-      "Was du tust, hat Folgen. Manche zeigen sich erst am letzten Tag."
-    ]
+ "api": 1,
+ "id": "inkora",
+ "version": "1.0.0",
+ "saveVersion": 4,
+ "name": "Inkora",
+ "subtitle": "Fünf Tage im Tal",
+ "files": {
+  "maps": [
+   "maps/dorf.json",
+   "maps/wald.json",
+   "maps/see.json"
+  ],
+  "characters": [
+   "characters/mara.json",
+   "characters/lio.json",
+   "characters/bero.json",
+   "characters/tomas.json",
+   "characters/ena.json",
+   "characters/fremder.json"
+  ],
+  "predicates": "predicates.json",
+  "story": "story.json",
+  "book": "book.json"
+ },
+ "start": {
+  "map": "dorf",
+  "x": 7.5,
+  "z": -3.7,
+  "food": 70,
+  "water": 70,
+  "inventory": {
+   "apple": 2,
+   "wood": 1
   }
+ },
+ "cycle": {
+  "days": 5,
+  "hourSeconds": 12,
+  "startHour": 7,
+  "warnHour": 17,
+  "darkHour": 19,
+  "tiredHour": 23
+ },
+ "bed": {
+  "map": "dorf",
+  "x": 7.5,
+  "z": -3.7,
+  "label": "deine Hütte"
+ },
+ "weather": {
+  "snowFromDay": 5
+ },
+ "items": {
+  "apple": {
+   "name": "Apfel",
+   "plural": "Äpfel",
+   "none": "keinen Apfel",
+   "one": "einen Apfel",
+   "hud": "Äpfel",
+   "food": 18,
+   "eatLabel": "essen",
+   "model": "apple",
+   "mark": "#ff4a3a",
+   "bob": true,
+   "ping": "+1 Apfel",
+   "sfx": "pick"
+  },
+  "wood": {
+   "name": "Äste",
+   "plural": "Äste",
+   "hud": "Äste",
+   "model": "wood",
+   "mark": "#d08a40",
+   "ping": "+1 Äste ({n:wood})",
+   "sfx": "wood"
+  },
+  "reed": {
+   "name": "Schilf",
+   "plural": "Schilfhalme",
+   "hud": "Schilf",
+   "model": "reed",
+   "mark": "#f0e070",
+   "ping": "+1 Schilf ({n:reed})",
+   "sfx": "reed"
+  },
+  "shell": {
+   "name": "Muschel",
+   "plural": "Muscheln",
+   "hud": "Muscheln",
+   "model": "shell",
+   "mark": "#ffc8dc",
+   "permanent": true,
+   "ping": "+1 Muschel ({n:shell})",
+   "sfx": "shell"
+  },
+  "herb": {
+   "name": "Heilkraut",
+   "plural": "Heilkräuter",
+   "hud": "Heilkraut",
+   "model": "herb",
+   "mark": "#7a9aff",
+   "permanent": true,
+   "ping": "Heilkraut gefunden. Es gibt nur wenig davon.",
+   "sfx": "herb",
+   "use": {
+    "when": [
+     {
+      "flag": "sick"
+     }
+    ],
+    "do": [
+     {
+      "give": {
+       "herb": -1
+      }
+     },
+     {
+      "set": {
+       "sick": false
+      }
+     },
+     {
+      "chron": "Selbst ein Heilkraut genommen."
+     },
+     {
+      "remember": {
+       "text": "Das Heilkraut hat geholfen. Der Husten ist weg.",
+       "vague": "Ich war krank, glaube ich."
+      }
+     }
+    ],
+    "ping": "Der Husten lässt nach."
+   },
+   "mapWhen": [
+    {
+     "flag": "herbKnown"
+    }
+   ],
+   "mapLabel": "Heilkraut"
+  },
+  "bird": {
+   "name": "Holzvogel",
+   "plural": "Holzvögel",
+   "hud": "Holzvogel",
+   "noCount": true
+  }
+ },
+ "needs": {
+  "food": {
+   "perHour": 6,
+   "night": 12
+  },
+  "water": {
+   "perHour": 8,
+   "perHourSick": 10,
+   "night": 15,
+   "drink": 40
+  },
+  "sickFlag": "sick",
+  "sickSpeed": 0.78,
+  "faint": {
+   "after": 1.5,
+   "chron": "Vor {what} zusammengebrochen.",
+   "remember": "Mir wurde schwarz vor Augen. Ich bin in meiner Hütte aufgewacht.",
+   "vague": "Ich war einmal sehr schwach.",
+   "hours": 3,
+   "min": 15,
+   "lose": {
+    "apple": 1
+   }
+  }
+ },
+ "fire": {
+  "item": "wood",
+  "perDay": [
+   1,
+   2,
+   2,
+   3,
+   3
+  ],
+  "mods": [
+   {
+    "when": [
+     {
+      "flag": "wool"
+     }
+    ],
+    "add": -1
+   },
+   {
+    "when": [
+     {
+      "flag": "fremder",
+      "is": "blanket"
+     },
+     {
+      "since": {
+       "flag": "fremder",
+       "days": 0
+      }
+     },
+     {
+      "until": {
+       "flag": "fremder",
+       "days": 0
+      }
+     }
+    ],
+    "add": 1
+   }
+  ],
+  "cold": {
+   "food": 10,
+   "water": 10,
+   "chron": "Ohne genug Feuerholz geschlafen.",
+   "chronCollapsed": "Fern der Hütte eingeschlafen, ohne Feuer.",
+   "remember": "Eine kalte Nacht ohne Feuer. Seitdem huste ich.",
+   "rememberAgain": "Wieder eine kalte Nacht.",
+   "vague": "Mir war einmal sehr kalt."
+  }
+ },
+ "hud": {
+  "main": [
+   "apple",
+   "wood"
+  ],
+  "extra": [
+   {
+    "item": "reed"
+   },
+   {
+    "item": "shell"
+   },
+   {
+    "item": "herb"
+   },
+   {
+    "item": "bird"
+   },
+   {
+    "label": "Brief von Jona",
+    "when": [
+     {
+      "any": [
+       {
+        "flag": "letter",
+        "set": false
+       },
+       {
+        "flag": "letter",
+        "is": "kept"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "status": [
+   {
+    "when": [
+     {
+      "flag": "sick"
+     }
+    ],
+    "text": "Du hustest",
+    "useItem": "herb",
+    "button": "Heilkraut"
+   }
+  ],
+  "fire": "Feuer heute Nacht: Äste",
+  "fireExtra": {
+   "when": [
+    {
+     "flag": "wool"
+    }
+   ],
+   "text": " (Wolldecke)"
+  },
+  "picture": {
+   "when": [
+    {
+     "flag": "muscheln",
+     "is": "done"
+    }
+   ]
+  }
+ },
+ "intro": {
+  "title": "Herbst",
+  "lead": "Du bist im Herbst ins Tal gekommen. Mara aus dem Dorf hat dir die kleine Hütte am Hang überlassen. **In fünf Tagen fällt der erste Schnee.**",
+  "points": [
+   "**Essen und Trinken:** Äpfel wachsen jeden Morgen neu. Wasser gibt es im Teich und im See.",
+   "**Feuer:** Jede Nacht brauchst du Äste für dein Feuer, und jede Nacht mehr. Die meisten liegen im Alten Wald. Ohne Feuer wirst du krank.",
+   "**Schlafen:** ab 19 Uhr an der Tür deiner Hütte.",
+   "**Hunger und Durst:** Wenn Essen oder Trinken leer sind, brichst du nach einer Weile zusammen.",
+   "**Menschen:** Wer dich noch nicht kennt, hat für dich noch keinen Namen. Ein **!** über dem Kopf heißt: Jemand will dir etwas sagen. Ein **?** heißt: Du kannst etwas geben. Nicht jede Bitte hat eine richtige Antwort.",
+   "**Du:** In deiner Tasche steckt ein Brief deiner Schwester Jona. Du hast ihn nie geöffnet.",
+   "**Erinnerung:** Was du erlebst, merkst du dir von selbst. Aber Erinnerungen verblassen, wenn du Menschen und Orte nicht wiedersiehst. Sogar Namen.",
+   "Was du tust, hat Folgen. Manche zeigen sich erst am letzten Tag."
+  ]
+ }
 }
