@@ -9,7 +9,7 @@ Spielbarer Handy-Prototyp im Browser. Dient als Vorlage für die Godot-Umsetzung
 - Ton komplett per WebAudio erzeugt: Musik je Gegend, Wind, Vögel, Grillen, Wasser, Schafe, Schritte
 - Speichern in `localStorage`; kaputte oder zu neue Stände werden nie überschrieben
 
-## Die sechs Dilemmata
+## Die Dilemmata (sieben Entscheidungen)
 | # | Wer | Frage | Wahlmöglichkeiten |
 |---|---|---|---|
 | 1 | Mara | Drei Äpfel für den Winter? | drei / einen / „habe selbst kaum etwas“ |
