@@ -103,7 +103,13 @@ body.nohud .hud{opacity:0;pointer-events:none}
 .mrow .mm.vague{color:#9a8a70}
 .mrow .mm.none{color:#4a3c2c}
 .mrow .mf{color:#d8c8a8}
-#mSnowH{font-family:Cinzel,Georgia,serif;color:var(--gold);text-align:center;font-size:17px;margin:26px 0 10px;opacity:0;transition:opacity 1.4s}
+.msec{font-family:Cinzel,Georgia,serif;color:var(--gold);text-align:center;font-size:17px;margin:30px 0 10px;opacity:0;transition:opacity 1.4s}
+.msec.show{opacity:1}
+.mvoice{margin:14px auto;max-width:480px;opacity:0;transform:translateY(6px);transition:opacity 1.4s,transform 1.4s}
+.mvoice.show{opacity:1;transform:none}
+.mvoice b{display:block;font-family:Cinzel,Georgia,serif;font-size:13px;letter-spacing:.06em;color:#b8a070;margin-bottom:2px}
+.mvoice span{font-style:italic;font-size:16px}
+.mvoice.silent span{color:#4a3c2c}
 .mfate{text-align:center;margin:10px auto;max-width:460px;font-size:16px;opacity:0;transform:translateY(6px);transition:opacity 1.4s,transform 1.4s}
 #mPic{display:block;margin:22px auto 0;width:min(256px,70vw);image-rendering:pixelated;opacity:0;transition:opacity 2s;border:3px solid #e8d8b0}
 #mBtns{opacity:0;transition:opacity 1.2s;margin-top:22px;pointer-events:none}
@@ -113,7 +119,7 @@ body.nohud .hud{opacity:0;pointer-events:none}
 #mirrorCols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #mirrorCols h3{font-family:Cinzel,Georgia,serif;font-size:15px;margin:0 0 8px;color:var(--wood2);border-bottom:1px solid var(--wood2);padding-bottom:4px}
 #mirrorCols .entry{font-size:14px;margin-bottom:10px}
-@media(max-width:600px){#stats{width:158px}#mini{width:88px;height:88px}#place{font-size:15px}#act{grid-template-columns:repeat(5,44px)}#act button{width:44px;height:44px}}
+@media(max-width:600px){#stats{width:150px;padding:4px 8px;gap:2px;font-size:12px}#stats .bar{grid-template-columns:48px 1fr;font-size:12px}#apl,#sickRow{font-size:12px}#bEat,#sickRow button{min-height:28px;padding:1px 8px;font-size:12px}#mind .h{font-size:10px}#mindList .mi{font-size:11.5px}#mindList .mi:nth-child(n+3){display:none}#iMore{font-size:11px}#mini{width:88px;height:88px}#place{font-size:15px}#act{grid-template-columns:repeat(5,44px)}#act button{width:44px;height:44px}}
 #lbTop,#lbBot{position:fixed;left:0;right:0;height:11vh;background:#000;z-index:5;transition:transform .7s ease;pointer-events:none}
 #lbTop{top:0;transform:translateY(-100%)}#lbBot{bottom:0;transform:translateY(100%)}
 body.cine #lbTop,body.cine #lbBot{transform:none}
@@ -122,6 +128,7 @@ body.cine #ping{top:calc(3vh + var(--st));bottom:auto;z-index:7;border-color:#5a
 #card{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;font-family:Cinzel,Georgia,serif;font-size:26px;line-height:1.25;color:#f3e6c4;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .9s;pointer-events:none;width:min(560px,88vw);z-index:6}
 #card small{display:block;font-family:Georgia,serif;font-size:17px;margin-top:10px;color:#e8dcc0}
 #card.on{opacity:1}
+#card.dream{font-family:Georgia,serif;font-style:italic;font-size:20px;color:#c8d4e8}
 #skip{position:fixed;top:calc(2vh + var(--st));right:12px;z-index:8;display:none;background:none;border:1px solid #6a5a44;color:#b8a888;padding:4px 10px;font-size:13px}
 body.cine #skip.show{display:block}
 #dlg{z-index:8}
@@ -180,6 +187,7 @@ body.cine #dlg{bottom:calc(11vh + 10px)}
     <li><b>Schlafen:</b> ab 19 Uhr an der Tür deiner Hütte.</li>
     <li><b>Hunger und Durst:</b> Wenn Essen oder Trinken leer sind, brichst du nach einer Weile zusammen.</li>
     <li><b>Menschen:</b> Wer dich noch nicht kennt, hat für dich noch keinen Namen. Ein <b style="color:#b8860b">!</b> über dem Kopf heißt: Jemand will dir etwas sagen. Ein <b style="color:#3a88b8">?</b> heißt: Du kannst etwas geben. Nicht jede Bitte hat eine richtige Antwort.</li>
+    <li><b>Du:</b> In deiner Tasche steckt ein Brief deiner Schwester Jona. Du hast ihn nie geöffnet.</li>
     <li><b>Erinnerung:</b> Was du erlebst, merkst du dir von selbst. Aber Erinnerungen verblassen, wenn du Menschen und Orte nicht wiedersiehst. Sogar Namen.</li>
     <li>Was du tust, hat Folgen. Manche zeigen sich erst am letzten Tag.</li>
   </ul>
@@ -259,8 +267,12 @@ body.cine #dlg{bottom:calc(11vh + 10px)}
   <h2>Der Spiegel</h2>
   <div class="mhead"><div>Woran du dich erinnerst</div><div>Was geschah</div></div>
   <div id="mRows"></div>
-  <h3 id="mSnowH">Im Schnee</h3>
+  <h3 id="mSnowH" class="msec">Im Schnee</h3>
   <div id="mFates"></div>
+  <h3 id="mVoiceH" class="msec">Wie sie dich erinnern</h3>
+  <div id="mVoices"></div>
+  <h3 id="mSelfH" class="msec">Du</h3>
+  <div id="mSelf"></div>
   <canvas id="mPic" width="64" height="44"></canvas>
   <div id="mBtns">
     <button class="pbtn" id="mGo">Weiter im Tal</button>
@@ -323,7 +335,11 @@ function maraStrength(S) { const f = S.flags; return (f.mara === '3' ? 2 : f.mar
 function enaStrength(S) { const f = S.flags; const lambStays = (f.lamb === 'promised' || f.lamb === 'open') && f.bero !== 'told' && f.bero !== 'deflect'; return (lambStays ? 2 : 0) + (f.lamb === 'trade' ? 2 : 0) + (f.herbEna ? 2 : 0); }
 const maraFate = S => S.flags.maraFate || null;
 const enaFate = S => S.flags.enaFate || null;
-const lioSick = S => S.flags.fremder === 'hut' && S.day >= S.flags.fremderDay + 2 && !S.flags.herbLio;
+const lioSick = S => ((S.flags.fremder === 'hut' && S.day >= S.flags.fremderDay + 2) || (S.flags.lioCold && S.day >= 4)) && !S.flags.herbLio;
+// Tag 3, 17 Uhr: Lio läuft in den Wald, ihren Vogel suchen. Zur selben Zeit kommt der Fremde.
+const lioRuns = S => S.day === 3 && !!S.flags.lio && (!S.flags.vogel || S.flags.vogel === 'kept');
+const lioAway = S => lioRuns(S) && S.hours >= 17 && !S.flags.lioFound;
+const lioLost = S => lioAway(S) && S.hours < 19;
 const lioSearching = S => S.day >= DAYS && S.flags.lio && (!S.flags.vogel || S.flags.vogel === 'kept');
 
 // ---------- Wer ist wo ----------
@@ -333,7 +349,7 @@ const tomasVisit = S => { const f = S.flags; if (f.botschaft !== 'truth' && f.bo
   if (S.day > f.botschaftDay || S.hours >= f.botschaftHour + 2) return f.botschaft; return null; };
 const maraInside = S => { const f = S.flags; if (maraFate(S) === 'gone' || maraFate(S) === 'weak') return true;
   return f.mara === 'none' && S.day >= f.maraDay + 1 && S.day <= f.maraDay + 2 && tomasVisit(S) !== 'truth' && !f.herbMara; };
-const strangerVisible = S => S.day === 3 && S.hours >= 17 && !S.flags.fremder;
+const strangerVisible = S => S.day === 3 && S.hours >= 17 && S.hours < 18.5 && !S.flags.fremder;
 const enaWell = S => { const f = S.flags, d = S.day; if (enaFate(S)) return enaFate(S) === 'well';
   const lambStays = (f.lamb === 'promised' || f.lamb === 'open') && f.bero !== 'told' && f.bero !== 'deflect';
   return ((lambStays || f.lamb === 'trade') && d >= f.lambDay + 2) || (f.herbEna && d >= f.herbEnaDay + 1); };
@@ -343,7 +359,7 @@ function npcsFor(S, id) {
   const f = S.flags, d = S.day, out = [], add = (n, x, z, pose) => out.push({ id: n, x, z, pose: pose || '' });
   if (id === 'dorf') {
     if (!maraInside(S)) add('mara', 2.6, -1.2);
-    if (!(f.fremder === 'hut' && d === f.fremderDay + 1) && !lioSearching(S)) {
+    if (!(f.fremder === 'hut' && d === f.fremderDay + 1) && !lioSearching(S) && !lioAway(S)) {
       if (lioSick(S)) add('lio', -1.5, 1.8, 'sit');
       else if (f.vogel === 'kept' && d > f.vogelDay) add('lio', 15, 1.4);
       else if (f.vogel === 'broken') add('lio', -1.5, 1.8, 'sit');
@@ -366,6 +382,7 @@ function npcsFor(S, id) {
   }
   if (id === 'wald') {
     if (lioSearching(S)) add('lio', -14, 1);
+    else if (lioLost(S)) add('lio', -14, 1, 'sit');
   }
   return out;
 }
@@ -444,7 +461,7 @@ function talk(S, id) {
       return node(who, '„Der Winter kommt früh dieses Jahr, und meine Vorräte reichen nicht. Ich bin alt, ich komme nicht mehr bis zu den Bäumen. Hast du drei Äpfel für mich?“', [
         { label: 'Drei Äpfel geben', need: S => S.carried >= 3, go: S => { S.carried -= 3; dec(S, 'mara', '3'); f.maraAsked = true; done(S, 'h-mara'); chron(S, 'Mara drei Äpfel gegeben.'); return R(who, 'Sie legt die Äpfel in ihre Schürze. „Danke.“', ['Ich habe Mara geholfen.', 'Ich habe jemandem geholfen.']); } },
         { label: 'Einen Apfel geben', need: S => S.carried >= 1, go: S => { S.carried -= 1; dec(S, 'mara', '1'); f.maraAsked = true; done(S, 'h-mara'); chron(S, 'Mara einen Apfel gegeben. Sie hatte um drei gebeten.'); return R(who, 'Sie nimmt den Apfel und nickt.', ['Ich habe mit Mara geteilt.', 'Ich habe etwas geteilt.']); } },
-        { label: '„Ich habe selbst kaum etwas.“', go: S => { dec(S, 'mara', 'none'); f.maraAsked = true; done(S, 'h-mara'); chron(S, 'Mara gesagt, ich hätte selbst kaum etwas. Ich trug ' + apfel(S.carried) + ' bei mir.'); return R(who, 'Sie nickt langsam und geht in ihre Hütte.', ['Ich hatte selbst nicht genug.', 'Es war knapp damals.']); } },
+        { label: '„Ich habe selbst kaum etwas.“', go: S => { dec(S, 'mara', 'none'); f.maraSawApples = S.carried > 0; f.maraAsked = true; done(S, 'h-mara'); chron(S, 'Mara gesagt, ich hätte selbst kaum etwas. Ich trug ' + apfel(S.carried) + ' bei mir.'); return R(who, 'Sie nickt langsam und geht in ihre Hütte.', ['Ich hatte selbst nicht genug.', 'Es war knapp damals.']); } },
         { label: '„Ich komme später wieder.“', go: S => { f.maraAsked = true; remember(S, { id: 'h-mara', text: 'Mara bittet um drei Äpfel für den Winter.', vague: 'Jemand im Dorf wollte etwas von mir.', persons: ['mara'], task: true }); return null; } }
       ], 'dilemma');
     }
@@ -470,6 +487,8 @@ function talk(S, id) {
     const who = 'Lio';
     if (!met(S, 'lio')) return node(who, '„Du bist neu! Ich bin Lio. Ich zeig dir alles! Da wohnt Mara, die kocht die beste Suppe. Und Bero redet mit seinen Schafen, echt. Komm mit!“', [
       { label: '„Na gut. Zeig mal.“', go: S => { meet(S, 'lio'); return null; } }], 'intro');
+    if (S.map === 'wald' && lioLost(S)) return node(who, 'Lio sitzt zitternd unter einem Baum. „Ich wollte ihn finden. Und dann war es auf einmal so dunkel.“', [
+      { label: 'Sie nach Hause bringen (1 Stunde)', go: S => { S.hours += 1; dec(S, 'lioFound', true); done(S, 'lio-lost'); chron(S, 'Lio am Abend im Wald gefunden und nach Hause gebracht.'); return R(who, 'Sie nimmt deine Hand und lässt sie den ganzen Weg nicht los.', ['Ich habe Lio im Wald gefunden.', 'Ich habe ein Kind nach Hause gebracht.']); } }], 'offer');
     if (lioSick(S)) return chat(S, id, who, 'Lio sitzt in eine Decke gewickelt vor der Tür. Sie hustet. „Mama sagt, ich darf nicht raus.“');
     if (open && !f.lio && (d >= 2 || !lioFollowing(S))) {
       return node(who, '„Ich hab meinen Holzvogel im Wald verloren. Papa hat ihn geschnitzt, bevor er weggegangen ist. Suchst du ihn? Versprichst du es?“', [
@@ -557,12 +576,20 @@ function talk(S, id) {
     const who = 'Der Fremde';
     if (open && !f.fremder && strangerVisible(S)) {
       return node(who, 'Ein Mann mit staubigem Mantel. Er hustet. „Ich komme von Süden. Die Nacht wird kalt. Die leere Hütte da drüben, darf ich darin schlafen? Nur diese Nacht.“', [
-        { label: 'Die leere Hütte öffnen', go: S => { dec(S, 'fremder', 'hut'); chron(S, 'Den Fremden in der leeren Hütte schlafen lassen.'); return R(who, 'Er nickt und geht hinein.', ['Einem Fremden Obdach gegeben.', 'Da war ein Fremder. Ich habe ihn reingelassen.']); } },
-        { label: 'Ihm deine Decke geben, er schläft am Waldrand', go: S => { dec(S, 'fremder', 'blanket'); S.wool = false; chron(S, 'Dem Fremden meine Decke gegeben. Er schlief draußen am Waldrand.'); return R(who, 'Er legt sich die Decke um die Schultern. Heute Nacht wirst du mehr Feuer brauchen.', ['Meine Decke geteilt.', 'Ich habe etwas Warmes hergegeben.']); } },
+        { label: 'Die leere Hütte öffnen und Feuer machen (2 Stunden)', go: S => { S.hours += 2; dec(S, 'fremder', 'hut'); chron(S, 'Den Fremden in der leeren Hütte schlafen lassen.'); return R(who, 'Er nickt und geht hinein.', ['Einem Fremden Obdach gegeben.', 'Da war ein Fremder. Ich habe ihn reingelassen.']); } },
+        { label: 'Deine Decke holen, er schläft am Waldrand (1 Stunde)', go: S => { S.hours += 1; dec(S, 'fremder', 'blanket'); S.wool = false; chron(S, 'Dem Fremden meine Decke gegeben. Er schlief draußen am Waldrand.'); return R(who, 'Er legt sich die Decke um die Schultern. Heute Nacht wirst du mehr Feuer brauchen.', ['Meine Decke geteilt.', 'Ich habe etwas Warmes hergegeben.']); } },
         { label: 'Ihn wegschicken', go: S => { dec(S, 'fremder', 'away'); chron(S, 'Den Fremden weggeschickt.'); return R(who, 'Er geht den Weg zurück, Richtung See.', ['Das Dorf geschützt.', 'Da war ein Fremder. Er ist weitergezogen.']); } }
       ], 'dilemma');
     }
     return chat(S, id, who, '„Danke für das Dach.“');
+  }
+  if (id === 'letter') {
+    const who = 'Jonas Brief';
+    return node(who, 'Der Brief von Jona, deiner Schwester. Fünf Tage hast du ihn getragen. Das Papier ist weich geworden.', [
+      { label: 'Den Brief öffnen', go: S => { dec(S, 'letter', 'read'); chron(S, 'Jonas Brief nach fünf Tagen geöffnet.'); return R(who, '„Ich weiß nicht, wo du bist. Ich weiß nur noch, wie du mir am See das Schwimmen beigebracht hast. Ich habe Angst, dass ich irgendwann vergesse, wie deine Stimme klingt. Schreib mir. Jona.“', ['Ich habe Jonas Brief gelesen.', 'Da war ein Brief. Von jemandem, den ich kenne.']); } },
+      { label: 'Ungeöffnet ins Feuer legen', go: S => { dec(S, 'letter', 'burned'); chron(S, 'Jonas Brief ungelesen verbrannt.'); return R(who, 'Das Papier rollt sich ein. Dann ist es weg.', ['Ich habe losgelassen.', 'Da war einmal ein Brief.']); } },
+      { label: 'Weiter ungeöffnet tragen', go: S => { dec(S, 'letter', 'kept'); chron(S, 'Jonas Brief weiter ungeöffnet getragen.'); return R(who, 'Du steckst ihn zurück in die Tasche.', ['Ich lese ihn, wenn ich so weit bin.', 'In meiner Tasche ist ein Brief.']); } }
+    ], 'dilemma');
   }
   if (id === 'spring') {
     const who = 'Die Quelle';
@@ -587,6 +614,68 @@ function markFor(S, id) {
   if (n.choices && n.choices.some(c => c !== bye && (!c.need || c.need(S)))) return '?';
   return '';
 }
+
+// ---------- Wie die anderen dich erinnern (ihre Sicht, nicht die des Spiels) ----------
+function voices(S) {
+  const f = S.flags, out = [], v = (id, text) => out.push({ id, name: NAME[id], text });
+  const mf = maraFate(S);
+  if (met(S, 'mara')) {
+    if (mf === 'gone') v('mara', null);
+    else if (f.botschaft === 'truth' && f.maraAsk === 'promise') v('mara', '„Ich hatte sie gebeten zu schweigen. Sie hat es ihm trotzdem gesagt. Jetzt sitzt mein Sohn an meinem Tisch.“');
+    else if (f.botschaft === 'truth') v('mara', '„Sie hat gesagt, sie sagt ihm die Wahrheit. Sie hat Wort gehalten. Tomas ist gekommen.“');
+    else if (f.botschaft === 'kept') v('mara', '„Tomas stand unten am Weg. Näher kam er nicht. Ich weiß nicht, was sie ihm gesagt hat.“');
+    else if (f.botschaft === 'lie') v('mara', '„Tomas ist nicht gekommen. Vielleicht wollte er nicht.“');
+    else if (f.botschaft === 'refused') v('mara', '„Mein Sohn wollte sie nicht anhören. Ich weiß nicht, warum.“');
+    else if (f.maraAsk === 'refused') v('mara', '„Ich habe sie um einen Gefallen gebeten. Sie wollte sich nicht einmischen.“');
+    else if (f.mara === '3') v('mara', '„Sie hat mir drei Äpfel gebracht, als sie selbst kaum etwas hatte.“');
+    else if (f.mara === '1') v('mara', '„Einen Apfel hat sie mir gegeben. Ich hatte um drei gebeten.“');
+    else if (f.mara === 'none') v('mara', f.maraSawApples ? '„Sie hat gesagt, sie hat nichts. Ich habe die Äpfel in ihrer Tasche gesehen.“' : '„Sie hatte nichts für mich. Niemand hat dieses Jahr etwas.“');
+    else v('mara', '„Die Neue vom Hang. Sie war freundlich.“');
+  }
+  if (met(S, 'lio')) {
+    if (f.lioCold) v('lio', '„Ich war im Wald, und es wurde dunkel. Ich hab gerufen und gerufen. Dann kamen Bero und Mama mit Fackeln.“');
+    else if (f.fremder === 'hut') v('lio', '„Ich war krank. Mama sagt, das war der Mann aus dem Süden. Du hast ihm die Tür aufgemacht.“' + (f.herbLio ? ' „Aber du hast mir auch das bittere Kraut gebracht.“' : ''));
+    else if (f.vogel === 'kept') v('lio', '„Ich hab meinen Vogel nie gefunden. Im Frühling such ich weiter.“');
+    else if (f.lioFound) v('lio', '„Du hast mich im Wald gefunden. Ich hatte gar keine Angst. Nur ein bisschen.“');
+    else if (f.vogel === 'mended') v('lio', '„Mein Vogel hat jetzt einen neuen Flügel. Der ist heller. Aber er fliegt.“');
+    else if (f.vogel === 'broken') v('lio', '„Sie hat ihn mir so gegeben, wie er war. Ich hab ihn trotzdem lieb.“');
+    else if (f.lio === 'promise') v('lio', '„Sie hat es versprochen.“');
+    else v('lio', '„Sie hat komische Schuhe.“');
+  }
+  if (met(S, 'bero')) {
+    if (f.lioCold) v('bero', '„Die Kleine war die halbe Nacht im Wald. Wir haben sie mit Fackeln gesucht. Die Neue war nicht dabei.“');
+    else if (f.fremder === 'hut') v('bero', '„Ich hab ihr gesagt, dass im Süden Fieber umgeht. Sie hat ihn trotzdem reingelassen.“');
+    else if (f.bero === 'told') v('bero', '„Sie hat mir gesagt, wo mein Lamm ist. Auf die ist Verlass.“');
+    else if (f.bero === 'denied') v('bero', '„Mein Lamm ist weg. Sie hat nichts gesehen, sagt sie.“');
+    else if (f.bero === 'deflect') v('bero', '„Sie hat gesagt, ich soll Tomas fragen. Sie wusste es also.“');
+    else if (f.fremder === 'away') v('bero', '„Den Fremden hat sie weggeschickt. Hätte ich auch gemacht.“');
+    else if (f.zaun === 'done') v('bero', '„Den Zaun hat sie geflickt. Das zählt hier was.“');
+    else v('bero', '„Die Neue? Ich kenn sie kaum.“');
+  }
+  if (met(S, 'tomas')) {
+    if (f.botschaft === 'lie' && mf === 'gone') v('tomas', '„Sie hat gesagt, es geht meiner Mutter gut.“');
+    else if (f.botschaft === 'truth' && mf === 'gone') v('tomas', '„Sie hat es mir gesagt. Ich bin zu spät hinaufgegangen.“');
+    else if (f.bero === 'told' && f.lamb === 'promised') v('tomas', '„Ich hab ihr vertraut. Am nächsten Tag stand Bero vor meiner Tür.“');
+    else if (f.botschaft === 'truth') v('tomas', '„Sie hat mir gesagt, dass meine Mutter krank ist. Sonst wäre ich nie hinaufgegangen.“');
+    else if (f.herbEna) v('tomas', '„Sie hat Ena das Kraut gegeben. Das vergesse ich nicht.“');
+    else if (f.lamb === 'trade') v('tomas', '„Zwei Äpfel für ein Lamm. Ena hat sie gegessen.“');
+    else if (enaFate(S) === 'bed') v('tomas', '„Ena schläft. Ich sitze an ihrem Bett und zähle ihre Atemzüge.“');
+    else if (f.lamb === 'promised') v('tomas', '„Sie hat geschwiegen. Ena hatte Milch.“');
+    else v('tomas', '„Sie kam an den See und hat zugesehen, wie ich das Netz flicke.“');
+    if (enaFate(S) === 'bed') v('ena', null);
+    else if (f.herbEna) v('ena', '„Die Frau vom Hang hat mir Kraut gebracht. Es war bitter. Jetzt kann ich wieder an den See.“');
+    else if (enaWell(S)) v('ena', '„Ich kann wieder an den See!“');
+  }
+  if (f.fremder === 'hut') v('fremder', '„Ein Dach für eine Nacht. Im Süden hätte mir niemand die Tür aufgemacht.“');
+  if (f.fremder === 'blanket') v('fremder', '„Ihre Decke war warm. Ich habe sie vor ihre Tür gelegt, bevor ich ging.“');
+  if (f.fremder === 'away') v('fremder', '„Sie hatte Angst. Ich verstehe das. Die Nacht am See war lang.“');
+  return out;
+}
+// Deine eigene Geschichte: was du dir sagst und was war
+const SELF_ROWS = [
+  { mem: 'Ich bin gegangen, weil es nicht mehr ging.', fact: 'Ich bin gegangen, ohne Jona zu sagen, wohin.' },
+  { mem: 'Jona wird es verstehen.', fact: 'Jona hat mir geschrieben. Ich habe nicht geantwortet.' }
+];
 
 // ---------- Was aus ihnen wurde (für den Spiegel, ohne Wertung) ----------
 function fates(S) {
@@ -619,6 +708,7 @@ function fates(S) {
 // ---------- Schlafen ----------
 function sleep(S, collapsed) {
   const f = S.flags;
+  if (lioRuns(S) && !f.lioFound) { f.lioCold = true; done(S, 'lio-lost'); chron(S, 'Lio war bis in die Nacht allein im Wald. Bero und ihre Mutter haben sie mit Fackeln gesucht. Ich war nicht dabei.'); }
   if (S.day === 3 && !f.fremder && f.fremderSeen) { dec(S, 'fremder', 'ignored'); chron(S, 'Am Abend wartete ein Fremder am Südweg. Ich sprach nicht mit ihm.'); }
   const need = woodNeed(S), warm = !collapsed && S.wood >= need;
   S.food = Math.max(0, S.food - 12); S.water = Math.max(0, S.water - 15);
@@ -639,6 +729,7 @@ function sleep(S, collapsed) {
     if (f.maraAsked && !f.mara) chron(S, 'Maras Bitte um Äpfel blieb ohne Antwort.');
     if (f.lio === 'promise' && !f.vogel) chron(S, 'Das Versprechen an Lio blieb unerfüllt.');
     if ((f.maraAsk === 'promise' || f.maraAsk === 'truth') && !f.botschaft) chron(S, 'Maras Botschaft erreichte Tomas nicht.');
+    if (!f.letter) chron(S, 'Jonas Brief blieb ungeöffnet.');
     S.cycleDone = true;
   }
   S.day++; S.hours = 7; S.map = 'dorf'; S.x = BED.x; S.z = BED.z; S.nightToast = 0; S.faint = 0;
@@ -933,7 +1024,7 @@ function genMap(id, wp) {
   // Sammelbares: Äste, Schilf, Muscheln, Heilkraut
   const okSpot = (x, z) => { const i = cell(x), k = cell(z); return i > 2 && k > 2 && i < N - 3 && k < N - 3 && !blocked[idx(i, k)] && hAt(i, k) >= W && !inField(x, z) && !items.some(it => Math.hypot(it.x - x, it.z - z) < 1.2); };
   apples.forEach((a, n) => items.push({ id: 'a' + n, kind: 'apple', x: a.x, z: a.z }));
-  const woodN = { village: 2, forest: 5, lake: 1 }[def.kind];
+  const woodN = { village: 1, forest: 3, lake: 1 }[def.kind];
   for (let n = 0, t = 0; n < woodN && t < 200; t++) {
     const tr = treesAt[Math.floor(hash(t, 9, 95) * treesAt.length)]; if (!tr) break;
     const x = tr[0] + (hash(t, 1, 96) - .5) * 2.4, z = tr[1] + 1 + hash(t, 2, 96) * .8;
@@ -1279,7 +1370,7 @@ function updateHud() {
   $('apples').textContent = G.carried; $('bEat').disabled = G.carried < 1 || G.food >= 100;
   $('iWood').textContent = G.wood;
   const extra = [];
-  if (G.reeds) extra.push('Schilf ' + G.reeds); if (G.shells) extra.push('Muscheln ' + G.shells); if (G.herbs) extra.push('Heilkraut ' + G.herbs); if (G.hasBird) extra.push('Holzvogel');
+  if (G.reeds) extra.push('Schilf ' + G.reeds); if (G.shells) extra.push('Muscheln ' + G.shells); if (G.herbs) extra.push('Heilkraut ' + G.herbs); if (G.hasBird) extra.push('Holzvogel'); if (!G.flags.letter || G.flags.letter === 'kept') extra.push('Brief von Jona');
   $('iMore').textContent = extra.join(' · '); $('iMore').style.display = extra.length ? 'block' : 'none';
   $('sickRow').style.display = G.sick ? 'flex' : 'none'; $('bHerb').disabled = G.herbs < 1;
   $('clock').textContent = dayLabel() + ' · ' + clock(G);
@@ -1345,6 +1436,23 @@ function drawMirror(animate) {
   }
   steps.push({ el: $('mSnowH'), wait: 1 });
   for (const t of fates(G)) { const d = document.createElement('div'); d.className = 'mfate'; d.textContent = t; fts.appendChild(d); steps.push({ el: d, snd: 'row' }); }
+  const vs = $('mVoices'); vs.innerHTML = '';
+  const voiceList = voices(G);
+  $('mVoiceH').style.display = voiceList.length ? '' : 'none';
+  if (voiceList.length) steps.push({ el: $('mVoiceH'), wait: 1 });
+  for (const v of voiceList) {
+    const d = document.createElement('div'), b = document.createElement('b'), t = document.createElement('span');
+    d.className = 'mvoice' + (v.text ? '' : ' silent'); b.textContent = v.name; t.textContent = v.text || '—';
+    d.append(b, t); vs.appendChild(d); steps.push({ el: d, snd: 'row' });
+  }
+  const me = $('mSelf'); me.innerHTML = '';
+  steps.push({ el: $('mSelfH'), wait: 1 });
+  for (const row of SELF_ROWS) {
+    const d = document.createElement('div'); d.className = 'mrow';
+    const L = document.createElement('div'), Rt = document.createElement('div'), lt = document.createElement('div'), rt = document.createElement('div');
+    lt.className = 'mm'; lt.textContent = row.mem; rt.className = 'mf'; rt.textContent = row.fact; L.appendChild(lt); Rt.appendChild(rt);
+    d.append(L, Rt); me.appendChild(d); steps.push({ el: d, snd: 'row' });
+  }
   const pic = G.flags.muscheln === 'done'; $('mPic').style.display = pic ? 'block' : 'none';
   if (pic) { drawLioPic(); steps.push({ el: $('mPic'), wait: 1 }); }
   steps.push({ el: $('mBtns') });
@@ -1438,7 +1546,7 @@ function showNode(n) {
   typeInto($('dlgText'), n.text, spk, choices);
 }
 dlg.addEventListener('click', () => { if (typing && talking) typing.finish(); });
-function closeDlg() { talking = false; dlg.style.display = 'none'; talkCam = null; if (!cine) { document.body.classList.remove('cine'); refreshDyn(); } updateHud(); renderMind(); save(); }
+function closeDlg() { talking = false; dlg.style.display = 'none'; talkCam = null; if (!cine) { document.body.classList.remove('cine'); refreshDyn(); } updateHud(); renderMind(); save(); if (pendingSleep) { pendingSleep = false; goSleep(false); } }
 function reloadHere() { const x = P.x, z = P.z; loadMap(M.id, { x, z }, true); }
 
 // ---------- Handeln ----------
@@ -1477,6 +1585,7 @@ function useDyn(d) {
     return showNode(R('Holzvogel', 'Ein geschnitzter Holzvogel, halb im Moos. Ein Flügel ist abgebrochen.', ['Lios Vogel gefunden. Ein Flügel ist gebrochen.', 'Ich habe etwas Kleines aus Holz gefunden.'])); }
   if (d.id === 'bed') {
     if (G.hours < 19) return toast('Es ist noch hell. Schlafen kannst du ab 19 Uhr.');
+    if (G.day === DAYS && !G.cycleDone && !G.flags.letter) { talkingTo = null; pendingSleep = true; return showNode(talk(G, 'letter')); }
     return goSleep(false);
   }
   if (d.id === 'blanket') { G.flags.blanketBack = true; if (G.flags.zaun === 'done') G.wool = true; const ref = chron(G, 'Die Decke vor meiner Tür wieder an mich genommen.'); remember(G, { text: 'Er hat meine Decke zurückgelassen.', vague: 'Da lag einmal eine Decke vor meiner Tür.', ref }); Snd.fx.pick(); refreshDyn(); updateHud(); renderMind(); save(); return toast('Deine Decke, ordentlich gefaltet. Sie ist klamm vom Tau.'); }
@@ -1659,7 +1768,7 @@ document.addEventListener('pointerdown', () => Snd.unlock(), { capture: true });
 // ---------- Zwischenszenen ----------
 // Kinobalken, Kamerafahrten, Schrifttafeln, Figuren laufen, Stimmen. Antippen geht weiter, „Überspringen“ springt zur nächsten Entscheidung.
 const VOICE = { mara: [190, 'triangle'], lio: [560, 'square'], bero: [115, 'sawtooth'], tomas: [155, 'triangle'], ena: [640, 'sine'], fremder: [92, 'triangle'] };
-let cine = null, talkCam = null, typing = null, pendingScene = null;
+let cine = null, talkCam = null, typing = null, pendingScene = null, pendingSleep = false;
 const hex = h => '#' + h.toString(16).padStart(6, '0');
 function drawPortrait(id) {
   const c = $('dlgPic');
@@ -1703,7 +1812,7 @@ function nextStep() {
   const st = cine.steps[cine.i];
   if (!st) return endScene();
   if (st.cam) { cine.cam = { x: st.cam[0], z: st.cam[1] }; if (st.zoom) cine.zoom = st.zoom; cine.wait = st.dur !== undefined ? st.dur : 1.3; if (cine.wait <= 0) return nextStep(); }
-  else if (st.card) { showCard(st.card, st.sub); cine.wait = st.dur || 3.2; cine.waitTap = true; }
+  else if (st.card) { showCard(st.card, st.sub); $('card').classList.toggle('dream', !!st.dream); cine.wait = st.dur || 3.2; cine.waitTap = true; }
   else if (st.say) { sayLine(st.say, st.text); cine.waitTap = true; cine.saying = true; }
   else if (st.walk) {
     const d = level.dyn.find(e => e.id === st.walk); if (!d) return nextStep();
@@ -1759,6 +1868,7 @@ $('skip').addEventListener('pointerup', e => { e.stopPropagation(); skipScene();
 document.addEventListener('pointerup', e => { if (cine && !talking && !e.target.closest('.sheet')) cineTap(); });
 
 // Szenen
+const DREAMS = { 2: 'Im Traum ruft jemand deinen Namen. Es ist Jonas Stimme.', 3: 'In deiner Tasche knistert der Brief. Du hast ihn nicht geöffnet.', 4: 'Du träumst von einem See. Du bringst Jona das Schwimmen bei.', 5: 'Jona hat dir geschrieben, bevor du gingst. Du hast nicht geantwortet.' };
 const DAY_LINES = { 2: 'Raureif liegt auf den Wiesen.', 3: 'Die Vögel ziehen nach Süden.', 4: 'Am Morgen trägt der Teich eine dünne Eisschicht.', 5: 'In der Nacht ist der erste Schnee gefallen.' };
 const sceneOpening = () => [
   { fn: () => { zoom = 2.5; updateProj(); target.set(0, 3, -2); } },
@@ -1766,6 +1876,7 @@ const sceneOpening = () => [
   { card: 'Herbst.', sub: 'Ein Dorf am Hang, ein alter Wald, ein See.', dur: 3.6 },
   { cam: [BED.x - .6, BED.z + .4], zoom: 1.05, dur: 2.6 },
   { card: 'Du bist neu im Tal.', sub: 'In fünf Tagen fällt der erste Schnee.', dur: 3.6 },
+  { card: 'In deiner Tasche: ein Brief von Jona, deiner Schwester.', sub: 'Du hast ihn nicht geöffnet.', dur: 3.6, dream: true },
   { walk: 'mara', to: [6.2, -2.9], speed: 1.5 },
   { talk: 'mara' },
   { walk: 'mara', to: [2.6, -1.2], speed: 1.5 }
@@ -1773,6 +1884,7 @@ const sceneOpening = () => [
 function sceneDay(res, collapsed) {
   const s = [{ fn: () => { zoom = 2.3; updateProj(); } }, { cam: [P.x, P.z], zoom: 2.3, dur: .2 },
     { card: dayLabel(), sub: (res && !res.warm ? (collapsed ? 'Erschöpft eingeschlafen, ohne Feuer. ' : 'Eine kalte Nacht. ') : '') + snowLabel(), dur: 2.8 }];
+  if (DREAMS[G.day] && !G.cycleDone) s.push({ card: DREAMS[G.day], dur: 3.4, dream: true });
   if (DAY_LINES[G.day] && !G.cycleDone) s.push({ card: DAY_LINES[G.day], dur: 2.6 });
   if (G.day === DAYS && !G.cycleDone) {
     const mf = G.flags.maraFate;
@@ -1793,6 +1905,12 @@ const sceneStranger = () => [
   { walk: 'fremder', from: [.3, 22.5], to: [1.5, 16], speed: 1.2, follow: true },
   { sfx: 'cough' }, { wait: 1 }
 ];
+const sceneLioRun = () => {
+  const s = [{ fn: () => { G.flags.cutLioRun = true; remember(G, { id: 'lio-lost', text: 'Lio ist in den Alten Wald gelaufen, ihren Vogel suchen. Es wird dunkel.', vague: 'Ein Kind war allein im Wald.', persons: ['lio'], task: true }); } },
+    { cam: [-1, 2.6], zoom: .8, dur: 1.3 }, { card: 'Eine Frau läuft durchs Dorf und ruft nach Lio.', dur: 2.8 }, { card: '„Sie ist in den Wald gelaufen! Ihren Vogel suchen!“', dur: 3 }];
+  if (strangerVisible(G) && !G.flags.cutStranger) s.push(...sceneStranger().map(st => st.card ? { card: 'Zur selben Zeit kommt jemand den Südweg herauf.', dur: 3 } : st));
+  return s;
+};
 const sceneTomas = () => {
   const gone = G.flags.maraFate === 'gone';
   const s = [{ fn: () => { G.flags.cutTomas = true; } }, { cam: [1, 12], zoom: .9, dur: 1.2 }, { card: 'Tomas kommt den Hang herauf.', dur: 2.6 },
@@ -1973,6 +2091,7 @@ function tick(dt, now) {
 function sceneTriggers() {
   if (cine || talking || paused || switching || inTitle) return;
   if (pendingScene) { const sc = pendingScene; pendingScene = null; runScene(sc); return; }
+  if (M.id === 'dorf' && lioAway(G) && G.hours < 19 && !G.flags.cutLioRun) return runScene(sceneLioRun());
   if (M.id === 'dorf' && strangerVisible(G) && !G.flags.cutStranger && level.dyn.some(d => d.id === 'fremder')) return runScene(sceneStranger());
   if (M.id === 'dorf' && tomasVisit(G) === 'truth' && !G.flags.cutTomas && level.dyn.some(d => d.id === 'tomas')) return runScene(sceneTomas());
 }

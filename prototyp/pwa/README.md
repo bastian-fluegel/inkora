@@ -32,6 +32,11 @@ Die Figur merkt sich alles selbst, in der freundlicheren Fassung. Erinnerungen v
 - Namen verblassen: Wen du drei Nächte nicht gesehen hast, der heißt wieder „die alte Frau“, „der Fischer“ …
 - Der Spiegel deckt Zeile für Zeile auf: Erinnerung neben Tatsache, danach „Im Schnee“ und, falls du Lio die Muscheln gebracht hast, ihr Bild.
 
+## Die Sicht der anderen, Zielkonflikte, deine Geschichte (ADR-020)
+- Der Spiegel endet mit „Wie sie dich erinnern“: ein Satz je Figur in ihrer Stimme. Wer fort ist, schweigt.
+- Tag 3, 17 Uhr: Lio läuft in den Wald, gleichzeitig kommt der Fremde. Ihn aufzunehmen (2 h) und Lio zu finden (bis 19 Uhr) geht nicht zusammen.
+- Du trägst einen ungeöffneten Brief deiner Schwester Jona. Traumfetzen jeden Morgen, Entscheidung in der letzten Nacht, Abschnitt „Du“ im Spiegel.
+
 ## Zwischenszenen
 - Jeder Dialog ist eine kleine Szene: Kinobalken, Kamera fährt heran, Text erscheint Buchstabe für Buchstabe mit eigener Stimme je Figur (WebAudio), Pixel-Porträt.
 - Szenen bei: Spielbeginn (Mara kommt an deine Tür), jedem Morgen (Tag, Countdown, Stimmungszeile), erster Ankunft in Wald und am See, dem Fremden auf dem Südweg, Tomas’ Besuch bei Mara, dem Blick aufs Lamm, der Quelle und dem umgeleiteten Wasser, dem ersten Schnee (Kamerafahrt zu Maras Hütte und Lio) und dem Übergang zum Spiegel.
