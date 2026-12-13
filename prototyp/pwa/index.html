@@ -191,6 +191,7 @@ body.nohud .hud{opacity:0;pointer-events:none}
   <div class="row"><label for="vMusic">Musik</label><input type="range" id="vMusic" min="0" max="100"></div>
   <div class="row"><label for="vSfx">Geräusche</label><input type="range" id="vSfx" min="0" max="100"></div>
   <div class="row"><label for="cShadow">Schatten (aus = schneller)</label><input type="checkbox" id="cShadow"></div>
+  <div class="row"><label for="cMarks">Sammelbares hervorheben</label><input type="checkbox" id="cMarks"></div>
   <p style="font-size:13px;opacity:.8">Auf dem iPhone ist kein Ton zu hören, wenn der Lautlos-Schalter an ist.</p>
   <button class="pbtn" data-back>Schließen</button>
 </div></div>
@@ -589,7 +590,7 @@ const KEEP = {
 function genMap(id, wp) {
   const def = MAPS[id]; SEED = def.seed;
   const H = new Int32Array(N * N), blocked = new Uint8Array(N * N), topCol = new Int32Array(N * N), isPath = new Uint8Array(N * N);
-  const ground = [], props = [], apples = [], sheepSpawn = [], deerSpawn = [], items = [], treesAt = [];
+  const ground = [], props = [], canopy = [], apples = [], sheepSpawn = [], deerSpawn = [], items = [], treesAt = [];
   const p = (x, y, z, c) => props.push([x, y, z, c]);
   const exits = Object.keys(def.exits).map(side => Object.assign(exitInfo(side), { to: def.exits[side] }));
   for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
@@ -735,7 +736,7 @@ function genMap(id, wp) {
       if (r > R || r < R - .3) continue;
       if (hash(a * 13 + x * 31, c * 17 + z * 29, b + 40) > .86) continue;
       const shade = b > 1 ? 4 : b < -1 ? 3 : Math.floor(hash(a, b, c + x) * 3);
-      p(x + a * .25, cy + b * .25, z + c * .25, leaves[shade]);
+      canopy.push([x + a * .25, cy + b * .25, z + c * .25, leaves[shade]]);
     }
     block(x - .3, z - .3, x + .3, z + .3);
     topCol[idx(cell(x), cell(z))] = leaves[1];
@@ -750,11 +751,11 @@ function genMap(id, wp) {
     if (def.kind === 'village' && (Math.hypot(x - VIL.x, z - VIL.z) < 11 || Math.hypot(x - POND.x, z - POND.z) < 7)) continue;
     if (def.kind === 'forest' && Math.hypot(x, z) < 6) continue;
     const forest = fbm(x, z, 5);
-    const chance = def.kind === 'forest' ? (forest > .4 ? .5 : .18) : def.kind === 'lake' ? (forest > .62 ? .6 : .04) : (forest > .58 ? .7 : .05);
+    const chance = def.kind === 'forest' ? (forest > .45 ? .34 : .1) : def.kind === 'lake' ? (forest > .62 ? .6 : .04) : (forest > .58 ? .7 : .05);
     if (hash(i, k, 32) > chance || blocked[idx(cell(x), cell(z))]) continue;
     treeAt(x, z, def.kind === 'forest' || forest > .58, def.kind === 'forest');
     if (hash(i, k, 33) > (def.kind === 'forest' ? .82 : .7) && apples.length < def.apples) {
-      const ax = x + (hash(i, k, 34) > .5 ? 1 : -1), az = z + .8;
+      const ax = x + (hash(i, k, 34) > .5 ? 2.2 : -2.2), az = z + 1.2;
       if (!blocked[idx(cell(ax), cell(az))] && hAt(cell(ax), cell(az)) > W) apples.push({ x: ax, z: az, y: topY(ax, az) + .125 });
     }
   }
@@ -814,7 +815,7 @@ function genMap(id, wp) {
   for (const it of items) it.y = topY(it.x, it.z) + .125;
   if (def.kind === 'village') for (let n = 0; n < wp.sheep; n++) sheepSpawn.push({ x: 12 + (hash(n, 3, 70) - .5) * 6, z: -12 + (hash(n, 4, 70) - .5) * 5, lamb: n === 6 });
   if (def.kind === 'forest') for (let n = 0; n < wp.deer; n++) deerSpawn.push({ x: [-5, -11][n], z: [11, 5][n] });
-  return { id, def, H, blocked, topCol, ground, props, items, exits, sheepSpawn, deerSpawn, hAt, topY };
+  return { id, def, H, blocked, topCol, ground, props, canopy, items, exits, sheepSpawn, deerSpawn, hAt, topY };
 }
 // @world-end
 
@@ -847,7 +848,7 @@ function loadSave() {
   } catch (e) { saveBlocked = true; saveProblem = 'Dein Spielstand ist beschädigt und wurde nicht geladen. Er bleibt unverändert gesichert.'; return null; }
 }
 function save() { if (!G || saveBlocked || inTitle) return; G.x = P.x; G.z = P.z; store.set(SAVE_KEY, JSON.stringify(G)); }
-const settings = Object.assign({ music: 55, sfx: 80, shadows: true }, (() => { try { return JSON.parse(store.get(SET_KEY)) || {}; } catch (e) { return {}; } })());
+const settings = Object.assign({ music: 55, sfx: 80, shadows: true, marks: true }, (() => { try { return JSON.parse(store.get(SET_KEY)) || {}; } catch (e) { return {}; } })());
 const saveSettings = () => store.set(SET_KEY, JSON.stringify(settings));
 
 // ---------- Ton (alles erzeugt, keine Dateien) ----------
@@ -956,8 +957,15 @@ scene.add(sun); scene.add(sun.target);
 const boxGeo = { g: new THREE.BoxGeometry(S, S, S), p: new THREE.BoxGeometry(.25, .25, .25) };
 const matCache = {};
 const mat = c => matCache[c] || (matCache[c] = new THREE.MeshLambertMaterial({ color: c }));
-const makeInst = (list, geo, cast) => {
-  const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial(), Math.max(1, list.length));
+// Durchblick: Kronen und Dächer zwischen Kamera und Figur ausblenden
+const cutU = { uT: { value: new THREE.Vector3() }, uF: { value: new THREE.Vector3(0, 1, 0) }, uR: { value: 3.2 } };
+const addCut = m => { m.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, cutU);
+  sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvec4 wp4 = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nwp4 = instanceMatrix * wp4;\n#endif\nvWP = (modelMatrix * wp4).xyz;');
+  sh.fragmentShader = 'uniform vec3 uT;\nuniform vec3 uF;\nuniform float uR;\nvarying vec3 vWP;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\nvec3 dp = vWP - uT;\nif (vWP.y > uT.y + 1.0 && dot(dp, uF) > -0.8 && length(cross(dp, uF)) < uR) discard;');
+}; m.customProgramCacheKey = () => 'cut'; return m; };
+const makeInst = (list, geo, cast, cut) => {
+  const m = new THREE.InstancedMesh(geo, cut ? addCut(new THREE.MeshLambertMaterial()) : new THREE.MeshLambertMaterial(), Math.max(1, list.length));
   const o = new THREE.Object3D(), c = new THREE.Color();
   list.forEach((v, i) => { o.position.set(v[0], v[1], v[2]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setHex(v[3])); });
   m.count = list.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
@@ -995,6 +1003,11 @@ const makeObj = kind => {
   if (kind === 'sheep' || kind === 'lambflock') { const s = kind === 'sheep' ? 1 : .7; box(g, .5 * s, .32 * s, .7 * s, 0, .38 * s, 0, 0xeae4d6); box(g, .22 * s, .22 * s, .24 * s, 0, .5 * s, .42 * s, 0x3a3430); for (const [a, b] of [[-.15, -.22], [.15, -.22], [-.15, .22], [.15, .22]]) box(g, .08 * s, .22 * s, .08 * s, a * s, .11 * s, b * s, 0x3a3430); }
   if (kind === 'smoke') { g.userData.puffs = []; for (let i = 0; i < 6; i++) { const m = box(g, .25, .25, .25, 0, i * .45, 0, 0xc8c4bc); m.castShadow = false; g.userData.puffs.push(m); } }
   return g;
+};
+const ITEM_COL = { apple: 0xff4a3a, wood: 0xd08a40, reed: 0xf0e070, shell: 0xffc8dc, herb: 0x7a9aff };
+const addItemMark = (g, kind) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.17, .17, .17), new THREE.MeshBasicMaterial({ color: ITEM_COL[kind], depthTest: false, transparent: true, opacity: .95 }));
+  m.rotation.set(Math.PI / 4, 0, Math.PI / 4); m.renderOrder = 999; m.position.y = .75; m.visible = settings.marks; g.add(m); g.userData.mk = m;
 };
 const makeItem = kind => {
   const g = new THREE.Group();
@@ -1039,8 +1052,8 @@ function loadMap(id, spawn, quiet) {
   clearLevel();
   G.map = id;
   M = genMap(id, worldParams(G, id));
-  const objs = [makeInst(M.ground, boxGeo.g, false), makeInst(M.props, boxGeo.p, true)];
-  const itemMeshes = M.items.map(it => { const g = makeItem(it.kind); g.position.set(it.x, it.y, it.z); g.rotation.y = (it.x * 7 + it.z * 3) % 6; g.visible = !itemGone(it); objs.push(g); return g; });
+  const objs = [makeInst(M.ground, boxGeo.g, false), makeInst(M.props, boxGeo.p, true, true), makeInst(M.canopy, boxGeo.p, true, true)];
+  const itemMeshes = M.items.map(it => { const g = makeItem(it.kind); addItemMark(g, it.kind); g.position.set(it.x, it.y, it.z); g.rotation.y = (it.x * 7 + it.z * 3) % 6; g.visible = !itemGone(it); objs.push(g); return g; });
   const sheep = M.sheepSpawn.map(s => { const g = makeObj(s.lamb ? 'lambflock' : 'sheep'); g.position.set(s.x, M.topY(s.x, s.z), s.z); objs.push(g); return { g, tx: s.x, tz: s.z, wait: Math.random() * 3 }; });
   const deer = M.deerSpawn.map(s => { const g = makeObj('deer'); g.position.set(s.x, M.topY(s.x, s.z), s.z); objs.push(g); return { g, hx: s.x, hz: s.z, tx: s.x, tz: s.z, wait: 2 }; });
   for (const o of objs) scene.add(o);
@@ -1083,7 +1096,7 @@ function showSheet(id) {
   for (const s of sheets) $(s).style.display = s === id ? 'flex' : 'none';
   if (id === 'sMap') drawBigMap();
   if (id === 'sBook') drawMemory();
-  if (id === 'sSet') { $('vMusic').value = settings.music; $('vSfx').value = settings.sfx; $('cShadow').checked = settings.shadows; }
+  if (id === 'sSet') { $('vMusic').value = settings.music; $('vSfx').value = settings.sfx; $('cShadow').checked = settings.shadows; $('cMarks').checked = settings.marks; }
   const f = id && $(id).querySelector('button'); if (f) f.focus({ preventScroll: true });
 }
 function openSheet(id) { sheetStack.push(id); showSheet(id); paused = true; Snd.fx.click(); }
@@ -1098,6 +1111,7 @@ for (const b of document.querySelectorAll('[data-back]')) b.addEventListener('cl
 for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => openSheet(b.dataset.open));
 $('vMusic').addEventListener('input', e => { settings.music = +e.target.value; Snd.apply(); saveSettings(); });
 $('vSfx').addEventListener('input', e => { settings.sfx = +e.target.value; Snd.apply(); saveSettings(); });
+$('cMarks').addEventListener('change', e => { settings.marks = e.target.checked; saveSettings(); });
 $('cShadow').addEventListener('change', e => { settings.shadows = e.target.checked; renderer.shadowMap.enabled = settings.shadows; for (const k in matCache) matCache[k].needsUpdate = true; if (level) for (const o of level.objs) if (o.material) o.material.needsUpdate = true; saveSettings(); });
 $('pTitle').addEventListener('click', () => { save(); closeAll(); toTitle(); });
 $('pMirror').addEventListener('click', () => { openSheet('mirror'); drawMirror(); });
@@ -1537,7 +1551,7 @@ function tick(dt, now) {
   walkT = moving ? walkT + dt * 11 : 0;
   player.position.set(P.x, P.y, P.z); player.rotation.y = P.face;
   player.userData.legs[0].position.y = .17 + Math.max(0, Math.sin(walkT)) * .1; player.userData.legs[1].position.y = .17 + Math.max(0, -Math.sin(walkT)) * .1;
-  M.items.forEach((it, i) => { if (it.kind === 'apple' && level.itemMeshes[i].visible) level.itemMeshes[i].position.y = it.y + Math.sin(now / 400 + i) * .03; });
+  M.items.forEach((it, i) => { const g = level.itemMeshes[i]; if (!g.visible) return; if (it.kind === 'apple') g.position.y = it.y + Math.sin(now / 400 + i) * .03; const mk = g.userData.mk; if (mk) { mk.visible = settings.marks; mk.position.y = .75 + Math.sin(now / 350 + i) * .08; mk.rotation.y = now / 900; } });
   let h = '';
   if (!talking && !paused) {
     const ii = nearItem();
@@ -1566,6 +1580,7 @@ function tick(dt, now) {
   snapped.copy(target).addScaledVector(rgt, Math.round(tr / upp) * upp - tr).addScaledVector(up, Math.round(tu / upp) * upp - tu);
   cam.position.copy(snapped).addScaledVector(fwd, 80); cam.up.set(0, 1, 0); cam.lookAt(snapped);
   sun.target.position.copy(snapped); sun.position.set(snapped.x + 22, snapped.y + 38, snapped.z + 14);
+  cutU.uF.value.copy(fwd); if (follow) cutU.uT.value.set(P.x, P.y, P.z); else cutU.uT.value.set(target.x, target.y - .5, target.z); cutU.uR.value = 3.2 * Math.max(.8, Math.min(1.6, zoom));
 }
 const loop = now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
