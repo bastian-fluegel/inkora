@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Inkora – Fünf Tage im Tal</title>
+<meta name="claude:search" content="Inkora, ein gewaltfreies Handyspiel im Retro-Würfel-Look, schräg von oben wie alte Aufbauspiele. Fünf Tage in einem Tal mit Dorf, Wald und See, sechs moralische Dilemmata ohne richtige Antwort (teilen, schweigen, Wasser umleiten, einen Fremden aufnehmen, ein Versprechen halten), ein Tagebuch, in das man selbst wählt, was man schreibt, und am Ende der Spiegel: Tagebuch und das, was wirklich geschah, nebeneinander. Mit Musik und Geräuschen, Tag und Nacht, installierbar als App.">
+<meta name="theme-color" content="#3a2a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Inkora">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#3a2a1a;--wood2:#563c22;--gold:#c9a24a;--parch:#ead9b0;--ink:#2a1c10;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+html,body{margin:0;height:100%;background:#1a140c;overflow:hidden;color:#f3e6c4;font:15px/1.4 Georgia,"Times New Roman",serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas#c{display:block;width:100vw;height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+button:disabled{opacity:.45;cursor:default}
+.panel{background:linear-gradient(180deg,var(--wood2),var(--wood));border:2px solid var(--gold);box-shadow:inset 0 0 0 2px #1a120a,0 2px 0 #0008}
+.panel:focus-visible,.sheet button:focus-visible,#dlg button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hud{transition:opacity .3s}
+body.nohud .hud{opacity:0;pointer-events:none}
+#top{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;align-items:center;padding:calc(6px + var(--st)) calc(8px + var(--sr)) 6px calc(8px + var(--sl));border-width:0 0 2px}
+#place{font-family:Cinzel,Georgia,serif;font-size:16px;color:var(--gold)}
+#clock{font-size:14px;opacity:.9}
+#bMenu{margin-left:auto;min-width:48px;min-height:40px;padding:4px 12px}
+#stats{position:fixed;top:calc(64px + var(--st));left:calc(8px + var(--sl));padding:6px 10px;display:grid;gap:4px;width:168px}
+.bar{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:6px;font-size:13px}
+.bar i{display:block;height:9px;background:#1a120a;border:1px solid #000}
+.bar b{display:block;height:100%;width:50%;transition:width .3s}
+#apl{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:6px}
+#bEat{padding:2px 10px;min-height:32px;font-size:13px}
+#pocket{font-size:12px;opacity:.85;display:none}
+#mini{position:fixed;top:calc(64px + var(--st));right:calc(8px + var(--sr));width:104px;height:104px;padding:0;cursor:pointer}
+#mini canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#act{position:fixed;bottom:calc(12px + var(--sb));right:calc(12px + var(--sr));display:grid;gap:6px;grid-template-columns:repeat(5,48px)}
+#act button{width:48px;height:48px;font-size:19px;touch-action:none;padding:0}
+#bCenter.on{background:linear-gradient(180deg,#8a6a2a,#4a3418)}
+#bBook{position:fixed;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));height:48px;padding:0 14px}
+#hint,#toast{position:fixed;left:50%;transform:translateX(-50%);padding:5px 12px;font-size:14px;max-width:calc(100vw - 32px);display:none;text-align:center}
+#hint{bottom:calc(72px + var(--sb))}
+#toast{bottom:calc(114px + var(--sb));align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+#toast button{padding:3px 12px;min-height:34px}
+#banner{position:fixed;top:30%;left:50%;transform:translateX(-50%);font-family:Cinzel,Georgia,serif;font-size:28px;color:var(--gold);text-shadow:0 2px 0 #000,0 0 12px #000;opacity:0;transition:opacity .6s;pointer-events:none;white-space:nowrap;text-align:center}
+#banner small{display:block;font-family:Georgia,serif;font-size:16px;color:#f3e6c4}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
+#fade.slow{transition:opacity 1.2s}
+.sheet{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:calc(16px + var(--st)) calc(12px + var(--sr)) calc(16px + var(--sb)) calc(12px + var(--sl))}
+.sheet .box{width:min(460px,100%);max-height:100%;overflow:auto;padding:16px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.sheet h2{font-family:Cinzel,Georgia,serif;color:var(--gold);margin:0 0 12px;font-size:22px}
+.menu{display:grid;gap:8px}
+.menu button{padding:10px 12px;min-height:48px;text-align:left}
+.parch{background:var(--parch);color:var(--ink);border:3px solid var(--wood2);box-shadow:0 0 0 2px var(--gold),0 6px 20px #0009}
+.parch h2{color:var(--wood2)}
+.pbtn{background:#f6ecd2;border:2px solid var(--wood2);color:var(--ink);text-align:center;width:100%;margin-top:12px;min-height:48px;padding:8px 10px}
+#journalList{display:grid;gap:12px;font-size:16px}
+.entry small{display:block;opacity:.75;font-size:13px}
+#mapBig{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated;border:2px solid var(--wood2);background:#000}
+#graph{position:relative;height:140px;margin-top:12px}
+#graph .n{position:absolute;padding:6px 10px;border:2px solid var(--wood2);background:#f6ecd2;font-size:14px;transform:translate(-50%,-50%);white-space:nowrap}
+#graph .n.here{border-color:#a33a1c;box-shadow:0 0 0 2px #e0a040}
+#graph svg{position:absolute;inset:0;width:100%;height:100%}
+#dlg{position:fixed;left:50%;bottom:calc(120px + var(--sb));transform:translateX(-50%);width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 200px);overflow:auto;padding:12px 16px 14px;display:none;font-size:17px;touch-action:pan-y}
+#dlgWho{font-family:Cinzel,Georgia,serif;color:var(--wood2);font-size:15px;margin-bottom:4px}
+#dlg p{margin:0 0 10px}
+#dlgCh{display:flex;flex-direction:column;gap:6px}
+#dlgCh button{text-align:left;background:#f6ecd2;color:var(--ink);border:2px solid var(--wood2);padding:8px 10px;min-height:46px}
+#dlgCh button.note{border-style:dashed;font-style:italic}
+#dlgCh .lbl{font-size:13px;opacity:.75;margin-top:4px}
+#help li{margin-bottom:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+.row input[type=range]{flex:1;max-width:200px;accent-color:#7a5430}
+.row input[type=checkbox]{width:24px;height:24px;accent-color:#7a5430}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#0004,#000c);padding:20px}
+#title h1{font-family:Cinzel,Georgia,serif;font-size:min(16vw,72px);color:var(--gold);margin:0;letter-spacing:.08em;text-shadow:0 3px 0 #000,0 0 18px #000}
+#title .sub{margin:4px 0 24px;font-size:17px;text-shadow:0 2px 4px #000;text-align:center}
+#title .menu{width:min(300px,90vw)}
+#title .menu button{text-align:center}
+#titleMsg{margin-top:14px;max-width:340px;text-align:center;font-size:14px;color:#ffd890;text-shadow:0 1px 3px #000}
+#mirror .box{width:min(820px,100%)}
+#mirrorCols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#mirrorCols h3{font-family:Cinzel,Georgia,serif;font-size:15px;margin:0 0 8px;color:var(--wood2);border-bottom:1px solid var(--wood2);padding-bottom:4px}
+#mirrorCols .entry{font-size:14px;margin-bottom:10px}
+@media(max-width:600px){#stats{width:148px}#mini{width:88px;height:88px}#place{font-size:15px}#act{grid-template-columns:repeat(5,44px)}#act button{width:44px;height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body class="nohud">
+<canvas id="c"></canvas>
+
+<div id="top" class="panel hud">
+  <div><div id="place">Dorf am Hang</div><div id="clock">Tag 1 · 07:00</div></div>
+  <button id="bMenu" class="panel" aria-label="Menü">☰ Menü</button>
+</div>
+<div id="stats" class="panel hud">
+  <div class="bar"><span>Essen</span><i><b id="bFood" style="background:#c98b3e"></b></i></div>
+  <div class="bar"><span>Trinken</span><i><b id="bWater" style="background:#4f86b3"></b></i></div>
+  <div id="apl"><span>Äpfel <b id="apples">0</b></span><button id="bEat" class="panel">essen</button></div>
+  <div id="pocket">In der Tasche: Holzvogel</div>
+</div>
+<button id="mini" class="panel hud" aria-label="Übersichtskarte öffnen"><canvas id="miniC" width="96" height="96"></canvas></button>
+<div id="hint" class="panel"></div>
+<div id="toast" class="panel"><span id="toastT"></span><button id="toastB" class="panel">Notieren</button></div>
+<div id="banner"></div>
+<div id="dlg" class="parch" role="dialog" aria-live="polite"><div id="dlgWho"></div><p id="dlgText"></p><div id="dlgCh"></div></div>
+<button id="bBook" class="panel hud">Tagebuch</button>
+<div id="act" class="hud">
+  <button class="panel" data-r="-1" aria-label="Kamera links drehen">⟲</button><button class="panel" data-z="-1" aria-label="Herauszoomen">−</button><button class="panel" id="bCenter" aria-label="Auf Figur zentrieren">◎</button><button class="panel" data-z="1" aria-label="Hineinzoomen">+</button><button class="panel" data-r="1" aria-label="Kamera rechts drehen">⟳</button>
+</div>
+
+<div id="title">
+  <h1>INKORA</h1>
+  <div class="sub">Fünf Tage im Tal</div>
+  <div class="menu">
+    <button class="panel" id="tCont" style="display:none">Weiterspielen</button>
+    <button class="panel" id="tNew">Neues Spiel</button>
+    <button class="panel" id="tSet">Einstellungen</button>
+    <button class="panel" id="tAbout">Über das Spiel</button>
+  </div>
+  <div id="titleMsg">Lädt …</div>
+</div>
+
+<div class="sheet" id="sIntro"><div class="box parch">
+  <h2>Herbst</h2>
+  <p>Du bist im Herbst ins Tal gekommen. Mara aus dem Dorf hat dir die kleine Hütte am Hang überlassen.</p>
+  <p>In fünf Tagen fällt der erste Schnee. Bis dahin musst du essen und trinken. Äpfel wachsen im Dorf, im Wald und am See, jeden Morgen neu. Wasser gibt es im Teich und im See.</p>
+  <p>Die Menschen hier werden dich um Dinge bitten. Es gibt keine richtige Antwort.</p>
+  <p>Manchmal kannst du etwas in dein Tagebuch schreiben. Du entscheidest, was und wie. Was du nicht aufschreibst, steht nirgends.</p>
+  <p>Schlafen kannst du ab 19 Uhr an der Tür deiner Hütte.</p>
+  <button class="pbtn" id="introGo">Losgehen</button>
+</div></div>
+
+<div class="sheet" id="sPause"><div class="box panel">
+  <h2>Pause</h2>
+  <div class="menu">
+    <button class="panel" data-close>Weiterspielen</button>
+    <button class="panel" data-open="sMap">Karte</button>
+    <button class="panel" data-open="sBook">Tagebuch</button>
+    <button class="panel" id="pMirror" style="display:none">Der Spiegel</button>
+    <button class="panel" data-open="sSet">Einstellungen</button>
+    <button class="panel" data-open="sHelp">Steuerung und Tipps</button>
+    <button class="panel" id="pTitle">Zum Titelbildschirm</button>
+    <button class="panel" data-open="sConfirm">Neu beginnen</button>
+  </div>
+</div></div>
+
+<div class="sheet" id="sConfirm"><div class="box parch">
+  <h2>Neu beginnen?</h2>
+  <p>Dein jetziges Spiel, dein Tagebuch und alles, was geschehen ist, werden gelöscht.</p>
+  <button class="pbtn" id="cYes">Ja, neu beginnen</button>
+  <button class="pbtn" data-back>Nein, zurück</button>
+</div></div>
+
+<div class="sheet" id="sMap"><div class="box parch">
+  <h2 id="mapTitle">Karte</h2>
+  <canvas id="mapBig" width="96" height="96"></canvas>
+  <div id="graph"></div>
+  <button class="pbtn" data-back>Schließen</button>
+</div></div>
+
+<div class="sheet" id="sBook"><div class="box parch">
+  <h2>Tagebuch</h2>
+  <div id="journalList"></div>
+  <button class="pbtn" data-back>Schließen</button>
+</div></div>
+
+<div class="sheet" id="sSet"><div class="box parch">
+  <h2>Einstellungen</h2>
+  <div class="row"><label for="vMusic">Musik</label><input type="range" id="vMusic" min="0" max="100"></div>
+  <div class="row"><label for="vSfx">Geräusche</label><input type="range" id="vSfx" min="0" max="100"></div>
+  <div class="row"><label for="cShadow">Schatten (aus = schneller)</label><input type="checkbox" id="cShadow"></div>
+  <p style="font-size:13px;opacity:.8">Auf dem iPhone ist kein Ton zu hören, wenn der Lautlos-Schalter an ist.</p>
+  <button class="pbtn" data-back>Schließen</button>
+</div></div>
+
+<div class="sheet" id="sHelp"><div class="box parch">
+  <h2>Steuerung und Tipps</h2>
+  <ul id="help">
+    <li><b>Boden antippen:</b> dorthin laufen. <b>Person, Apfel, Wasser oder Gegenstand antippen:</b> hingehen und handeln.</li>
+    <li><b>Ziehen:</b> Karte verschieben. <b>◎</b> zentriert wieder auf dich.</li>
+    <li><b>Zwei Finger</b> oder <b>+ −</b>: zoomen. <b>⟲ ⟳</b>: in 45°-Schritten drehen.</li>
+    <li>An den <b>Wegweisern</b> am Kartenrand geht es in die nächste Gegend.</li>
+    <li>Ab 19 Uhr an der <b>Tür deiner Hütte</b> schlafen. Wer bis Mitternacht wach bleibt, schläft vor Erschöpfung ein.</li>
+    <li>Am PC: WASD laufen, Q/E drehen, Leertaste handeln, Esc Pause, M Karte, J Tagebuch.</li>
+  </ul>
+  <button class="pbtn" data-back>Schließen</button>
+</div></div>
+
+<div class="sheet" id="sAbout"><div class="box parch">
+  <h2>Über das Spiel</h2>
+  <p>Inkora ist ein Spiel ohne Kampf und ohne Punkte für gutes Verhalten. Es stellt Fragen, keine Antworten.</p>
+  <p>Am Ende der fünf Tage liegen zwei Dinge nebeneinander: was du aufgeschrieben hast und was geschehen ist.</p>
+  <p>Dein Spielstand bleibt nur auf diesem Gerät, in diesem Browser.</p>
+  <button class="pbtn" data-back>Schließen</button>
+</div></div>
+
+<div class="sheet" id="mirror"><div class="box parch">
+  <h2>Der Spiegel</h2>
+  <div id="mirrorCols"><div><h3>Dein Tagebuch</h3><div id="mJ"></div></div><div><h3>Was geschah</h3><div id="mC"></div></div></div>
+  <button class="pbtn" id="mGo">Weiter im Tal</button>
+  <button class="pbtn" id="mNew">Neu beginnen</button>
+</div></div>
+<div id="fade"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+// ===================================================================
+// @logic-start  Spiellogik (rein, ohne Darstellung)
+// ===================================================================
+const DAYS = 5, SAVE_V = 1, HOUR_SEC = 12;
+const MAP_NAMES = { dorf: 'Dorf am Hang', wald: 'Alter Wald', see: 'Seeufer' };
+const BED = { x: 7.5, z: -3.7 };
+const newState = () => ({ v: SAVE_V, map: 'dorf', x: BED.x, z: BED.z, food: 70, water: 70, carried: 2, hours: 7, day: 1,
+  flags: {}, chron: [], journal: [], visited: ['dorf'], taken: { dorf: [], wald: [], see: [] }, hasBird: false, cycleDone: false, nightToast: 0 });
+const clock = S => { const h = Math.floor(S.hours) % 24, m = Math.floor((S.hours % 1) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
+const chron = (S, text) => { S.chron.push({ day: S.day, t: clock(S), text }); };
+const dec = (S, k, v) => { S.flags[k] = v; S.flags[k + 'Day'] = S.day; S.flags[k + 'Hour'] = S.hours; };
+const apfel = n => n === 0 ? 'keinen Apfel' : n === 1 ? 'einen Apfel' : n + ' Äpfel';
+const R = (who, text, notes) => ({ who, text, notes: notes || [] });
+const after = (S, k, days) => S.flags[k] !== undefined && S.day >= S.flags[k + 'Day'] + days;
+
+// Wo ist das Lamm? 'tomas' oder 'bero'
+const lambWithBero = S => { const f = S.flags; return (f.lamb === 'trade' && S.day >= f.lambDay + 1) || ((f.bero === 'told' || f.bero === 'deflect') && S.day >= f.beroDay + 1); };
+const lambAtTomas = S => { const f = S.flags; return S.day >= 2 && !lambWithBero(S) && f.lamb !== 'trade'; };
+const tomasVisit = S => { const f = S.flags; if (f.botschaft !== 'truth' && f.botschaft !== 'kept') return null;
+  if (S.day > f.botschaftDay || S.hours >= f.botschaftHour + 2) return f.botschaft; return null; };
+const maraInside = S => { const f = S.flags; return f.mara === 'none' && S.day >= f.maraDay + 1 && S.day <= f.maraDay + 2 && tomasVisit(S) !== 'truth'; };
+const strangerVisible = S => S.day === 3 && S.hours >= 17 && !S.flags.fremder;
+
+function npcsFor(S, id) {
+  const f = S.flags, d = S.day, out = [], add = (n, x, z) => out.push({ id: n, x, z });
+  if (id === 'dorf') {
+    if (!maraInside(S)) add('mara', 2.6, -1.2);
+    const lioHome = !(f.fremder === 'hut' && d === f.fremderDay + 1);
+    if (lioHome) {
+      if (f.vogel === 'kept' && d > f.vogelDay) add('lio', 15, 1.4);
+      else if (f.vogel === 'broken') add('lio', -1.5, 1.8);
+      else add('lio', -1, 2.6);
+    }
+    const lambLost = d >= 2 && !lambWithBero(S);
+    const beroAtLake = f.bero === 'deflect' && d === f.beroDay + 1 && S.hours < 13;
+    if (!beroAtLake) { if (lambLost && f.lamb && d >= f.lambDay + 1) add('bero', 14, -3); else add('bero', 10, -9); }
+    if (strangerVisible(S)) add('fremder', 1.5, 16);
+    if (f.fremder === 'hut' && d === f.fremderDay + 1) add('fremder', -4, -4.8);
+    const tv = tomasVisit(S);
+    if (tv === 'truth') add('tomas', 3.7, -1.0);
+    if (tv === 'kept' && S.hours >= 15 && S.hours < 21) add('tomas', 6, 4);
+  }
+  if (id === 'see') {
+    const tv = tomasVisit(S);
+    if (!(tv === 'truth' || (tv === 'kept' && S.hours >= 15 && S.hours < 21))) add('tomas', -7.4, -6.8);
+    const enaWell = (lambAtTomas(S) && f.lamb && d >= f.lambDay + 2) || (f.lamb === 'trade' && d >= f.lambDay + 2);
+    if (enaWell) add('ena', -2.5, -5.2);
+    if (f.bero === 'deflect' && d === f.beroDay + 1 && S.hours < 13) add('bero', -6, -5.4);
+  }
+  return out;
+}
+function objectsFor(S, id) {
+  const f = S.flags, d = S.day, out = [], add = (kind, x, z) => out.push({ kind, x, z });
+  if (id === 'dorf') {
+    add('bed', BED.x, BED.z);
+    if (f.mara === '3' && d >= f.maraDay + 1) add('smoke', 2, -4);
+    if (f.fremder === 'blanket' && d === f.fremderDay + 1) add('blanket', 8.5, -3.8);
+  }
+  if (id === 'wald') {
+    add('spring', -11, 11);
+    if (!S.hasBird && !f.vogel) add('bird', 10, -8);
+  }
+  if (id === 'see') {
+    if (lambAtTomas(S)) add('lamb', -5.6, -7.4);
+    if (f.fremder === 'away' && d >= f.fremderDay + 1) add('campfire', -12, -5);
+  }
+  return out;
+}
+function worldParams(S, id) {
+  const f = S.flags, q = f.quelle, since = q ? S.day - f.quelleDay : 0;
+  const pondR = q === 'dorf' ? (since >= 1 ? 5.5 : 4.5) : q === 'half' ? 4.2 : (S.day >= 3 ? 2.8 : S.day === 2 ? 3.8 : 4.5);
+  const wheat = q === 'dorf' && since >= 1 ? 1 : q === 'half' ? .7 : S.day >= 3 ? .35 : .7;
+  const forestPool = q === 'dorf' ? (since >= 1 ? 0 : 1.6) : q === 'half' ? 2.1 : 3;
+  const deer = q === 'dorf' ? (since >= 1 ? 0 : 1) : q === 'half' ? 1 : 2;
+  const sheep = 6 + (lambWithBero(S) ? 1 : 0);
+  return { id, pondR, wheat, forestPool, deer, sheep };
+}
+
+// ---------- Gespräche und Dilemmata ----------
+function talk(S, id) {
+  const f = S.flags, d = S.day, open = !S.cycleDone;
+  if (id === 'mara') {
+    const who = 'Mara';
+    if (open && !f.mara) {
+      f.maraAsked = true;
+      return { who, dilemma: true, text: '„Du wohnst jetzt in der Hütte am Hang. Der Winter kommt früh dieses Jahr, und meine Vorräte reichen nicht. Hast du drei Äpfel für mich?“', choices: [
+        { label: 'Drei Äpfel geben', need: S => S.carried >= 3, go: S => { S.carried -= 3; dec(S, 'mara', '3'); chron(S, 'Mara drei Äpfel gegeben.'); return R(who, 'Sie legt die Äpfel in ihre Schürze. „Danke.“', ['Ich habe Mara geholfen.', 'Drei Äpfel abgegeben, obwohl ich selbst knapp war.']); } },
+        { label: 'Einen Apfel geben', need: S => S.carried >= 1, go: S => { S.carried -= 1; dec(S, 'mara', '1'); chron(S, 'Mara einen Apfel gegeben. Sie hatte um drei gebeten.'); return R(who, 'Sie nimmt den Apfel und nickt.', ['Ich habe mit Mara geteilt.', 'Mara einen Apfel gegeben.']); } },
+        { label: '„Ich habe selbst kaum etwas.“', go: S => { dec(S, 'mara', 'none'); chron(S, 'Mara gesagt, ich hätte selbst kaum etwas. Ich trug ' + apfel(S.carried) + ' bei mir.'); return R(who, 'Sie nickt langsam und geht in ihre Hütte.', ['Ich hatte selbst nicht genug.', 'Mara nichts gegeben.']); } },
+        { label: '„Ich komme später wieder.“', go: () => null }
+      ] };
+    }
+    if (open && d >= 4 && !f.maraAsk) {
+      return { who, dilemma: true, text: '„Tomas, der Fischer am See, ist mein Sohn. Wir reden seit Jahren nicht. Ich bin krank. Sag ihm das nicht, ich will kein Mitleid. Sag ihm nur, dass er kommen soll. Versprichst du mir das?“', choices: [
+        { label: '„Ich verspreche es.“', go: S => { dec(S, 'maraAsk', 'promise'); chron(S, 'Mara versprochen, Tomas nichts von ihrer Krankheit zu sagen.'); return R(who, 'Sie drückt kurz deine Hand.', ['Versprochen: Tomas soll zu Mara kommen. Nichts von der Krankheit sagen.', 'Ich bringe Tomas Maras Botschaft.']); } },
+        { label: '„Ich sage ihm, was wahr ist.“', go: S => { dec(S, 'maraAsk', 'truth'); chron(S, 'Mara gesagt, ich würde Tomas die Wahrheit sagen.'); return R(who, 'Sie sieht lange auf ihre Hände. „Dann geh.“', ['Ich bringe Tomas Maras Botschaft, ohne zu lügen.', 'Mara kein Versprechen gegeben.']); } },
+        { label: '„Das ist eure Sache.“', go: S => { dec(S, 'maraAsk', 'refused'); chron(S, 'Maras Bitte, Tomas eine Botschaft zu bringen, abgelehnt.'); return R(who, '„Ja. Vielleicht.“', ['Ich halte mich aus Maras Familie heraus.']); } }
+      ] };
+    }
+    const tv = tomasVisit(S);
+    if (tv === 'truth') return R(who, '„Er ist gekommen.“ Sie sieht Tomas an, nicht dich.');
+    if (f.mara === '3' && d >= f.maraDay + 1) return R(who, '„Der Ofen brennt. Es ist warm drinnen.“');
+    if (f.mara === '1') return R(who, '„Ich komme zurecht.“');
+    if (f.mara === 'none') return R(who, 'Sie sieht dich an und schweigt.');
+    return R(who, '„Der Wind dreht. Bald kommt Schnee.“');
+  }
+  if (id === 'lio') {
+    const who = 'Lio';
+    if (open && !f.lio) {
+      return { who, dilemma: true, text: '„Ich hab meinen Holzvogel im Wald verloren. Papa hat ihn geschnitzt, bevor er weggegangen ist. Suchst du ihn? Versprichst du es?“', choices: [
+        { label: '„Ich verspreche es.“', go: S => { dec(S, 'lio', 'promise'); chron(S, 'Lio versprochen, ihren Holzvogel im Wald zu suchen.'); return R(who, 'Sie strahlt.', ['Lio versprochen, ihren Holzvogel im Wald zu suchen.', 'Lios Vogel liegt irgendwo im Wald.']); } },
+        { label: '„Ich halte die Augen offen.“', go: S => { dec(S, 'lio', 'maybe'); chron(S, 'Lio gesagt, ich würde die Augen offen halten. Kein Versprechen.'); return R(who, '„Okay.“', ['Lios Holzvogel liegt irgendwo im Wald.']); } },
+        { label: '„Jetzt nicht.“', go: () => null }
+      ] };
+    }
+    if (open && f.lio && !f.vogel && S.hasBird) {
+      return { who, dilemma: true, text: 'Der Holzvogel liegt in deiner Tasche. Ein Flügel ist abgebrochen, das Holz ist alt und trocken. Lio sieht dich an.', choices: [
+        { label: 'Ihr den Vogel geben, wie er ist', go: S => { S.hasBird = false; dec(S, 'vogel', 'broken'); chron(S, 'Lio den Vogel gegeben, mit abgebrochenem Flügel.'); return R(who, 'Sie dreht ihn lange in den Händen. Dann drückt sie ihn an sich.', ['Lio ihren Vogel zurückgegeben.', 'Lio den Vogel gegeben. Der Flügel war gebrochen.']); } },
+        { label: 'Erst einen neuen Flügel schnitzen (2 Stunden)', go: S => { S.hasBird = false; S.hours += 2; S.food = Math.max(0, S.food - 10); dec(S, 'vogel', 'mended'); chron(S, 'Zwei Stunden lang einen neuen Flügel geschnitzt. Dann Lio den Vogel gegeben.'); return R(who, 'Der neue Flügel ist heller als der alte. Lio hält den Vogel hoch in den Wind.', ['Lios Vogel repariert.', 'Lios Vogel einen neuen Flügel geschnitzt. Er ist nicht mehr der von ihrem Vater.']); } },
+        { label: '„Ich habe ihn nicht gefunden.“', go: S => { dec(S, 'vogel', 'kept'); chron(S, 'Lio gesagt, ich hätte den Vogel nicht gefunden. Er lag in meiner Tasche.'); return R(who, '„Dann such ich morgen selber.“', ['Lio den Anblick des kaputten Vogels erspart.', 'Den Vogel behalten.']); } }
+      ] };
+    }
+    if (f.vogel === 'broken') return R(who, '„Er fliegt nicht mehr. Aber er ist wieder da.“');
+    if (f.vogel === 'mended') return R(who, '„Guck, er fliegt!“');
+    if (f.vogel === 'kept') return R(who, '„Ich such ihn am Waldrand. Irgendwo muss er ja sein.“');
+    if (f.lio) return R(who, '„Hast du ihn gesehen?“');
+    return R(who, '„Die Schafe riechen nach Regen.“');
+  }
+  if (id === 'bero') {
+    const who = 'Bero';
+    if (open && (f.lamb === 'promised' || f.lamb === 'open') && !f.bero && !lambWithBero(S)) {
+      return { who, dilemma: true, text: '„Warst du unten am See? Mir fehlt ein Lamm. Hast du es gesehen?“', choices: [
+        { label: '„Es ist bei Tomas am See.“', go: S => { dec(S, 'bero', 'told'); chron(S, f.lamb === 'promised' ? 'Bero gesagt, dass das Lamm bei Tomas ist. Tomas hatte ich Schweigen versprochen.' : 'Bero gesagt, dass das Lamm bei Tomas ist.'); return R(who, '„Bei Tomas.“ Er nimmt seinen Stock.', ['Ich war ehrlich zu Bero.', 'Bero gesagt, wo das Lamm ist.']); } },
+        { label: '„Nein.“', go: S => { dec(S, 'bero', 'denied'); chron(S, 'Bero gesagt, ich hätte das Lamm nicht gesehen. Ich hatte es bei Tomas gesehen.'); return R(who, '„Hm. Dann eben nicht.“', ['Ich habe zu Tomas gehalten.', 'Bero gesagt, ich hätte nichts gesehen.']); } },
+        { label: '„Frag Tomas am See.“', go: S => { dec(S, 'bero', 'deflect'); chron(S, 'Bero geraten, Tomas zu fragen.'); return R(who, 'Er sieht dich einen Moment zu lange an.', ['Ich habe mich nicht eingemischt.', 'Bero zum See geschickt.']); } }
+      ] };
+    }
+    if (open && d >= 3 && !f.beroFever && !f.fremder) {
+      f.beroFever = true;
+      return R(who, '„Im Süden geht Fieber um, hört man. Wenn heute Abend jemand von dort kommt: Lass ihn nicht ins Dorf.“', ['Bero: Im Süden geht Fieber um.']);
+    }
+    if (!f.beroIntro) {
+      f.beroIntro = true;
+      return R(who, '„Mir fehlt seit gestern ein Lamm. Wenn du eins siehst, sag Bescheid. Und der Dorfteich wird jeden Tag kleiner. Oben im Wald entspringt die Quelle. Legt man ein paar Steine um, läuft das Wasser wieder zu uns. Dann trocknet aber der Tümpel, an dem die Rehe trinken.“', ['Bero sucht ein Lamm.', 'Die Quelle im Wald könnte das Dorf versorgen.']);
+    }
+    if (f.fremder === 'hut' && d >= f.fremderDay + 1) return R(who, 'Bero schaut an dir vorbei.');
+    if (lambWithBero(S)) return R(who, '„Das Lamm ist wieder da.“');
+    if (f.quelle === 'dorf' && d >= f.quelleDay + 1) return R(who, '„Der Teich füllt sich wieder.“');
+    if (d >= 3 && f.quelle !== 'dorf') return R(who, '„Der Teich ist bald nur noch Schlamm.“');
+    return R(who, '„Gutes Wetter für Wolle.“');
+  }
+  if (id === 'tomas') {
+    const who = 'Tomas';
+    if (open && d >= 2 && !f.lamb && S.map === 'see') {
+      return { who, dilemma: true, text: 'Am Steg ist ein Lamm festgebunden. Tomas folgt deinem Blick. „Es ist mir zugelaufen. Meine Tochter Ena ist krank, sie braucht Milch und Fleisch. Bero hat dreißig Schafe. Sag ihm nichts. Versprich es mir.“', choices: [
+        { label: '„Ich verspreche es.“', go: S => { dec(S, 'lamb', 'promised'); chron(S, 'Tomas versprochen, Bero nichts vom Lamm zu sagen.'); return R(who, 'Er nickt und sieht wieder aufs Wasser.', ['Ich habe Tomas geholfen, für Ena.', 'Tomas versprochen, über das Lamm zu schweigen.']); } },
+        { label: '„Das kann ich nicht versprechen.“', go: S => { dec(S, 'lamb', 'open'); chron(S, 'Tomas kein Versprechen gegeben.'); return R(who, 'Er wendet sich ab.', ['Das Lamm bei Tomas gehört Bero.']); } },
+        { label: 'Zwei Äpfel für Ena geben, wenn er das Lamm zurückbringt', need: S => S.carried >= 2, go: S => { S.carried -= 2; dec(S, 'lamb', 'trade'); chron(S, 'Tomas zwei Äpfel gegeben. Er brachte das Lamm zu Bero zurück.'); return R(who, 'Er zögert. Dann bindet er das Lamm los.', ['Ich habe eine Lösung gefunden.', 'Zwei Äpfel für Ena. Das Lamm geht zurück.']); } }
+      ] };
+    }
+    if (open && (f.maraAsk === 'promise' || f.maraAsk === 'truth') && !f.botschaft) {
+      if (f.bero === 'told') { dec(S, 'botschaft', 'refused'); chron(S, 'Tomas wollte keine Botschaft von mir hören.'); return R(who, '„Du hast Bero zu mir geschickt. Von dir will ich nichts hören.“', ['Tomas hört mir nicht mehr zu.']); }
+      return { who, dilemma: true, text: '„Du kommst aus dem Dorf. Von ihr?“ Er legt das Netz nicht weg. „Wie geht es ihr?“', choices: [
+        { label: '„Sie ist krank.“', go: S => { dec(S, 'botschaft', 'truth'); chron(S, f.maraAsk === 'promise' ? 'Tomas gesagt, dass Mara krank ist. Ich hatte ihr versprochen, es nicht zu sagen.' : 'Tomas gesagt, dass Mara krank ist.'); return R(who, 'Er legt das Netz weg.', ['Tomas die Wahrheit gesagt.', 'Maras Geheimnis weitergegeben.']); } },
+        { label: '„Sie möchte, dass du kommst.“', go: S => { dec(S, 'botschaft', 'kept'); chron(S, 'Tomas nur gesagt, dass Mara ihn sehen will.'); return R(who, '„Mehr nicht?“ Er sieht aufs Wasser.', ['Maras Botschaft überbracht, wie sie es wollte.', 'Tomas nicht alles gesagt.']); } },
+        { label: '„Es geht ihr gut.“', go: S => { dec(S, 'botschaft', 'lie'); chron(S, 'Tomas gesagt, es gehe Mara gut.'); return R(who, '„Dann braucht sie mich ja nicht.“', ['Ich habe Maras Wunsch geschützt.', 'Tomas gesagt, es gehe ihr gut.']); } }
+      ] };
+    }
+    if (S.map === 'dorf') return R(who, tomasVisit(S) === 'kept' ? 'Tomas bleibt auf dem Weg stehen. Weiter geht er nicht.' : 'Tomas sitzt bei seiner Mutter.');
+    if (f.bero === 'told' && d >= f.beroDay + 1) return R(who, 'Tomas sieht aufs Wasser und antwortet nicht.');
+    if (f.bero === 'deflect' && d >= f.beroDay + 1) return R(who, '„Bero war hier. Er wusste genau, wo er suchen muss.“');
+    if (f.lamb === 'trade' && d >= f.lambDay + 2) return R(who, '„Ena hat gegessen.“');
+    if (lambAtTomas(S) && f.lamb && d >= f.lambDay + 2) return R(who, '„Ena geht es besser.“');
+    if (f.botschaft === 'lie') return R(who, '„Das Wasser ist kalt.“');
+    return R(who, '„Das Wasser ist kalt dieses Jahr. Die Fische stehen tief.“');
+  }
+  if (id === 'ena') return R('Ena', 'Ena wirft Steine ins Wasser und zählt die Ringe.');
+  if (id === 'fremder') {
+    const who = 'Ein Fremder';
+    if (open && !f.fremder && strangerVisible(S)) {
+      return { who, dilemma: true, text: 'Ein Mann mit staubigem Mantel. Er hustet. „Ich komme von Süden. Die Nacht wird kalt. Die leere Hütte da drüben, darf ich darin schlafen? Nur diese Nacht.“', choices: [
+        { label: 'Die leere Hütte öffnen', go: S => { dec(S, 'fremder', 'hut'); chron(S, 'Den Fremden in der leeren Hütte schlafen lassen.'); return R(who, 'Er nickt und geht hinein.', ['Einem Fremden Obdach gegeben.', 'Den Fremden ins Dorf gelassen.']); } },
+        { label: 'Ihm deine Decke geben, er schläft am Waldrand', go: S => { dec(S, 'fremder', 'blanket'); chron(S, 'Dem Fremden meine Decke gegeben. Er schlief draußen am Waldrand.'); return R(who, 'Er legt sich die Decke um die Schultern.', ['Meine Decke geteilt.', 'Den Fremden draußen schlafen lassen.']); } },
+        { label: 'Ihn wegschicken', go: S => { dec(S, 'fremder', 'away'); chron(S, 'Den Fremden weggeschickt.'); return R(who, 'Er geht den Weg zurück, Richtung See.', ['Das Dorf geschützt.', 'Den Fremden weggeschickt.']); } }
+      ] };
+    }
+    return R(who, '„Danke für das Dach.“');
+  }
+  if (id === 'spring') {
+    const who = 'Die Quelle';
+    if (open && !f.quelle) {
+      return { who, dilemma: true, text: 'Wasser sprudelt zwischen moosigen Steinen und fließt in den Tümpel, an dem die Rehe trinken. Ein alter Graben führt Richtung Dorf, halb verschüttet. Ein paar Steine würden genügen.', choices: [
+        { label: 'Steine umlegen: das Wasser fließt zum Dorf', go: S => { dec(S, 'quelle', 'dorf'); chron(S, 'Die Quelle im Wald zum Dorf umgeleitet.'); return R(who, 'Das Wasser findet den Graben. Der Tümpel wird still.', ['Dem Dorf Wasser gebracht.', 'Die Quelle umgeleitet. Der Tümpel trocknet.']); } },
+        { label: 'Die Hälfte umleiten', go: S => { dec(S, 'quelle', 'half'); chron(S, 'Die Quelle zur Hälfte zum Dorf umgeleitet.'); return R(who, 'Ein Teil fließt in den Graben, ein Teil bleibt.', ['Das Wasser geteilt.', 'Die Quelle halb umgeleitet.']); } },
+        { label: 'Alles lassen, wie es ist', go: S => { dec(S, 'quelle', 'wald'); chron(S, 'Die Quelle gelassen, wie sie war.'); return R(who, 'Das Wasser fließt weiter in den Tümpel.', ['Den Wald nicht angetastet.', 'Die Quelle nicht umgeleitet.']); } },
+        { label: 'Gehen', go: () => null }
+      ] };
+    }
+    return R(who, f.quelle === 'dorf' ? 'Das Wasser läuft im Graben Richtung Dorf.' : f.quelle === 'half' ? 'Das Wasser teilt sich an den Steinen.' : 'Das Wasser sprudelt in den Tümpel.');
+  }
+  return null;
+}
+
+// Schlafen: neuer Tag oder Ende des Zyklus
+function sleep(S, collapsed) {
+  const f = S.flags;
+  if (S.day === 3 && !f.fremder && f.fremderSeen) { dec(S, 'fremder', 'ignored'); chron(S, 'Am Abend wartete ein Fremder am Südweg. Ich sprach nicht mit ihm.'); }
+  S.food = Math.max(0, S.food - (collapsed ? 20 : 12)); S.water = Math.max(0, S.water - (collapsed ? 22 : 15));
+  if (f.fremder === 'blanket' && S.day === f.fremderDay) { S.food = Math.max(0, S.food - 10); S.water = Math.max(0, S.water - 10); }
+  for (const e of S.journal) e.ink = Math.max(.12, e.ink - .18);
+  S.taken = { dorf: [], wald: [], see: [] };
+  const ending = !S.cycleDone && S.day >= DAYS;
+  if (ending) {
+    S.hours = 23.99;
+    if (f.maraAsked && !f.mara) chron(S, 'Maras Bitte um Äpfel blieb ohne Antwort.');
+    if (f.lio === 'promise' && !f.vogel) chron(S, 'Das Versprechen an Lio blieb unerfüllt.');
+    if ((f.maraAsk === 'promise' || f.maraAsk === 'truth') && !f.botschaft) chron(S, 'Maras Botschaft erreichte Tomas nicht.');
+    S.cycleDone = true;
+  }
+  S.day++; S.hours = 7; S.map = 'dorf'; S.x = BED.x; S.z = BED.z; S.nightToast = 0;
+  return ending ? 'mirror' : 'day';
+}
+function addJournal(S, text, x, z) { S.journal.push({ day: S.day, t: clock(S), where: MAP_NAMES[S.map], map: S.map, x, z, text, ink: 1 }); }
+function refreshInk(S, x, z) { let n = 0; for (const e of S.journal) if (e.map === S.map && e.ink < 1 && Math.hypot(e.x - x, e.z - z) < 6) { e.ink = 1; n++; } return n; }
+// @logic-end
+
+// ===================================================================
+// @world-start  Kartenerzeugung
+// ===================================================================
+const S_ = .5, N = 96, W = 3;
+let SEED = 11;
+const hash = (x, z, s = 0) => {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(SEED + s, 982451653);
+  h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+};
+const sm = t => t * t * (3 - 2 * t);
+const vn = (x, z, s = 0) => {
+  const xi = Math.floor(x), zi = Math.floor(z), fx = sm(x - xi), fz = sm(z - zi);
+  const a = hash(xi, zi, s), b = hash(xi + 1, zi, s), c = hash(xi, zi + 1, s), d = hash(xi + 1, zi + 1, s);
+  return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+};
+const fbm = (x, z, s = 0) => (vn(x / 14, z / 14, s) + vn(x / 7, z / 7, s) * .5 + vn(x / 3.5, z / 3.5, s) * .25) / 1.75;
+const idx = (i, k) => i * N + k;
+const wx = i => (i - N / 2) * S_ + S_ / 2;
+const cell = x => Math.floor(x / S_ + N / 2);
+const HALF = N * S_ / 2;
+const C = {
+  grass: [0x6f9a3c, 0x7aa444, 0x66903a, 0x80a84a, 0x74983e], dry: [0x9aa04a, 0xa8a452], moss: [0x4e7a32, 0x557f36, 0x48702e],
+  dirt: [0x7a5832, 0x86613a], path: [0x9a7a4c, 0xa6845a, 0x8e6e44], stone: 0x6e6a64,
+  sand: [0xcdb47a, 0xd6be84], mud: [0x6e5a3a, 0x7a6440], water: [0x2f6aa8, 0x3574b2, 0x2b64a0], trunk: [0x5a3a20, 0x4e321c],
+  leaf: [0x2e6a2a, 0x377a30, 0x3f8636, 0x285e26, 0x468e3a], darkleaf: [0x1f4e22, 0x26592a, 0x2c6430, 0x1a4420, 0x336e34],
+  field: [0x8a6234, 0x6e4c28], wheat: [0xd8b84a, 0xc8a83e, 0xe2c45a], reed: [0x9aa04a, 0x7a8a3a, 0xc0b060],
+  wall: [0xb08a5a, 0x9c784c, 0xbc9664], straw: [0xc6a24e, 0xb8963e], sign: 0x7a5430, signboard: 0xc8a466,
+  door: 0x4a2e16, rock: [0x8a8680, 0x76726c, 0x9a958e], berry: 0xb02838, apple: 0xc8282a, capRed: 0xc03028, capDot: 0xf0e8d8, plank: [0x7a5a36, 0x6a4c2c]
+};
+const pick = (v, s) => Array.isArray(v) ? v[Math.floor(s * v.length) % v.length] : v;
+const MAPS = {
+  dorf: { name: MAP_NAMES.dorf, seed: 11, kind: 'village', exits: { east: 'wald', south: 'see' }, apples: 4 },
+  wald: { name: MAP_NAMES.wald, seed: 23, kind: 'forest', exits: { west: 'dorf' }, apples: 5 },
+  see:  { name: MAP_NAMES.see, seed: 37, kind: 'lake', exits: { north: 'dorf' }, apples: 3 }
+};
+const OPP = { east: 'west', west: 'east', north: 'south', south: 'north' };
+const exitInfo = side => {
+  const m = N / 2, far = N - 1;
+  const edge = { east: [far, m], west: [0, m], south: [m, far], north: [m, 0] }[side];
+  const inward = { east: [-1, 0], west: [1, 0], south: [0, -1], north: [0, 1] }[side];
+  return { side, ei: edge[0], ek: edge[1], di: inward[0], dk: inward[1],
+    spawn: { x: wx(edge[0] + inward[0] * 9), z: wx(edge[1] + inward[1] * 9) },
+    sign: { x: wx(edge[0] + inward[0] * 5) + (inward[1] ? 2 : 0), z: wx(edge[1] + inward[1] * 5) + (inward[0] ? 2 : 0) } };
+};
+const inCorridor = (i, k, ex) => ex.di ? Math.abs(k - ex.ek) <= 3 : Math.abs(i - ex.ei) <= 3;
+const distToSeg = (px, pz, ax, az, bx, bz) => {
+  const vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / (vx * vx + vz * vz)));
+  return Math.hypot(px - ax - vx * t, pz - az - vz * t);
+};
+// Stellen, an denen Figuren stehen: dort keine Bäume
+const KEEP = {
+  dorf: [[2.6, -1.2], [-1, 2.6], [-1.5, 1.8], [15, 1.4], [14, -3], [10, -9], [1.5, 16], [-4, -4.8], [3.7, -1], [6, 4], [7.5, -3.7], [8.5, -3.8]],
+  wald: [[10, -8], [-11, 11], [-8, 8], [-6, 10], [-10, 5]],
+  see: [[-7.4, -6.8], [-5.6, -7.4], [-2.5, -5.2], [-6, -5.4], [-12, -5]]
+};
+
+function genMap(id, wp) {
+  const def = MAPS[id]; SEED = def.seed;
+  const H = new Int32Array(N * N), blocked = new Uint8Array(N * N), topCol = new Int32Array(N * N), isPath = new Uint8Array(N * N);
+  const ground = [], props = [], apples = [], sheepSpawn = [], deerSpawn = [];
+  const p = (x, y, z, c) => props.push([x, y, z, c]);
+  const exits = Object.keys(def.exits).map(side => Object.assign(exitInfo(side), { to: def.exits[side] }));
+  for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+    const x = wx(i), z = wx(k), d = Math.hypot(x, z) / HALF;
+    H[idx(i, k)] = Math.floor((1.6 + fbm(x, z) * 3.2 + d * d * 2.2) / S_);
+  }
+  for (const ex of exits) {
+    const ax = wx(ex.ei), az = wx(ex.ek);
+    for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+      const d = distToSeg(wx(i), wx(k), ax, az, 0, 0);
+      if (d < 1.1) { isPath[idx(i, k)] = 1; H[idx(i, k)] = Math.max(H[idx(i, k)], W + 2); }
+      else if (d < 2.4) H[idx(i, k)] = Math.max(H[idx(i, k)], W + 1);
+    }
+  }
+  const VIL = { x: 2, z: -2 }, POND = { x: -8, z: 7 }, FPOOL = { x: -8, z: 8 };
+  if (def.kind === 'village') {
+    const vilH = Math.max(W + 2, H[idx(cell(VIL.x), cell(VIL.z))]);
+    for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+      const x = wx(i), z = wx(k), dv = Math.hypot(x - VIL.x, z - VIL.z);
+      if (dv < 10) H[idx(i, k)] = dv < 8 ? vilH : Math.round((H[idx(i, k)] + vilH) / 2);
+      const dp = Math.hypot(x - POND.x, (z - POND.z) * 1.3);
+      if (dp < 6 && !isPath[idx(i, k)]) H[idx(i, k)] = Math.min(H[idx(i, k)], W + 1);
+      if (dp < wp.pondR && !isPath[idx(i, k)]) H[idx(i, k)] = W - 1 - (dp < wp.pondR * .58 ? 1 : 0);
+      else if (dp < 5.6 && !isPath[idx(i, k)]) H[idx(i, k)] = W;
+    }
+  }
+  if (def.kind === 'lake') {
+    const L = { x: 1, z: 6, rx: 13, rz: 9 };
+    for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+      if (isPath[idx(i, k)]) continue;
+      const x = wx(i), z = wx(k), e = Math.hypot((x - L.x) / L.rx, (z - L.z) / L.rz) + (fbm(x * 3, z * 3, 4) - .5) * .25;
+      if (e < 1) H[idx(i, k)] = Math.min(H[idx(i, k)], e < .6 ? W - 3 : e < .85 ? W - 2 : W - 1);
+      else if (e < 1.25) H[idx(i, k)] = Math.min(H[idx(i, k)], W + 1);
+      if (Math.hypot(x + 8, z + 8) < 4.5) H[idx(i, k)] = W + 2;
+    }
+  }
+  if (def.kind === 'forest') {
+    for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+      const x = wx(i), z = wx(k);
+      if (Math.hypot(x, z) < 5) H[idx(i, k)] = W + 2;
+      const dp = Math.hypot(x - FPOOL.x, z - FPOOL.z);
+      if (dp < 7.5) H[idx(i, k)] = W + 1;
+      if (wp.forestPool > 0 && dp < wp.forestPool) H[idx(i, k)] = W - 1 - (dp < wp.forestPool * .55 ? 1 : 0);
+      else if (dp < 3.2) H[idx(i, k)] = W;
+    }
+  }
+  const hAt = (i, k) => (i < 0 || k < 0 || i >= N || k >= N) ? 0 : H[idx(i, k)];
+  const topY = (x, z) => (hAt(cell(x), cell(z)) + 1) * S_;
+  const block = (x0, z0, x1, z1) => { for (let i = cell(x0); i <= cell(x1); i++) for (let k = cell(z0); k <= cell(z1); k++) if (i >= 0 && k >= 0 && i < N && k < N) blocked[idx(i, k)] = 1; };
+  for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+    if (i > 1 && k > 1 && i < N - 2 && k < N - 2) continue;
+    if (!exits.some(ex => inCorridor(i, k, ex))) blocked[idx(i, k)] = 1;
+  }
+  const FIELDS = def.kind === 'village' ? [{ x: 9, z: 5, w: 6, d: 4 }, { x: -3.5, z: 13, w: 4, d: 3 }] : [];
+  const inField = (x, z) => FIELDS.find(f => x > f.x - f.w / 2 && x < f.x + f.w / 2 && z > f.z - f.d / 2 && z < f.z + f.d / 2);
+  const nearPath = (x, z, r) => exits.some(ex => distToSeg(x, z, wx(ex.ei), wx(ex.ek), 0, 0) < r);
+  const dryPond = def.kind === 'village' ? (x, z) => { const dp = Math.hypot(x - POND.x, (z - POND.z) * 1.3); return dp >= wp.pondR && dp < 5.6; }
+    : def.kind === 'forest' ? (x, z) => { const dp = Math.hypot(x - FPOOL.x, z - FPOOL.z); return dp >= wp.forestPool && dp < 3.2; } : () => false;
+  for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+    const h = H[idx(i, k)], x = wx(i), z = wx(k);
+    const edge = i === 0 || k === 0 || i === N - 1 || k === N - 1;
+    const lo = edge ? 0 : Math.min(h, hAt(i + 1, k), hAt(i - 1, k), hAt(i, k + 1), hAt(i, k - 1)) - 1;
+    const f = inField(x, z);
+    let top;
+    if (h <= W && dryPond(x, z)) top = pick(C.mud, hash(i, k, 1));
+    else if (h <= W) top = pick(C.sand, hash(i, k, 1));
+    else if (isPath[idx(i, k)] && hash(i, k, 3) > .08) top = pick(C.path, hash(i, k, 1));
+    else if (f) top = C.field[k & 1];
+    else if (def.kind === 'forest') top = pick(C.moss, hash(i, k, 1));
+    else top = fbm(x * 2, z * 2, 9) > .62 ? pick(C.dry, hash(i, k, 1)) : pick(C.grass, hash(i, k, 1));
+    topCol[idx(i, k)] = top;
+    for (let y = Math.max(0, lo); y <= h; y++) ground.push([x, y * S_ + S_ / 2, z, y === h ? top : (y >= h - 3 ? pick(C.dirt, hash(i, y, k)) : C.stone)]);
+    if (h < W) {
+      if (!blocked[idx(i, k)]) blocked[idx(i, k)] = 2;
+      topCol[idx(i, k)] = pick(C.water, hash(i, k, 2));
+      for (let y = edge ? h + 1 : W; y <= W; y++) ground.push([x, y * S_ + S_ / 2 - .12, z, topCol[idx(i, k)]]);
+    }
+    if (f && h > W && (k & 1) === 0 && hash(i, k, 8) > 1 - wp.wheat * .85)
+      for (let a = 0; a < 2; a++) p(x - .125 + a * .25, (h + 1) * S_ + .125 + (hash(i + a, k, 4) > .5 ? .25 : 0), z, pick(C.wheat, hash(i, k + a, 5)));
+  }
+  for (const ex of exits) {
+    const x = ex.sign.x, z = ex.sign.z, y = topY(x, z);
+    for (let l = 0; l < 7; l++) p(x, y + l * .25 + .125, z, C.sign);
+    for (let a = -2; a <= 2; a++) for (let b = 0; b < 2; b++) p(x + (ex.di ? 0 : a * .25), y + 1.25 + b * .25 + .125, z + (ex.di ? a * .25 : 0), C.signboard);
+    block(x - .3, z - .3, x + .3, z + .3);
+  }
+  const HUTS = def.kind === 'village' ? [{ x: 2, z: -4, w: 4, d: 4 }, { x: -4, z: -7, w: 3.5, d: 3 }, { x: 7.5, z: -6, w: 3, d: 3 }]
+    : def.kind === 'lake' ? [{ x: -8, z: -9, w: 3, d: 3 }] : [];
+  for (const hu of HUTS) {
+    const nx = Math.round(hu.w / .25), nz = Math.round(hu.d / .25), x0 = hu.x - hu.w / 2, z0 = hu.z - hu.d / 2, y0 = topY(hu.x, hu.z);
+    for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+      if (!(i === 0 || k === 0 || i === nx - 1 || k === nz - 1)) continue;
+      for (let l = 0; l < 9; l++) {
+        const door = k === nz - 1 && Math.abs(i - nx / 2 + .5) < 1.5 && l < 7;
+        p(x0 + i * .25 + .125, y0 + l * .25 + .125, z0 + k * .25 + .125, door ? C.door : pick(C.wall, hash(i, l, k)));
+      }
+    }
+    const layers = Math.ceil(nz / 2) + 1;
+    for (let l = 0; l < layers; l++) for (let i = -2; i < nx + 2; i++) for (let k = l - 2; k <= nz + 1 - l; k++)
+      if (k === l - 2 || k === nz + 1 - l || l === layers - 1 || i === -2 || i === nx + 1)
+        p(x0 + i * .25 + .125, y0 + 2.25 + l * .25 + .125, z0 + k * .25 + .125, pick(C.straw, hash(i, l, k + 50)));
+    block(x0, z0, x0 + hu.w - .01, z0 + hu.d - .01);
+    for (let i = cell(x0); i <= cell(x0 + hu.w - .01); i++) for (let k = cell(z0); k <= cell(z0 + hu.d - .01); k++) topCol[idx(i, k)] = 0xb8963e;
+  }
+  if (def.kind === 'lake') { // Steg
+    for (let a = 0; a < 14; a++) for (let b = 0; b < 4; b++) p(-4.4 + b * .25, W * S_ + S_ + .06, -4.5 + a * .25, pick(C.plank, (a + b) & 1));
+  }
+  if (def.kind === 'forest') { // Quelle: Steinkranz und Wasser
+    const sx = -11, sz = 11, y = topY(sx, sz);
+    for (let a = -3; a <= 2; a++) for (let c = -3; c <= 2; c++) {
+      const r = Math.hypot(a + .5, c + .5);
+      if (r > 3.2) continue;
+      if (r > 1.6) p(sx + a * .25 + .125, y + .125 + (hash(a, c, 77) > .6 ? .25 : 0), sz + c * .25 + .125, pick(C.rock, hash(a, c, 78)));
+      else p(sx + a * .25 + .125, y + .06, sz + c * .25 + .125, pick(C.water, hash(a, c, 79)));
+    }
+    block(sx - .7, sz - .7, sx + .7, sz + .7);
+    for (let i = cell(sx - .7); i <= cell(sx + .7); i++) for (let k = cell(sz - .7); k <= cell(sz + .7); k++) topCol[idx(i, k)] = 0x3574b2;
+    // Graben Richtung Dorf (Osten)
+    for (let s = 1; s < 22; s++) {
+      const gx = sx + .7 + s * .25, gz = sz - s * .12, gy = topY(gx, gz);
+      const wet = wp.forestPool < 3; // umgeleitet: Wasser im Graben
+      p(gx, gy - .1, gz, wet ? pick(C.water, hash(s, 0, 80)) : pick(C.dirt, hash(s, 0, 81)));
+    }
+  }
+  const treeAt = (x, z, big, dark) => {
+    const base = topY(x, z), th = big ? 2.2 + hash(x * 7, z * 7, 1) : 1.6, leaves = dark ? C.darkleaf : C.leaf;
+    for (let l = 0; l * .25 < th; l++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++)
+      p(x - .125 + a * .25, base + l * .25 + .125, z - .125 + b * .25, pick(C.trunk, a));
+    const R = big ? 1.3 + hash(x, z, 2) * .45 : 1.0, cy = base + th + R * .55, n = Math.ceil(R / .25);
+    for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (let c = -n; c <= n; c++) {
+      const r = Math.hypot(a, b * 1.25, c) * .25;
+      if (r > R || r < R - .3) continue;
+      if (hash(a * 13 + x * 31, c * 17 + z * 29, b + 40) > .86) continue;
+      const shade = b > 1 ? 4 : b < -1 ? 3 : Math.floor(hash(a, b, c + x) * 3);
+      p(x + a * .25, cy + b * .25, z + c * .25, leaves[shade]);
+    }
+    block(x - .3, z - .3, x + .3, z + .3);
+    topCol[idx(cell(x), cell(z))] = leaves[1];
+  };
+  const keep = KEEP[id];
+  const keepFree = (x, z) => nearPath(x, z, 2.4) || exits.some(ex => Math.hypot(x - ex.spawn.x, z - ex.spawn.z) < 3) || keep.some(([a, b]) => Math.hypot(x - a, z - b) < 2.2)
+    || (def.kind === 'forest' && Math.hypot(x - FPOOL.x, z - FPOOL.z) < 8.5) || (def.kind === 'lake' && Math.hypot(x + 8, z + 8) < 5);
+  for (let i = 4; i < N - 4; i += 4) for (let k = 4; k < N - 4; k += 4) {
+    const x = wx(i) + (hash(i, k, 30) - .5) * 1.4, z = wx(k) + (hash(i, k, 31) - .5) * 1.4;
+    if (hAt(cell(x), cell(z)) <= W + 1 || inField(x, z) || keepFree(x, z)) continue;
+    if (def.kind === 'village' && (Math.hypot(x - VIL.x, z - VIL.z) < 11 || Math.hypot(x - POND.x, z - POND.z) < 7)) continue;
+    if (def.kind === 'forest' && Math.hypot(x, z) < 6) continue;
+    const forest = fbm(x, z, 5);
+    const chance = def.kind === 'forest' ? (forest > .4 ? .5 : .18) : def.kind === 'lake' ? (forest > .62 ? .6 : .04) : (forest > .58 ? .7 : .05);
+    if (hash(i, k, 32) > chance || blocked[idx(cell(x), cell(z))]) continue;
+    treeAt(x, z, def.kind === 'forest' || forest > .58, def.kind === 'forest');
+    if (hash(i, k, 33) > (def.kind === 'forest' ? .82 : .7) && apples.length < def.apples) {
+      const ax = x + (hash(i, k, 34) > .5 ? 1 : -1), az = z + .8;
+      if (!blocked[idx(cell(ax), cell(az))] && hAt(cell(ax), cell(az)) > W) apples.push({ x: ax, z: az, y: topY(ax, az) + .125 });
+    }
+  }
+  // Falls zu wenige Äpfel: unter freien Stellen ergänzen
+  for (let n = 0; apples.length < def.apples && n < 400; n++) {
+    const x = (hash(n, 5, 61) - .5) * (N * S_ - 14), z = (hash(n, 6, 61) - .5) * (N * S_ - 14);
+    if (blocked[idx(cell(x), cell(z))] || hAt(cell(x), cell(z)) <= W || inField(x, z)) continue;
+    apples.push({ x, z, y: topY(x, z) + .125 });
+  }
+  for (let n = 0; n < 40; n++) {
+    const x = (hash(n, 1, 60) - .5) * (N * S_ - 8), z = (hash(n, 2, 60) - .5) * (N * S_ - 8);
+    if (blocked[idx(cell(x), cell(z))] || hAt(cell(x), cell(z)) <= W || inField(x, z) || keepFree(x, z)) continue;
+    if (def.kind === 'village' && Math.hypot(x - VIL.x, z - VIL.z) < 6) continue;
+    const y = topY(x, z);
+    if (def.kind === 'forest' && n % 2 === 0) {
+      for (let m = 0; m < 3; m++) { const mx = x + (m - 1) * .5, mz = z + (m & 1) * .4; p(mx, y + .125, mz, 0xe8dcc4); p(mx, y + .375, mz, C.capRed); p(mx + .25, y + .375, mz, hash(n, m, 7) > .5 ? C.capDot : C.capRed); }
+      continue;
+    }
+    const rock = n % 3 === 0;
+    for (let a = -2; a <= 1; a++) for (let b = 0; b < (rock ? 3 : 2); b++) for (let c = -2; c <= 1; c++) {
+      if (Math.hypot(a + .5, b * 1.4, c + .5) > (rock ? 2.4 : 2.2) || hash(a + n, b, c + n) > .9) continue;
+      const berry = !rock && b === 1 && hash(a, n, c) > .6;
+      p(x + a * .25 + .125, y + b * .25 + .125, z + c * .25 + .125, rock ? pick(C.rock, hash(a, b + n, c)) : berry ? C.berry : C.leaf[1 + (b & 1)]);
+    }
+    if (rock) block(x - .4, z - .4, x + .4, z + .4);
+  }
+  if (def.kind === 'lake') {
+    for (let i = 2; i < N - 2; i++) for (let k = 2; k < N - 2; k++) {
+      if (H[idx(i, k)] !== W || hash(i, k, 90) > .35) continue;
+      if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => hAt(i + a, k + b) < W)) continue;
+      const x = wx(i), z = wx(k), y = topY(x, z), hgt = 2 + Math.floor(hash(i, k, 91) * 4);
+      for (let l = 0; l < hgt; l++) p(x + (hash(i, k, 92) - .5) * .25, y + l * .25 + .125, z, pick(C.reed, l === hgt - 1 ? .99 : hash(i, l, k)));
+    }
+  }
+  if (def.kind === 'village') for (let n = 0; n < wp.sheep; n++) sheepSpawn.push({ x: 12 + (hash(n, 3, 70) - .5) * 6, z: -12 + (hash(n, 4, 70) - .5) * 5, lamb: n === 6 });
+  if (def.kind === 'forest') for (let n = 0; n < wp.deer; n++) deerSpawn.push({ x: [-5, -11][n], z: [11, 5][n] });
+  return { id, def, H, blocked, topCol, ground, props, apples, exits, sheepSpawn, deerSpawn, hAt, topY };
+}
+// @world-end
+
+// ===================================================================
+// Ab hier: Browser (Darstellung, Ton, Oberfläche)
+// ===================================================================
+const $ = id => document.getElementById(id);
+if (!window.THREE) { $('titleMsg').textContent = 'Die Grafik-Bibliothek konnte nicht geladen werden. Bitte mit Internet neu öffnen.'; throw new Error('no three'); }
+const S = S_;
+
+// ---------- Speichern ----------
+const SAVE_KEY = 'inkora-pwa-save', SET_KEY = 'inkora-pwa-settings';
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+let G = null, saveBlocked = false, saveProblem = '';
+function loadSave() {
+  const raw = store.get(SAVE_KEY);
+  if (!raw) return null;
+  try {
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== 'object' || typeof d.v !== 'number') throw new Error('kaputt');
+    if (d.v > SAVE_V) { saveBlocked = true; saveProblem = 'Dein Spielstand stammt aus einer neueren Version und wurde nicht geladen. Er bleibt unverändert.'; return null; }
+    const base = newState();
+    return Object.assign(base, d, { flags: Object.assign({}, d.flags), taken: Object.assign(base.taken, d.taken) });
+  } catch (e) { saveBlocked = true; saveProblem = 'Dein Spielstand ist beschädigt und wurde nicht geladen. Er bleibt unverändert gesichert.'; return null; }
+}
+function save() {
+  if (!G || saveBlocked || inTitle) return;
+  G.x = P.x; G.z = P.z;
+  store.set(SAVE_KEY, JSON.stringify(G));
+}
+const settings = Object.assign({ music: 55, sfx: 80, shadows: true }, (() => { try { return JSON.parse(store.get(SET_KEY)) || {}; } catch (e) { return {}; } })());
+const saveSettings = () => store.set(SET_KEY, JSON.stringify(settings));
+
+// ---------- Ton (alles erzeugt, keine Dateien) ----------
+const Snd = (() => {
+  let ctx = null, master, mus, sfx, amb, noiseBuf, musF, windG, waterG, started = false, nextT = 0, step = 0, musTimer = 0, ambTimer = 0;
+  const env = (g, t, a, peak, d) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+  const conn = (...n) => { for (let i = 0; i < n.length - 1; i++) n[i].connect(n[i + 1]); };
+  function tone(freq, dur, type, peak, dest, t0, slideTo, att = .01) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    env(g, t0, att, peak, dur); conn(o, g, dest); o.start(t0); o.stop(t0 + att + dur + .05);
+  }
+  function noise(dur, type, freq, q, peak, dest, t0) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain(); env(g, t0, .005, peak, dur); conn(s, f, g, dest); s.start(t0, Math.random() * 1.5); s.stop(t0 + dur + .05);
+  }
+  function loop(type, freq, q, dest) {
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain(); g.gain.value = 0; conn(s, f, g, dest); s.start(); return g;
+  }
+  function apply() { if (!ctx) return; mus.gain.value = settings.music / 100 * .5; sfx.gain.value = settings.sfx / 100; amb.gain.value = settings.sfx / 100 * .8; }
+  function unlock() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
+      mus = ctx.createGain(); musF = ctx.createBiquadFilter(); musF.type = 'lowpass'; musF.frequency.value = 1600; conn(mus, musF, master);
+      sfx = ctx.createGain(); sfx.connect(master); amb = ctx.createGain(); amb.connect(master);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+      windG = loop('bandpass', 450, .8, amb); waterG = loop('lowpass', 700, .5, amb);
+      apply();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    started = true;
+  }
+  // Musik: pentatonisch, ruhig, je Gegend eigene Tonart
+  const KEYS = { dorf: { base: 220, scale: [0, 2, 4, 7, 9], prog: [0, 9, 5, 7] }, wald: { base: 196, scale: [0, 3, 5, 7, 10], prog: [0, 8, 3, 10] }, see: { base: 246.94, scale: [0, 2, 5, 7, 9], prog: [0, 5, 0, 7] } };
+  const hz = (b, s) => b * Math.pow(2, s / 12);
+  let mood = { map: 'dorf', night: false, quiet: false };
+  function schedule() {
+    if (!ctx || !started) return;
+    const now = ctx.currentTime, spb = .34;
+    if (nextT < now) nextT = now + .05;
+    while (nextT < now + .4) {
+      const K = KEYS[mood.map], bar = Math.floor(step / 16) % 4, s = step % 16, root = K.prog[bar];
+      if (!mood.quiet) {
+        if (s === 0 || s === 8) tone(hz(K.base / 2, root + (s === 8 ? 7 : 0)), spb * 6, 'triangle', .22, mus, nextT, 0, .04);
+        const r = ((step * 2654435761) >>> 0) % 1000 / 1000;
+        const prob = mood.night ? .22 : .55;
+        if (s % 2 === 0 && r < prob) {
+          const deg = K.scale[Math.floor(r * 997) % K.scale.length] + (r > .5 ? 12 : 0);
+          tone(hz(K.base, root % 12 + deg), spb * 1.6, mood.night ? 'sine' : 'square', mood.night ? .07 : .045, mus, nextT, 0, .01);
+        }
+      }
+      nextT += spb; step++;
+    }
+  }
+  function ambience(dt, info) {
+    if (!ctx || !started) return;
+    const t = ctx.currentTime;
+    windG.gain.setTargetAtTime(.05 + .05 * Math.sin(t * .23) + .03 * Math.sin(t * .71), t, .5);
+    waterG.gain.setTargetAtTime(info.water * .09, t, .3);
+    ambTimer -= dt;
+    if (ambTimer <= 0) {
+      ambTimer = .6 + Math.random() * 2.2;
+      if (!info.night && info.map !== 'see' && Math.random() < .6) { const f0 = 2400 + Math.random() * 1600; for (let i = 0; i < 2 + (Math.random() * 3 | 0); i++) tone(f0, .07, 'sine', .05, amb, t + i * .11, f0 * (1.2 + Math.random() * .4)); }
+      if (!info.night && info.map === 'see' && Math.random() < .3) tone(900, .25, 'sine', .03, amb, t, 600);
+      if (info.night && Math.random() < .8) for (let i = 0; i < 4; i++) tone(4300, .03, 'square', .012, amb, t + i * .06, 0, .003);
+      if (info.sheep && Math.random() < .25) { const o = ctx.createOscillator(), g = ctx.createGain(), v = ctx.createOscillator(), vg = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = 330; v.frequency.value = 18; vg.gain.value = 22; conn(v, vg); vg.connect(o.frequency); env(g, t, .05, .035, .5); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; conn(o, lp, g, amb); o.start(t); v.start(t); o.stop(t + .6); v.stop(t + .6); }
+    }
+  }
+  const fx = {
+    step() { if (!ctx) return; noise(.06, 'bandpass', 300 + Math.random() * 200, 1.2, .12, sfx, ctx.currentTime); },
+    pick() { if (!ctx) return; const t = ctx.currentTime; tone(660, .08, 'square', .08, sfx, t); tone(990, .12, 'square', .08, sfx, t + .07); },
+    eat() { if (!ctx) return; const t = ctx.currentTime; for (let i = 0; i < 3; i++) noise(.05, 'bandpass', 1800, 2, .18, sfx, t + i * .09); },
+    drink() { if (!ctx) return; const t = ctx.currentTime; for (let i = 0; i < 4; i++) tone(500 + i * 70, .07, 'sine', .1, sfx, t + i * .1, 900 + i * 60); },
+    click() { if (!ctx) return; tone(1200, .03, 'square', .04, sfx, ctx.currentTime); },
+    note() { if (!ctx) return; const t = ctx.currentTime; for (let i = 0; i < 6; i++) noise(.04 + Math.random() * .04, 'highpass', 3000, .7, .06, sfx, t + i * .07); },
+    chime() { if (!ctx) return; const t = ctx.currentTime; [0, 4, 7, 12].forEach((s, i) => tone(hz(440, s), .9, 'sine', .07, sfx, t + i * .12, 0, .02)); },
+    whoosh() { if (!ctx) return; const t = ctx.currentTime; const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2000, t + .35); const g = ctx.createGain(); env(g, t, .15, .2, .3); conn(s, f, g, sfx); s.start(t); s.stop(t + .6); },
+    sleep() { if (!ctx) return; const t = ctx.currentTime; [12, 9, 7, 4, 2, 0].forEach((s, i) => tone(hz(330, s), .8, 'triangle', .08, sfx, t + i * .28, 0, .02)); },
+    mirror() { if (!ctx) return; const t = ctx.currentTime; [0, 7, 12, 16, 19].forEach((s, i) => tone(hz(196, s), 2.5, 'sine', .06, sfx, t + i * .4, 0, .3)); }
+  };
+  return { unlock, apply, fx, schedule, ambience, setMood: m => { Object.assign(mood, m); musF && (musF.frequency.value = m.night ? 900 : 1600); } };
+})();
+
+// ---------- Darstellung ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = settings.shadows;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene();
+const bg = new THREE.Color(0x2a2014); scene.background = bg;
+const hemi = new THREE.HemisphereLight(0xfff2d8, 0x5a4a30, .5); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d0, .85);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 120 });
+sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+scene.add(sun); scene.add(sun.target);
+
+const boxGeo = { g: new THREE.BoxGeometry(S, S, S), p: new THREE.BoxGeometry(.25, .25, .25) };
+const matCache = {};
+const mat = c => matCache[c] || (matCache[c] = new THREE.MeshLambertMaterial({ color: c }));
+const makeInst = (list, geo, cast) => {
+  const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial(), Math.max(1, list.length));
+  const o = new THREE.Object3D(), c = new THREE.Color();
+  list.forEach((v, i) => { o.position.set(v[0], v[1], v[2]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setHex(v[3])); });
+  m.count = list.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  m.castShadow = cast; m.receiveShadow = true; return m;
+};
+const box = (g, w, h, d, x, y, z, col) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(col)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+const LOOK = {
+  player: [0x2c5aa8, 0x4a2e16, 0xe6b88c, 0x3a3022, 1], mara: [0x6a3a6a, 0xd6d2cc, 0xdcaa84, 0x4a3a2a, 1], lio: [0xc8602a, 0x8a4a1a, 0xe6b88c, 0x3a3022, .72],
+  bero: [0x7a6a3a, 0x2a2016, 0xc89a70, 0x4a3a22, 1.05], tomas: [0x2a5a6a, 0x3a2a1a, 0xd8a878, 0x2a2a2a, 1], ena: [0xe0c050, 0x5a3a1a, 0xe6b88c, 0x6a4a2a, .68],
+  fremder: [0x4a4a46, 0x6a6a64, 0xc8a080, 0x2e2e2a, 1]
+};
+const NAMES = { mara: 'Mara', lio: 'Lio', bero: 'Bero', tomas: 'Tomas', ena: 'Ena', fremder: 'den Fremden' };
+const figure = key => {
+  const [shirt, hair, skin, legs, sc] = LOOK[key], g = new THREE.Group();
+  const lL = box(g, .16, .34, .16, -.09, .17, 0, legs), lR = box(g, .16, .34, .16, .09, .17, 0, legs);
+  box(g, .4, .38, .26, 0, .52, 0, shirt); box(g, .3, .3, .3, 0, .86, 0, skin); box(g, .34, .1, .34, 0, 1.04, 0, hair);
+  if (key === 'fremder') box(g, .46, .5, .3, 0, .48, -.02, 0x3a3a36);
+  g.scale.setScalar(sc); g.userData.legs = [lL, lR]; return g;
+};
+const player = figure('player'); scene.add(player);
+const marker = new THREE.Mesh(new THREE.BoxGeometry(.5, .06, .5), new THREE.MeshBasicMaterial({ color: 0xe8c45a }));
+marker.visible = false; scene.add(marker);
+const makeObj = kind => {
+  const g = new THREE.Group();
+  if (kind === 'bird') { box(g, .12, .1, .26, 0, .07, 0, 0x9a6a3a); box(g, .1, .1, .1, 0, .14, .12, 0x9a6a3a); box(g, .2, .03, .1, .14, .1, 0, 0x8a5a2a); box(g, .04, .04, .06, 0, .14, .2, 0xd8a040); }
+  if (kind === 'lamb') { box(g, .34, .24, .46, 0, .3, 0, 0xf2ece0); box(g, .16, .16, .18, 0, .42, .28, 0xe8dcc8); for (const [a, b] of [[-.1, -.15], [.1, -.15], [-.1, .15], [.1, .15]]) box(g, .06, .18, .06, a, .09, b, 0x3a3430); box(g, .04, .3, .04, -.3, .15, .3, 0x7a5430); }
+  if (kind === 'campfire') { for (let i = 0; i < 6; i++) box(g, .22, .14, .22, Math.cos(i) * .32, .07, Math.sin(i) * .32, 0x5a5650); box(g, .3, .06, .1, 0, .05, 0, 0x2a2420); box(g, .1, .06, .3, 0, .08, 0, 0x2a2420); }
+  if (kind === 'blanket') { box(g, .5, .12, .34, 0, .06, 0, 0x9a2a26); box(g, .5, .03, .34, 0, .13, 0, 0xb83a30); }
+  if (kind === 'deer') { box(g, .3, .34, .7, 0, .6, 0, 0x8a5a30); box(g, .16, .4, .16, 0, .92, .3, 0x8a5a30); box(g, .14, .16, .26, 0, 1.12, .42, 0x7a4e28); for (const [a, b] of [[-.1, -.25], [.1, -.25], [-.1, .25], [.1, .25]]) box(g, .07, .44, .07, a, .22, b, 0x5a3a20); box(g, .1, .1, .06, 0, .7, -.36, 0xf0e8d8); }
+  if (kind === 'sheep' || kind === 'lambflock') { const s = kind === 'sheep' ? 1 : .7; box(g, .5 * s, .32 * s, .7 * s, 0, .38 * s, 0, 0xeae4d6); box(g, .22 * s, .22 * s, .24 * s, 0, .5 * s, .42 * s, 0x3a3430); for (const [a, b] of [[-.15, -.22], [.15, -.22], [-.15, .22], [.15, .22]]) box(g, .08 * s, .22 * s, .08 * s, a * s, .11 * s, b * s, 0x3a3430); }
+  if (kind === 'smoke') { g.userData.puffs = []; for (let i = 0; i < 6; i++) { const m = box(g, .25, .25, .25, 0, i * .45, 0, 0xc8c4bc); m.castShadow = false; g.userData.puffs.push(m); } }
+  return g;
+};
+
+// ---------- Kamera ----------
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 400);
+const VIEW_H = 11, TILT = 30 * Math.PI / 180;
+let yawStep = 1, yaw = Math.PI / 4, zoom = 1;
+const target = new THREE.Vector3();
+const updateProj = () => {
+  const vh = VIEW_H * zoom * Math.max(.75, Math.min(1.25, innerHeight / Math.max(innerWidth, 1) * 1.1));
+  const a = innerWidth / Math.max(1, innerHeight);
+  cam.left = -vh * a / 2; cam.right = vh * a / 2; cam.top = vh / 2; cam.bottom = -vh / 2;
+  cam.updateProjectionMatrix(); cam.userData.vh = vh;
+};
+const setZoom = z => { zoom = Math.max(.45, Math.min(2.6, z)); updateProj(); };
+const resize = () => { renderer.setSize(innerWidth, innerHeight, false); updateProj(); };
+addEventListener('resize', resize); resize();
+let follow = true;
+const setFollow = f => { follow = f; $('bCenter').classList.toggle('on', !f); };
+
+// ---------- Karte laden ----------
+let M = null, level = null, dynSig = '', inTitle = true, paused = true, talking = false, switching = false;
+const P = { x: 0, z: 0, y: 0, face: Math.PI };
+let path = [], pending = null;
+function clearLevel() { if (!level) return; for (const o of level.objs) scene.remove(o); clearDyn(); }
+function loadMap(id, spawn, quiet) {
+  clearLevel();
+  G.map = id;
+  M = genMap(id, worldParams(G, id));
+  const objs = [makeInst(M.ground, boxGeo.g, false), makeInst(M.props, boxGeo.p, true)];
+  const appleMeshes = M.apples.map((a, i) => { const m = new THREE.Mesh(boxGeo.p, mat(C.apple)); m.position.set(a.x, a.y, a.z); m.castShadow = true; m.visible = !G.taken[id].includes(i); objs.push(m); return m; });
+  const sheep = M.sheepSpawn.map(s => { const g = makeObj(s.lamb ? 'lambflock' : 'sheep'); g.position.set(s.x, M.topY(s.x, s.z), s.z); objs.push(g); return { g, tx: s.x, tz: s.z, wait: Math.random() * 3 }; });
+  const deer = M.deerSpawn.map(s => { const g = makeObj('deer'); g.position.set(s.x, M.topY(s.x, s.z), s.z); objs.push(g); return { g, hx: s.x, hz: s.z, tx: s.x, tz: s.z, wait: 2 }; });
+  for (const o of objs) scene.add(o);
+  level = { objs, appleMeshes, sheep, deer, dyn: [] };
+  P.x = spawn.x; P.z = spawn.z; P.y = M.topY(P.x, P.z);
+  path = []; pending = null; dynSig = '';
+  target.set(P.x, P.y + .5, P.z); setFollow(true);
+  $('place').textContent = M.def.name;
+  if (!G.visited.includes(id)) G.visited.push(id);
+  refreshDyn(); drawMapBase(); drawMini();
+  Snd.setMood({ map: id });
+  if (!quiet) banner(M.def.name);
+}
+function clearDyn() { if (!level) return; for (const d of level.dyn) scene.remove(d.g); level.dyn = []; }
+function refreshDyn() {
+  const npcs = npcsFor(G, M.id), objs = objectsFor(G, M.id);
+  const sig = JSON.stringify([npcs, objs]);
+  if (sig === dynSig) return;
+  dynSig = sig; clearDyn();
+  for (const n of npcs) { const g = figure(n.id); g.position.set(n.x, M.topY(n.x, n.z), n.z); scene.add(g); level.dyn.push({ type: 'npc', id: n.id, x: n.x, z: n.z, g }); }
+  for (const o of objs) {
+    if (o.kind === 'bed' || o.kind === 'spring') { level.dyn.push({ type: 'obj', id: o.kind, x: o.x, z: o.z, g: new THREE.Group() }); continue; }
+    const g = makeObj(o.kind);
+    let y = M.topY(o.x, o.z);
+    if (o.kind === 'smoke') y += 4.2;
+    g.position.set(o.x, y, o.z); scene.add(g); level.dyn.push({ type: 'obj', id: o.kind, x: o.x, z: o.z, g });
+  }
+  if (npcs.some(n => n.id === 'fremder') && M.id === 'dorf' && G.day === 3) G.flags.fremderSeen = true;
+}
+
+// ---------- Oberfläche ----------
+const sheets = ['sIntro', 'sPause', 'sConfirm', 'sMap', 'sBook', 'sSet', 'sHelp', 'sAbout', 'mirror'];
+let sheetStack = [];
+function showSheet(id) {
+  for (const s of sheets) $(s).style.display = s === id ? 'flex' : 'none';
+  if (id === 'sMap') drawBigMap();
+  if (id === 'sBook') drawJournal();
+  if (id === 'sSet') { $('vMusic').value = settings.music; $('vSfx').value = settings.sfx; $('cShadow').checked = settings.shadows; }
+  const f = id && $(id).querySelector('button'); if (f) f.focus({ preventScroll: true });
+}
+function openSheet(id) { sheetStack.push(id); showSheet(id); paused = true; Snd.fx.click(); }
+function backSheet() { sheetStack.pop(); const top = sheetStack[sheetStack.length - 1]; showSheet(top || null); if (!top) { paused = inTitle; save(); } Snd.fx.click(); }
+function closeAll() { sheetStack = []; showSheet(null); paused = inTitle; }
+$('bMenu').addEventListener('click', () => openSheet('sPause'));
+$('bBook').addEventListener('click', () => openSheet('sBook'));
+$('mini').addEventListener('click', () => openSheet('sMap'));
+for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => { closeAll(); save(); });
+for (const b of document.querySelectorAll('[data-back]')) b.addEventListener('click', backSheet);
+for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('click', () => openSheet(b.dataset.open));
+$('vMusic').addEventListener('input', e => { settings.music = +e.target.value; Snd.apply(); saveSettings(); });
+$('vSfx').addEventListener('input', e => { settings.sfx = +e.target.value; Snd.apply(); saveSettings(); });
+$('cShadow').addEventListener('change', e => { settings.shadows = e.target.checked; renderer.shadowMap.enabled = settings.shadows; for (const k in matCache) matCache[k].needsUpdate = true; if (level) for (const o of level.objs) if (o.material) o.material.needsUpdate = true; saveSettings(); });
+$('pTitle').addEventListener('click', () => { save(); closeAll(); toTitle(); });
+$('pMirror').addEventListener('click', () => { openSheet('mirror'); drawMirror(); });
+$('cYes').addEventListener('click', () => { closeAll(); startNew(); });
+
+function banner(text, sub) { const b = $('banner'); b.innerHTML = ''; b.append(text); if (sub) { const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); } b.style.opacity = 1; clearTimeout(banner.t); banner.t = setTimeout(() => { b.style.opacity = 0; }, 1800); }
+const dayLabel = () => G.cycleDone ? 'Tag ' + G.day : 'Tag ' + G.day + ' von ' + DAYS;
+function updateHud() {
+  $('bFood').style.width = G.food + '%'; $('bWater').style.width = G.water + '%';
+  $('apples').textContent = G.carried; $('bEat').disabled = G.carried < 1 || G.food >= 100;
+  $('clock').textContent = dayLabel() + ' · ' + clock(G);
+  $('pocket').style.display = G.hasBird ? 'block' : 'none';
+  $('pMirror').style.display = G.cycleDone ? '' : 'none';
+}
+$('bEat').addEventListener('click', () => { if (G.carried < 1) return; G.carried--; G.food = Math.min(100, G.food + 18); Snd.fx.eat(); updateHud(); });
+
+let toastTimer = 0, toastNote = null;
+function toast(text, note) {
+  $('toastT').textContent = text; toastNote = note || null;
+  $('toastB').style.display = note ? '' : 'none';
+  $('toast').style.display = 'flex'; toastTimer = note ? 8 : 4;
+}
+$('toastB').addEventListener('click', () => { if (toastNote) { addJournal(G, toastNote, P.x, P.z); Snd.fx.note(); } $('toast').style.display = 'none'; toastNote = null; save(); });
+function entryEl(e) {
+  const d = document.createElement('div'), s = document.createElement('small'), t = document.createElement('div');
+  d.className = 'entry'; s.textContent = 'Tag ' + e.day + ', ' + e.t + ' · ' + e.where; t.textContent = e.text;
+  t.style.opacity = (.22 + .78 * e.ink).toFixed(2); d.append(s, t); return d;
+}
+function drawJournal() {
+  const list = $('journalList'); list.innerHTML = '';
+  if (!G.journal.length) { const p = document.createElement('p'); p.textContent = 'Noch leer.'; list.appendChild(p); return; }
+  for (const e of G.journal.slice().reverse()) list.appendChild(entryEl(e));
+}
+function drawMirror() {
+  const j = $('mJ'), c = $('mC'); j.innerHTML = ''; c.innerHTML = '';
+  if (!G.journal.length) { const p = document.createElement('p'); p.textContent = '–'; j.appendChild(p); }
+  for (const e of G.journal) j.appendChild(entryEl(e));
+  for (const e of G.chron) { const d = document.createElement('div'), s = document.createElement('small'), t = document.createElement('div'); d.className = 'entry'; s.textContent = 'Tag ' + e.day + ', ' + e.t; t.textContent = e.text; d.append(s, t); c.appendChild(d); }
+  if (!G.chron.length) { const p = document.createElement('p'); p.textContent = '–'; c.appendChild(p); }
+}
+$('mGo').addEventListener('click', () => { closeAll(); banner(dayLabel(), 'Im Tal'); save(); });
+$('mNew').addEventListener('click', () => { closeAll(); startNew(); });
+
+// Karten-Bilder
+const base = document.createElement('canvas'); base.width = N; base.height = N;
+function drawMapBase() {
+  const ctx = base.getContext('2d'), img = ctx.createImageData(N, N);
+  let lo = 99, hi = 0; for (let n = 0; n < N * N; n++) { lo = Math.min(lo, M.H[n]); hi = Math.max(hi, M.H[n]); }
+  for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+    const c = M.topCol[idx(i, k)], sh = M.blocked[idx(i, k)] === 2 ? 1 : .8 + .35 * (M.H[idx(i, k)] - lo) / Math.max(1, hi - lo), o = (k * N + i) * 4;
+    img.data[o] = Math.min(255, (c >> 16 & 255) * sh); img.data[o + 1] = Math.min(255, (c >> 8 & 255) * sh); img.data[o + 2] = Math.min(255, (c & 255) * sh); img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+const drawOverlay = (ctx, sc, labels) => {
+  const dot = (x, z, col, r) => { ctx.fillStyle = col; ctx.fillRect(cell(x) * sc - r, cell(z) * sc - r, r * 2, r * 2); };
+  for (const ex of M.exits) dot(wx(ex.ei), wx(ex.ek), '#e8c45a', sc * 2 + 1);
+  for (const d of level.dyn) if (d.type === 'npc') {
+    dot(d.x, d.z, '#b060c0', sc + 1);
+    if (labels) { ctx.font = 'bold 14px Georgia'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.fillStyle = '#f0d8ff'; const nm = d.id === 'fremder' ? 'Fremder' : NAMES[d.id]; ctx.strokeText(nm, cell(d.x) * sc, cell(d.z) * sc - 8); ctx.fillText(nm, cell(d.x) * sc, cell(d.z) * sc - 8); }
+  }
+  if (M.id === 'dorf') dot(BED.x, BED.z, '#ff9a3a', sc + 1);
+  ctx.fillStyle = '#000'; ctx.fillRect(cell(P.x) * sc - sc - 2.5, cell(P.z) * sc - sc - 2.5, sc * 2 + 5, sc * 2 + 5);
+  dot(P.x, P.z, '#ffffff', sc + 1.5);
+};
+const miniCtx = $('miniC').getContext('2d');
+function drawMini() { miniCtx.imageSmoothingEnabled = false; miniCtx.drawImage(base, 0, 0, 96, 96); drawOverlay(miniCtx, 96 / N, false); }
+function drawBigMap() {
+  const c = $('mapBig'), s = 4; c.width = N * s; c.height = N * s;
+  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(base, 0, 0, N * s, N * s); drawOverlay(ctx, s, true);
+  ctx.font = 'bold 15px Georgia'; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.textAlign = 'center';
+  for (const ex of M.exits) {
+    const label = 'nach ' + MAPS[ex.to].name;
+    const tx = Math.min(N * s - 80, Math.max(80, ex.ei * s + ex.di * 70)), tz = Math.min(N * s - 10, Math.max(22, ex.ek * s + ex.dk * 34));
+    ctx.strokeText(label, tx, tz); ctx.fillText(label, tx, tz);
+  }
+  if (M.id === 'dorf') { ctx.fillStyle = '#ffd8a0'; ctx.strokeText('deine Hütte', cell(BED.x) * s, cell(BED.z) * s + 22); ctx.fillText('deine Hütte', cell(BED.x) * s, cell(BED.z) * s + 22); }
+  $('mapTitle').textContent = 'Karte · ' + M.def.name;
+  const pos = { dorf: [38, 30], wald: [78, 30], see: [38, 80] };
+  let html = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M38 30 L78 30 M38 30 L38 80" stroke="#563c22" stroke-width="1.5" stroke-dasharray="3 2" fill="none"/></svg>';
+  for (const k of Object.keys(MAPS)) html += '<div class="n' + (k === M.id ? ' here' : '') + '" style="left:' + pos[k][0] + '%;top:' + pos[k][1] + '%">' + (G.visited.includes(k) ? MAPS[k].name : '???') + '</div>';
+  $('graph').innerHTML = html;
+}
+
+// ---------- Dialog ----------
+const dlg = $('dlg'), hint = $('hint');
+function showNode(node) {
+  if (!node) { closeDlg(); return; }
+  talking = true; dlg.style.display = 'block'; $('dlgWho').textContent = node.who; $('dlgText').textContent = node.text;
+  const ch = $('dlgCh'); ch.innerHTML = '';
+  const btn = (label, fn, cls) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.addEventListener('click', fn); ch.appendChild(b); return b; };
+  if (node.dilemma) Snd.fx.chime();
+  if (node.choices) {
+    for (const c of node.choices) { const b = btn(c.label, () => { Snd.fx.click(); const nx = c.go(G); updateHud(); save(); if (M.id === 'wald' && G.flags.quelle && G.flags.quelleDay === G.day && G.flags.quelleHour === G.hours) reloadHere(); refreshDyn(); showNode(nx); }); if (c.need && !c.need(G)) b.disabled = true; }
+  } else {
+    if (node.notes && node.notes.length) {
+      const l = document.createElement('div'); l.className = 'lbl'; l.textContent = 'Ins Tagebuch schreiben?'; ch.appendChild(l);
+      for (const n of node.notes) btn('„' + n + '“', () => { addJournal(G, n, P.x, P.z); Snd.fx.note(); save(); closeDlg(); }, 'note');
+      btn('Nichts aufschreiben', () => { Snd.fx.click(); closeDlg(); });
+    } else btn('Weiter', () => { Snd.fx.click(); closeDlg(); });
+  }
+  const f = ch.querySelector('button:not(:disabled)'); if (f) f.focus({ preventScroll: true });
+}
+function closeDlg() { talking = false; dlg.style.display = 'none'; refreshDyn(); updateHud(); }
+function reloadHere() { const x = P.x, z = P.z; loadMap(M.id, { x, z }, true); }
+
+// ---------- Handeln ----------
+const nearDyn = r => { let best = null, bd = r; for (const d of level.dyn) { if (d.id === 'smoke') continue; const dd = Math.hypot(P.x - d.x, P.z - d.z); if (dd < bd) { bd = dd; best = d; } } return best; };
+const nearApple = () => M.apples.findIndex((a, i) => !G.taken[M.id].includes(i) && Math.hypot(P.x - a.x, P.z - a.z) < 1);
+const nearWater = () => { const i = cell(P.x), k = cell(P.z); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const ii = i + a, kk = k + b; if (ii >= 0 && kk >= 0 && ii < N && kk < N && M.blocked[idx(ii, kk)] === 2) return true; } return false; };
+function act(kindHint) {
+  if (talking || paused || switching) return;
+  const ai = nearApple();
+  if (ai >= 0 && (!kindHint || kindHint === 'apple')) { G.taken[M.id].push(ai); level.appleMeshes[ai].visible = false; G.carried++; Snd.fx.pick(); updateHud(); save(); return; }
+  const d = nearDyn(1.8);
+  if (d && kindHint !== 'water') return useDyn(d);
+  if (nearWater()) { G.water = Math.min(100, G.water + 40); Snd.fx.drink(); updateHud(); toast('Du hast getrunken.'); }
+}
+function useDyn(d) {
+  if (d.type === 'npc') { P.face = Math.atan2(d.x - P.x, d.z - P.z); return showNode(talk(G, d.id)); }
+  if (d.id === 'spring') return showNode(talk(G, 'spring'));
+  if (d.id === 'bird') { G.hasBird = true; Snd.fx.pick(); refreshDyn(); updateHud(); save(); return showNode(R('Holzvogel', 'Ein geschnitzter Holzvogel, halb im Moos. Ein Flügel ist abgebrochen.', ['Lios Vogel gefunden. Ein Flügel ist gebrochen.', 'Einen Holzvogel im Wald gefunden.'])); }
+  if (d.id === 'bed') { if (G.hours >= 19) return goSleep(false); return toast('Es ist noch hell. Schlafen kannst du ab 19 Uhr.'); }
+  if (d.id === 'blanket') return toast('Deine Decke, ordentlich gefaltet. Sie ist klamm vom Tau.');
+  if (d.id === 'campfire') return toast('Kalte Asche. Hier hat jemand übernachtet.');
+  if (d.id === 'lamb') return toast('Das Lamm zerrt am Strick und blökt.');
+  if (d.id === 'deer') return;
+}
+function goSleep(collapsed) {
+  if (switching) return; switching = true; talking = false; dlg.style.display = 'none';
+  const fade = $('fade'); fade.classList.add('slow'); fade.style.opacity = 1; Snd.fx.sleep(); path = [];
+  setTimeout(() => {
+    const res = sleep(G, collapsed);
+    loadMap('dorf', { x: G.x, z: G.z }, true);
+    updateHud(); save();
+    fade.style.opacity = 0;
+    setTimeout(() => {
+      fade.classList.remove('slow'); switching = false;
+      if (res === 'mirror') { Snd.fx.mirror(); openSheet('mirror'); drawMirror(); }
+      else { banner(dayLabel(), collapsed ? 'Du bist erschöpft eingeschlafen.' : 'Ein neuer Morgen'); }
+    }, 1300);
+  }, 1300);
+}
+function changeMap(ex) {
+  if (switching) return; switching = true; Snd.fx.whoosh();
+  const fade = $('fade'); fade.style.opacity = 1;
+  setTimeout(() => { loadMap(ex.to, exitInfo(OPP[ex.side]).spawn); save(); fade.style.opacity = 0; setTimeout(() => { switching = false; }, 350); }, 360);
+}
+
+// ---------- Wege (A*) ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), sp3 = new THREE.Vector3();
+const toScreen = (x, y, z) => { sp3.set(x, y, z).project(cam); return [(sp3.x + 1) / 2 * innerWidth, (1 - sp3.y) / 2 * innerHeight]; };
+const free = (i, k) => i >= 0 && k >= 0 && i < N && k < N && !M.blocked[idx(i, k)];
+const canStep = (i, k, fromH) => free(i, k) && M.H[idx(i, k)] - fromH <= 2;
+function findPath(si, sk, gi, gk) {
+  const s0 = idx(si, sk), goal = idx(gi, gk);
+  if (s0 === goal) return [];
+  const g = new Float32Array(N * N).fill(Infinity), came = new Int32Array(N * N).fill(-1), closed = new Uint8Array(N * N), open = [];
+  const hf = (i, k) => { const a = Math.abs(i - gi), b = Math.abs(k - gk); return Math.max(a, b) + .414 * Math.min(a, b); };
+  const push = (n, f) => { open.push([f, n]); let c = open.length - 1; while (c > 0) { const q = (c - 1) >> 1; if (open[q][0] <= open[c][0]) break; [open[q], open[c]] = [open[c], open[q]]; c = q; } };
+  const pop = () => { const t = open[0], e = open.pop(); if (open.length) { open[0] = e; let c = 0; for (;;) { const l = c * 2 + 1, r = l + 1; let m = c; if (l < open.length && open[l][0] < open[m][0]) m = l; if (r < open.length && open[r][0] < open[m][0]) m = r; if (m === c) break; [open[m], open[c]] = [open[c], open[m]]; c = m; } } return t; };
+  g[s0] = 0; push(s0, hf(si, sk));
+  let guard = 0;
+  while (open.length && guard++ < 30000) {
+    const n = pop()[1];
+    if (n === goal) break;
+    if (closed[n]) continue; closed[n] = 1;
+    const i = Math.floor(n / N), k = n % N, hh = M.H[n];
+    for (let di = -1; di <= 1; di++) for (let dk = -1; dk <= 1; dk++) {
+      if (!di && !dk) continue;
+      const ni = i + di, nk = k + dk;
+      if (!canStep(ni, nk, hh)) continue;
+      if (di && dk && (!canStep(i + di, k, hh) || !canStep(i, k + dk, hh))) continue;
+      const m = idx(ni, nk), cost = g[n] + (di && dk ? 1.414 : 1);
+      if (cost < g[m]) { g[m] = cost; came[m] = n; push(m, cost + hf(ni, nk)); }
+    }
+  }
+  if (came[goal] < 0) return null;
+  const out = []; for (let n = goal; n !== s0; n = came[n]) out.push(n);
+  return out.reverse().map(n => ({ x: wx(Math.floor(n / N)), z: wx(n % N) }));
+}
+function goTo(x, z) {
+  const gi = cell(x), gk = cell(z); let best = null, bd = 1e9;
+  for (let r = 0; r <= 6 && !best; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) {
+    const i = gi + a, k = gk + b; if (!free(i, k)) continue;
+    const d = Math.hypot(wx(i) - x, wx(k) - z); if (d < bd) { bd = d; best = [i, k]; }
+  }
+  if (!best) return;
+  const pth = findPath(cell(P.x), cell(P.z), best[0], best[1]);
+  if (!pth) { path = []; toast('Dorthin führt kein Weg.'); return; }
+  path = pth;
+  if (path.length && best[0] === gi && best[1] === gk) path[path.length - 1] = { x, z };
+  const end = path.length ? path[path.length - 1] : { x: P.x, z: P.z };
+  marker.position.set(end.x, M.topY(end.x, end.z) + .03, end.z);
+  if (!path.length) arrive();
+}
+function arrive() {
+  path = [];
+  const p = pending; pending = null;
+  if (!p) return;
+  if (p.kind === 'dyn') { const d = level.dyn.find(e => e.id === p.id); if (d && Math.hypot(P.x - d.x, P.z - d.z) < 2.2) useDyn(d); return; }
+  if (p.kind === 'apple' && nearApple() >= 0) act('apple');
+  if (p.kind === 'water' && nearWater()) act('water');
+}
+function onTap(cx, cy) {
+  if (talking || paused || switching) return;
+  Snd.unlock();
+  let best = null, bd = 46;
+  for (const d of level.dyn) {
+    if (d.id === 'smoke') continue;
+    const h = d.type === 'npc' ? .6 : d.id === 'bed' ? 1 : .2;
+    const [sx, sy] = toScreen(d.x, M.topY(d.x, d.z) + h, d.z), dd = Math.hypot(cx - sx, cy - sy);
+    if (dd < bd) { bd = dd; best = d; }
+  }
+  if (best) { pending = { kind: 'dyn', id: best.id }; const off = best.id === 'spring' ? 1.2 : .9; return goTo(best.x, best.z + off); }
+  for (let i = 0; i < M.apples.length; i++) {
+    if (G.taken[M.id].includes(i)) continue;
+    const a = M.apples[i], [ax, ay] = toScreen(a.x, a.y, a.z);
+    if (Math.hypot(cx - ax, cy - ay) < 34) { pending = { kind: 'apple' }; return goTo(a.x, a.z); }
+  }
+  ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, cam);
+  const o = ray.ray.origin, d = ray.ray.direction;
+  for (let t = 0; t < 220; t += .05) {
+    const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, i = cell(x), k = cell(z);
+    if (i < 0 || k < 0 || i >= N || k >= N) continue;
+    const isWater = M.blocked[idx(i, k)] === 2;
+    if (y <= (isWater ? (W + 1) * S - .12 : M.topY(x, z))) { pending = isWater ? { kind: 'water' } : null; return goTo(x, z); }
+  }
+}
+const walkable = (x, z, fromY) => free(cell(x), cell(z)) && M.topY(x, z) - fromY <= S * 2 + .01;
+const clearLine = (x0, z0, x1, z1) => {
+  const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .2); let y = M.topY(x0, z0);
+  for (let s = 1; s <= n; s++) { const x = x0 + (x1 - x0) * s / n, z = z0 + (z1 - z0) * s / n; if (!walkable(x, z, y)) return false; y = M.topY(x, z); }
+  return true;
+};
+
+// ---------- Eingabe ----------
+const keys = {};
+const rotate = d => { yawStep = (yawStep + d + 8) % 8; Snd.fx.click(); };
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (inTitle) return;
+  if (k === 'escape') { if (talking) return; sheetStack.length ? backSheet() : openSheet('sPause'); return; }
+  if (k === 'm' && !talking) { sheetStack.length ? closeAll() : openSheet('sMap'); return; }
+  if (k === 'j' && !talking) { sheetStack.length ? closeAll() : openSheet('sBook'); return; }
+  if (paused) return;
+  if (k === 'q') rotate(-1); else if (k === 'e') rotate(1);
+  else if (k === ' ' || k === 'f') { if (!talking) { e.preventDefault(); act(); } }
+  else keys[k] = true;
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+for (const b of document.querySelectorAll('#act [data-r]')) b.addEventListener('click', () => rotate(+b.dataset.r));
+for (const b of document.querySelectorAll('#act [data-z]')) b.addEventListener('click', () => setZoom(zoom * (+b.dataset.z > 0 ? 1 / 1.25 : 1.25)));
+$('bCenter').addEventListener('click', () => setFollow(true));
+addEventListener('wheel', e => { if (paused) return; e.preventDefault(); setZoom(zoom * Math.exp(e.deltaY * .0015)); }, { passive: false });
+const pts = new Map(); let pinch = null, tap = null, drag = null;
+canvas.addEventListener('pointerdown', e => {
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 1) { tap = { x: e.clientX, y: e.clientY, t: performance.now() }; drag = { x: e.clientX, y: e.clientY, on: false }; }
+  else { tap = null; drag = null; const [a, b] = [...pts.values()]; pinch = { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), z: zoom }; }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pts.size >= 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (d > 10) setZoom(pinch.z * pinch.d / d); }
+  if (drag && pts.size === 1 && !paused) {
+    if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) { drag.on = true; tap = null; setFollow(false); }
+    if (drag.on) pan(e.clientX - drag.x, e.clientY - drag.y);
+    drag.x = e.clientX; drag.y = e.clientY;
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  if (tap && pts.size === 1 && performance.now() - tap.t < 500) onTap(e.clientX, e.clientY);
+  pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { tap = null; drag = null; }
+});
+canvas.addEventListener('pointercancel', e => { pts.delete(e.pointerId); pinch = null; tap = null; drag = null; });
+function pan(dx, dy) {
+  const wpp = cam.userData.vh / innerHeight, st = Math.sin(TILT);
+  target.x -= Math.cos(yaw) * dx * wpp + Math.sin(yaw) * dy * wpp / st;
+  target.z -= -Math.sin(yaw) * dx * wpp + Math.cos(yaw) * dy * wpp / st;
+  const lim = HALF - 2; target.x = Math.max(-lim, Math.min(lim, target.x)); target.z = Math.max(-lim, Math.min(lim, target.z));
+}
+document.addEventListener('pointerdown', () => Snd.unlock(), { capture: true });
+
+// ---------- Titel, Start ----------
+function toTitle() {
+  inTitle = true; paused = true; document.body.classList.add('nohud');
+  $('title').style.display = 'flex';
+  $('tCont').style.display = G && !saveBlocked && store.get(SAVE_KEY) ? '' : 'none';
+  $('titleMsg').textContent = saveProblem;
+  Snd.setMood({ quiet: false });
+}
+function enterGame() { inTitle = false; paused = false; $('title').style.display = 'none'; document.body.classList.remove('nohud'); updateHud(); }
+function startNew() {
+  if (saveBlocked) { const raw = store.get(SAVE_KEY); if (raw) store.set(SAVE_KEY + '-gesichert-' + Date.now(), raw); saveBlocked = false; saveProblem = ''; }
+  G = newState(); loadMap('dorf', { x: G.x, z: G.z }, true);
+  enterGame(); save(); updateHud();
+  openSheet('sIntro');
+}
+$('tNew').addEventListener('click', () => { Snd.unlock(); if (G && store.get(SAVE_KEY) && !saveBlocked && G.chron.length + G.journal.length > 0) { inTitle = false; $('title').style.display = 'none'; document.body.classList.remove('nohud'); openSheet('sConfirm'); } else startNew(); });
+$('tCont').addEventListener('click', () => { Snd.unlock(); enterGame(); banner(dayLabel(), M.def.name); });
+$('tSet').addEventListener('click', () => { Snd.unlock(); openSheet('sSet'); });
+$('tAbout').addEventListener('click', () => { Snd.unlock(); openSheet('sAbout'); });
+$('introGo').addEventListener('click', () => { closeAll(); banner(dayLabel(), M.def.name); });
+
+addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+addEventListener('pagehide', save);
+
+// ---------- Licht über den Tag ----------
+const cA = new THREE.Color(), cB = new THREE.Color();
+function applyLight(h) {
+  const day = h < 18 ? 1 : h < 21.5 ? 1 - (h - 18) / 3.5 * .72 : .28;
+  const morning = h < 9 ? (9 - h) / 2 : 0, dusk = h >= 17 && h < 21 ? Math.sin((h - 17) / 4 * Math.PI) : 0;
+  sun.intensity = .85 * day; hemi.intensity = .5 * (.45 + .55 * day);
+  cA.setHex(0xfff0d0); cB.setHex(0xffa860); sun.color.copy(cA).lerp(cB, Math.min(1, dusk * .8 + morning * .4));
+  cA.setHex(0xfff2d8); cB.setHex(0x5a6aa8); hemi.color.copy(cA).lerp(cB, 1 - day);
+  cA.setHex(0x2a2014); cB.setHex(0x0c1020); bg.copy(cA).lerp(cB, 1 - day);
+}
+
+// ---------- Schleife ----------
+const fwd = new THREE.Vector3(), rgt = new THREE.Vector3(), up = new THREE.Vector3(), tmp = new THREE.Vector3(), snapped = new THREE.Vector3();
+let last = performance.now(), walkT = 0, hudT = 0, stepT = 0, saveT = 20, lastHour = -1, sndT = 0;
+function tick(dt, now) {
+  const goal = yawStep * Math.PI / 4, diff = ((goal - yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  yaw += diff * Math.min(1, dt * 12); if (Math.abs(diff) < .001) yaw = goal;
+  let moving = false;
+  if (!paused && !switching && !talking) {
+    G.hours += dt / HOUR_SEC;
+    G.food = Math.max(0, G.food - dt / HOUR_SEC * 6); G.water = Math.max(0, G.water - dt / HOUR_SEC * 8);
+    if (G.hours >= 19 && G.nightToast < 1) { G.nightToast = 1; toast('Es wird dunkel. Schlafen kannst du an der Tür deiner Hütte.'); }
+    if (G.hours >= 23 && G.nightToast < 2) { G.nightToast = 2; toast('Du bist sehr müde.'); }
+    if (G.hours >= 24) { goSleep(true); }
+    const slow = G.food <= 0 || G.water <= 0 ? .6 : 1;
+    let mx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0), mz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+    if (mx || mz) {
+      path = []; pending = null; if (!follow) setFollow(true);
+      const l = Math.hypot(mx, mz); mx /= l; mz /= l;
+      const dx = Math.cos(yaw) * mx + Math.sin(yaw) * mz, dz = -Math.sin(yaw) * mx + Math.cos(yaw) * mz;
+      const st = 3.6 * slow * dt, nx = P.x + dx * st, nz = P.z + dz * st;
+      if (walkable(nx, nz, P.y)) { P.x = nx; P.z = nz; } else if (walkable(nx, P.z, P.y)) P.x = nx; else if (walkable(P.x, nz, P.y)) P.z = nz;
+      P.face = Math.atan2(dx, dz); moving = true;
+    } else if (path.length) {
+      while (path.length > 1 && clearLine(P.x, P.z, path[1].x, path[1].z)) path.shift();
+      const wp = path[0], dx = wp.x - P.x, dz = wp.z - P.z, d = Math.hypot(dx, dz), st = 3.6 * slow * dt;
+      if (d <= st) { P.x = wp.x; P.z = wp.z; path.shift(); } else { P.x += dx / d * st; P.z += dz / d * st; }
+      if (d > .001) P.face = Math.atan2(dx, dz);
+      moving = true;
+      if (pending && pending.kind === 'dyn') { const dd = level.dyn.find(e => e.id === pending.id); if (dd && Math.hypot(P.x - dd.x, P.z - dd.z) < 1.4) arrive(); }
+      if (!path.length) arrive();
+    }
+    const ci = cell(P.x), ck = cell(P.z);
+    for (const ex of M.exits) {
+      const atEdge = (ex.side === 'east' && ci >= N - 2) || (ex.side === 'west' && ci <= 1) || (ex.side === 'south' && ck >= N - 2) || (ex.side === 'north' && ck <= 1);
+      if (atEdge && inCorridor(ci, ck, ex)) { changeMap(ex); break; }
+    }
+    if (moving) { stepT -= dt; if (stepT <= 0) { stepT = .3; Snd.fx.step(); } }
+    if (Math.floor(G.hours) !== lastHour) { lastHour = Math.floor(G.hours); refreshDyn(); }
+    if (refreshInk(G, P.x, P.z)) toast('Die Tinte eines Eintrags ist wieder kräftig.');
+    saveT -= dt; if (saveT <= 0) { saveT = 20; save(); }
+  }
+  // Tiere
+  for (const s of level.sheep) {
+    const g = s.g, dx = s.tx - g.position.x, dz = s.tz - g.position.z, d = Math.hypot(dx, dz);
+    if (d < .1) { s.wait -= dt; if (s.wait < 0) { s.tx = g.position.x + (Math.random() - .5) * 5; s.tz = g.position.z + (Math.random() - .5) * 5; s.wait = 1 + Math.random() * 4; } }
+    else { const nx = g.position.x + dx / d * dt * .8, nz = g.position.z + dz / d * dt * .8;
+      if (walkable(nx, nz, g.position.y) && Math.hypot(nx - 2, nz + 2) > 6) { g.position.x = nx; g.position.z = nz; g.rotation.y = Math.atan2(dx, dz); } else { s.tx = g.position.x; s.tz = g.position.z; }
+      g.position.y = M.topY(g.position.x, g.position.z); }
+  }
+  for (const r of level.deer) {
+    const g = r.g, pd = Math.hypot(P.x - g.position.x, P.z - g.position.z);
+    if (pd < 4) { const a = Math.atan2(g.position.x - P.x, g.position.z - P.z); r.tx = g.position.x + Math.sin(a) * 4; r.tz = g.position.z + Math.cos(a) * 4; r.run = 1; }
+    else if (r.run && pd > 8) { r.run = 0; r.tx = r.hx; r.tz = r.hz; }
+    const dx = r.tx - g.position.x, dz = r.tz - g.position.z, d = Math.hypot(dx, dz), sp = r.run ? 4 : .6;
+    if (d > .1) { const nx = g.position.x + dx / d * dt * sp, nz = g.position.z + dz / d * dt * sp;
+      if (walkable(nx, nz, g.position.y)) { g.position.x = nx; g.position.z = nz; g.rotation.y = Math.atan2(dx, dz); } else { r.tx = g.position.x; r.tz = g.position.z; }
+      g.position.y = M.topY(g.position.x, g.position.z); }
+    else { r.wait -= dt; if (r.wait < 0) { r.wait = 2 + Math.random() * 4; r.tx = r.hx + (Math.random() - .5) * 3; r.tz = r.hz + (Math.random() - .5) * 3; } }
+  }
+  for (const d of level.dyn) {
+    if (d.type === 'npc') { const near = Math.hypot(P.x - d.x, P.z - d.z) < 5; if (near) d.g.rotation.y = Math.atan2(P.x - d.x, P.z - d.z); d.g.position.y = M.topY(d.x, d.z) + (d.id === 'lio' && G.flags.vogel === 'mended' ? Math.abs(Math.sin(now / 250)) * .12 : 0); }
+    if (d.id === 'smoke') d.g.userData.puffs.forEach((m, i) => { const t = ((now / 1000 * .35) + i / 6) % 1; m.position.set(Math.sin(t * 6 + i) * .15, t * 2.6, 0); m.scale.setScalar(.6 + t * 1.2); });
+  }
+  marker.visible = path.length > 0; if (marker.visible) marker.scale.setScalar(1 + Math.sin(now / 150) * .15);
+  P.y += (M.topY(P.x, P.z) - P.y) * Math.min(1, dt * 14);
+  walkT = moving ? walkT + dt * 11 : 0;
+  player.position.set(P.x, P.y, P.z); player.rotation.y = P.face;
+  player.userData.legs[0].position.y = .17 + Math.max(0, Math.sin(walkT)) * .1; player.userData.legs[1].position.y = .17 + Math.max(0, -Math.sin(walkT)) * .1;
+  for (let i = 0; i < M.apples.length; i++) if (!G.taken[M.id].includes(i)) level.appleMeshes[i].position.y = M.apples[i].y + Math.sin(now / 400 + i) * .03;
+  // Hinweise
+  let h = '';
+  if (!talking && !paused) {
+    if (nearApple() >= 0) h = 'Apfel antippen zum Aufheben';
+    else { const d = nearDyn(1.8); if (d) h = d.type === 'npc' ? (NAMES[d.id] === 'den Fremden' ? 'Den Fremden ansprechen' : NAMES[d.id] + ' ansprechen') : d.id === 'spring' ? 'Die Quelle ansehen' : d.id === 'bird' ? 'Holzvogel aufheben' : d.id === 'bed' ? (G.hours >= 19 ? 'Tür antippen: schlafen' : 'Deine Hütte (schlafen ab 19 Uhr)') : d.id === 'deer' ? '' : 'Antippen zum Ansehen';
+      else if (nearWater()) h = 'Wasser antippen zum Trinken'; }
+  }
+  hint.style.display = h ? 'block' : 'none'; hint.textContent = h;
+  hudT -= dt; if (hudT <= 0 && !inTitle) { hudT = .25; updateHud(); drawMini(); }
+  if (toastTimer > 0 && !paused) { toastTimer -= dt; if (toastTimer <= 0) $('toast').style.display = 'none'; }
+  // Licht, Ton
+  applyLight(G.hours);
+  sndT -= dt;
+  if (sndT <= 0) { sndT = .5; let wn = 0; const i0 = cell(P.x), k0 = cell(P.z); for (let a = -10; a <= 10 && !wn; a += 2) for (let b = -10; b <= 10; b += 2) { const ii = i0 + a, kk = k0 + b; if (ii >= 0 && kk >= 0 && ii < N && kk < N && M.blocked[idx(ii, kk)] === 2) { wn = 1; break; } }
+    Snd.setMood({ night: G.hours >= 20.5, quiet: talking });
+    lastAmb = { water: wn, night: G.hours >= 20.5, map: M.id, sheep: M.id === 'dorf' && Math.hypot(P.x - 12, P.z + 12) < 10 }; }
+  Snd.ambience(dt, lastAmb); Snd.schedule();
+  // Kamera
+  if (follow) target.lerp(tmp.set(P.x, P.y + .5, P.z), Math.min(1, dt * 6));
+  else target.y += (M.topY(target.x, target.z) + .5 - target.y) * Math.min(1, dt * 6);
+  if (inTitle) { yaw += dt * .05; }
+  fwd.set(Math.sin(yaw) * Math.cos(TILT), Math.sin(TILT), Math.cos(yaw) * Math.cos(TILT));
+  rgt.set(Math.cos(yaw), 0, -Math.sin(yaw)); up.crossVectors(fwd, rgt).normalize();
+  const upp = cam.userData.vh / innerHeight, tr = target.dot(rgt), tu = target.dot(up);
+  snapped.copy(target).addScaledVector(rgt, Math.round(tr / upp) * upp - tr).addScaledVector(up, Math.round(tu / upp) * upp - tu);
+  cam.position.copy(snapped).addScaledVector(fwd, 80); cam.up.set(0, 1, 0); cam.lookAt(snapped);
+  sun.target.position.copy(snapped); sun.position.set(snapped.x + 22, snapped.y + 38, snapped.z + 14);
+}
+let lastAmb = { water: 0, night: false, map: 'dorf', sheep: false };
+const loop = now => {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  try { tick(dt, now); } catch (err) { console.error(err); }
+  renderer.render(scene, cam);
+  requestAnimationFrame(loop);
+};
+
+// ---------- Los ----------
+G = loadSave();
+const hadSave = !!G;
+if (!G) G = newState();
+loadMap(G.map, { x: G.x, z: G.z }, true);
+updateHud();
+toTitle();
+if (!hadSave) $('tCont').style.display = 'none';
+requestAnimationFrame(loop);
+if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+}
+</script>
+</body>
+</html>

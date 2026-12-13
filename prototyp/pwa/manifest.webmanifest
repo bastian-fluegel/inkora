@@ -1,0 +1,17 @@
+{
+  "name": "Inkora – Fünf Tage im Tal",
+  "short_name": "Inkora",
+  "description": "Ein gewaltfreies Retro-Spiel über Entscheidungen ohne richtige Antwort, ein Tagebuch und das, was wirklich geschah.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a140c",
+  "theme_color": "#3a2a1a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
