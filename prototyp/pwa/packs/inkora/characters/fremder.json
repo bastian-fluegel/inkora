@@ -1,0 +1,204 @@
+{
+ "id": "fremder",
+ "name": "Der Fremde",
+ "stranger": "Der Fremde",
+ "look": {
+  "shirt": "#4a4a46",
+  "hair": "#6a6a64",
+  "skin": "#c8a080",
+  "legs": "#2e2e2a",
+  "scale": 1,
+  "coat": "#3a3a36"
+ },
+ "voice": {
+  "freq": 92,
+  "wave": "triangle"
+ },
+ "portrait": [
+  [
+   "#2e2e2a",
+   2,
+   1,
+   12,
+   3
+  ],
+  [
+   "#2e2e2a",
+   2,
+   4,
+   2,
+   8
+  ],
+  [
+   "#2e2e2a",
+   12,
+   4,
+   2,
+   8
+  ]
+ ],
+ "appear": [
+  {
+   "map": "dorf",
+   "x": 1.5,
+   "z": 16,
+   "when": [
+    {
+     "pred": "strangerVisible"
+    }
+   ]
+  },
+  {
+   "map": "dorf",
+   "x": -4,
+   "z": -4.8,
+   "when": [
+    {
+     "pred": "fremderNextDay"
+    }
+   ]
+  }
+ ],
+ "dialogs": [
+  {
+   "id": "fremder.obdach",
+   "kind": "dilemma",
+   "when": [
+    {
+     "cycle": "open"
+    },
+    {
+     "flag": "fremder",
+     "set": false
+    },
+    {
+     "pred": "strangerVisible"
+    }
+   ],
+   "text": "Ein Mann mit staubigem Mantel. Er hustet. „Ich komme von Süden. Die Nacht wird kalt. Die leere Hütte da drüben, darf ich darin schlafen? Nur diese Nacht.“",
+   "choices": [
+    {
+     "label": "Die leere Hütte öffnen und Feuer machen (2 Stunden)",
+     "do": [
+      {
+       "hours": 2
+      },
+      {
+       "decide": {
+        "fremder": "hut"
+       }
+      },
+      {
+       "chron": "Den Fremden in der leeren Hütte schlafen lassen."
+      }
+     ],
+     "result": {
+      "text": "Er nickt und geht hinein.",
+      "mem": [
+       "Einem Fremden Obdach gegeben.",
+       "Da war ein Fremder. Ich habe ihn reingelassen."
+      ]
+     }
+    },
+    {
+     "label": "Deine Decke holen, er schläft am Waldrand (1 Stunde)",
+     "do": [
+      {
+       "hours": 1
+      },
+      {
+       "decide": {
+        "fremder": "blanket"
+       }
+      },
+      {
+       "set": {
+        "wool": false
+       }
+      },
+      {
+       "chron": "Dem Fremden meine Decke gegeben. Er schlief draußen am Waldrand."
+      }
+     ],
+     "result": {
+      "text": "Er legt sich die Decke um die Schultern. Heute Nacht wirst du mehr Feuer brauchen.",
+      "mem": [
+       "Meine Decke geteilt.",
+       "Ich habe etwas Warmes hergegeben."
+      ]
+     }
+    },
+    {
+     "label": "Ihn wegschicken",
+     "do": [
+      {
+       "decide": {
+        "fremder": "away"
+       }
+      },
+      {
+       "chron": "Den Fremden weggeschickt."
+      }
+     ],
+     "result": {
+      "text": "Er geht den Weg zurück, Richtung See.",
+      "mem": [
+       "Das Dorf geschützt.",
+       "Da war ein Fremder. Er ist weitergezogen."
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "fremder.chat",
+   "kind": "chat",
+   "text": "„Danke für das Dach.“"
+  }
+ ],
+ "remembers": {
+  "lines": [
+   {
+    "when": [
+     {
+      "flag": "fremder",
+      "is": "hut"
+     }
+    ],
+    "text": "„Ein Dach für eine Nacht. Im Süden hätte mir niemand die Tür aufgemacht.“"
+   },
+   {
+    "when": [
+     {
+      "flag": "fremder",
+      "is": "blanket"
+     }
+    ],
+    "text": "„Ihre Decke war warm. Ich habe sie vor ihre Tür gelegt, bevor ich ging.“"
+   },
+   {
+    "when": [
+     {
+      "flag": "fremder",
+      "is": "away"
+     }
+    ],
+    "text": "„Sie hatte Angst. Ich verstehe das. Die Nacht am See war lang.“"
+   }
+  ]
+ },
+ "seenFlag": {
+  "flag": "fremderSeen",
+  "when": [
+   {
+    "map": "dorf"
+   },
+   {
+    "day": {
+     "min": 3,
+     "max": 3
+    }
+   }
+  ]
+ }
+}

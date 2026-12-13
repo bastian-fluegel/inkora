@@ -1,0 +1,300 @@
+{
+ "id": "wald",
+ "name": "Alter Wald",
+ "seed": 23,
+ "graphPos": [
+  78,
+  30
+ ],
+ "music": {
+  "base": 196,
+  "scale": [
+   0,
+   3,
+   5,
+   7,
+   10
+  ],
+  "prog": [
+   0,
+   8,
+   3,
+   10
+  ]
+ },
+ "ground": "moss",
+ "firstVisit": {
+  "title": "Der Alte Wald.",
+  "sub": "Hier liegen die meisten Äste. Irgendwo entspringt eine Quelle."
+ },
+ "exits": [
+  {
+   "side": "west",
+   "to": "dorf"
+  }
+ ],
+ "features": [
+  {
+   "type": "flat",
+   "x": 0,
+   "z": 0,
+   "r": 5,
+   "height": 2
+  },
+  {
+   "type": "pool",
+   "id": "waldtuempel",
+   "x": -8,
+   "z": 8,
+   "flat": 7.5,
+   "ring": 3.2,
+   "r": [
+    {
+     "when": [
+      {
+       "flag": "quelle",
+       "is": "dorf"
+      },
+      {
+       "since": {
+        "flag": "quelle",
+        "days": 1
+       }
+      }
+     ],
+     "value": 0
+    },
+    {
+     "when": [
+      {
+       "flag": "quelle",
+       "is": "dorf"
+      }
+     ],
+     "value": 1.6
+    },
+    {
+     "when": [
+      {
+       "flag": "quelle",
+       "is": "half"
+      }
+     ],
+     "value": 2.1
+    },
+    {
+     "value": 3
+    }
+   ]
+  },
+  {
+   "type": "spring",
+   "id": "quelle",
+   "x": -11,
+   "z": 11,
+   "ditch": 22,
+   "wet": [
+    {
+     "when": [
+      {
+       "flag": "quelle",
+       "in": [
+        "dorf",
+        "half"
+       ]
+      }
+     ],
+     "value": true
+    },
+    {
+     "value": false
+    }
+   ]
+  }
+ ],
+ "trees": {
+  "threshold": 0.45,
+  "hi": 0.34,
+  "lo": 0.1,
+  "big": "always",
+  "dark": true,
+  "clear": [
+   {
+    "x": 0,
+    "z": 0,
+    "r": 6
+   }
+  ]
+ },
+ "scatter": {
+  "count": 40,
+  "mushrooms": true
+ },
+ "items": {
+  "apple": {
+   "count": 4,
+   "chance": 0.82,
+   "offset": 2.2
+  },
+  "wood": {
+   "count": 3
+  },
+  "spots": [
+   {
+    "id": "h0",
+    "kind": "herb",
+    "x": -15,
+    "z": 4
+   },
+   {
+    "id": "h1",
+    "kind": "herb",
+    "x": 17,
+    "z": -13
+   }
+  ]
+ },
+ "animals": [
+  {
+   "kind": "deer",
+   "spots": [
+    [
+     -5,
+     11
+    ],
+    [
+     -11,
+     5
+    ]
+   ],
+   "count": [
+    {
+     "when": [
+      {
+       "flag": "quelle",
+       "is": "dorf"
+      },
+      {
+       "since": {
+        "flag": "quelle",
+        "days": 1
+       }
+      }
+     ],
+     "value": 0
+    },
+    {
+     "when": [
+      {
+       "flag": "quelle",
+       "in": [
+        "dorf",
+        "half"
+       ]
+      }
+     ],
+     "value": 1
+    },
+    {
+     "value": 2
+    }
+   ]
+  }
+ ],
+ "keepClear": [
+  [
+   10,
+   -8
+  ],
+  [
+   -11,
+   11
+  ],
+  [
+   -8,
+   8
+  ],
+  [
+   -6,
+   10
+  ],
+  [
+   -10,
+   5
+  ],
+  [
+   -15,
+   4
+  ],
+  [
+   17,
+   -13
+  ],
+  [
+   -14,
+   1
+  ]
+ ],
+ "clearZones": [
+  {
+   "x": -8,
+   "z": 8,
+   "r": 8.5
+  }
+ ],
+ "objects": [
+  {
+   "id": "spring",
+   "x": -11,
+   "z": 11,
+   "name": "Die Quelle",
+   "markAs": "spring",
+   "hint": "Die Quelle antippen",
+   "tapLift": 0.2,
+   "approach": 1.2,
+   "use": {
+    "talk": "spring"
+   }
+  },
+  {
+   "id": "bird",
+   "model": "bird",
+   "x": 10,
+   "z": -8,
+   "hint": "Holzvogel antippen",
+   "when": [
+    {
+     "flag": "birdFound",
+     "set": false
+    },
+    {
+     "flag": "vogel",
+     "set": false
+    }
+   ],
+   "use": {
+    "do": [
+     {
+      "give": {
+       "bird": 1
+      }
+     },
+     {
+      "set": {
+       "birdFound": true
+      }
+     }
+    ],
+    "sfx": "pick",
+    "result": {
+     "who": "Holzvogel",
+     "text": "Ein geschnitzter Holzvogel, halb im Moos. Ein Flügel ist abgebrochen.",
+     "mem": [
+      "Lios Vogel gefunden. Ein Flügel ist gebrochen.",
+      "Ich habe etwas Kleines aus Holz gefunden."
+     ]
+    }
+   }
+  }
+ ]
+}

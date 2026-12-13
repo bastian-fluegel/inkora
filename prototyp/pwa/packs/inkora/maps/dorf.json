@@ -1,0 +1,467 @@
+{
+ "id": "dorf",
+ "name": "Dorf am Hang",
+ "seed": 11,
+ "graphPos": [
+  38,
+  30
+ ],
+ "music": {
+  "base": 220,
+  "scale": [
+   0,
+   2,
+   4,
+   7,
+   9
+  ],
+  "prog": [
+   0,
+   9,
+   5,
+   7
+  ]
+ },
+ "ground": "grass",
+ "exits": [
+  {
+   "side": "east",
+   "to": "wald"
+  },
+  {
+   "side": "south",
+   "to": "see"
+  }
+ ],
+ "features": [
+  {
+   "type": "plateau",
+   "x": 2,
+   "z": -2,
+   "r": 8,
+   "blend": 10,
+   "minAbove": 2
+  },
+  {
+   "type": "pond",
+   "id": "dorfteich",
+   "x": -8,
+   "z": 7,
+   "scaleZ": 1.3,
+   "basin": 6,
+   "ring": 5.6,
+   "r": [
+    {
+     "when": [
+      {
+       "flag": "quelle",
+       "is": "dorf"
+      },
+      {
+       "since": {
+        "flag": "quelle",
+        "days": 1
+       }
+      }
+     ],
+     "value": 5.5
+    },
+    {
+     "when": [
+      {
+       "flag": "quelle",
+       "is": "dorf"
+      }
+     ],
+     "value": 4.5
+    },
+    {
+     "when": [
+      {
+       "flag": "quelle",
+       "is": "half"
+      }
+     ],
+     "value": 4.2
+    },
+    {
+     "when": [
+      {
+       "day": {
+        "min": 3
+       }
+      }
+     ],
+     "value": 2.8
+    },
+    {
+     "when": [
+      {
+       "day": 2
+      }
+     ],
+     "value": 3.8
+    },
+    {
+     "value": 4.5
+    }
+   ]
+  },
+  {
+   "type": "field",
+   "x": 9,
+   "z": 5,
+   "w": 6,
+   "d": 4,
+   "wheat": "@wheat"
+  },
+  {
+   "type": "field",
+   "x": -3.5,
+   "z": 13,
+   "w": 4,
+   "d": 3,
+   "wheat": "@wheat"
+  },
+  {
+   "type": "hut",
+   "id": "mara",
+   "x": 2,
+   "z": -4,
+   "w": 4,
+   "d": 4
+  },
+  {
+   "type": "hut",
+   "id": "leer",
+   "x": -4,
+   "z": -7,
+   "w": 3.5,
+   "d": 3
+  },
+  {
+   "type": "hut",
+   "id": "deine",
+   "x": 7.5,
+   "z": -6,
+   "w": 3,
+   "d": 3
+  }
+ ],
+ "vars": {
+  "wheat": [
+   {
+    "when": [
+     {
+      "flag": "quelle",
+      "is": "dorf"
+     },
+     {
+      "since": {
+       "flag": "quelle",
+       "days": 1
+      }
+     }
+    ],
+    "value": 1
+   },
+   {
+    "when": [
+     {
+      "flag": "quelle",
+      "is": "half"
+     }
+    ],
+    "value": 0.7
+   },
+   {
+    "when": [
+     {
+      "day": {
+       "min": 3
+      }
+     }
+    ],
+    "value": 0.35
+   },
+   {
+    "value": 0.7
+   }
+  ]
+ },
+ "trees": {
+  "threshold": 0.58,
+  "hi": 0.7,
+  "lo": 0.05,
+  "clear": [
+   {
+    "x": 2,
+    "z": -2,
+    "r": 11
+   },
+   {
+    "x": -8,
+    "z": 7,
+    "r": 7
+   }
+  ]
+ },
+ "scatter": {
+  "count": 40,
+  "avoid": [
+   {
+    "x": 2,
+    "z": -2,
+    "r": 6
+   }
+  ]
+ },
+ "items": {
+  "apple": {
+   "count": 3,
+   "chance": 0.7,
+   "offset": 2.2
+  },
+  "wood": {
+   "count": 1
+  }
+ },
+ "animals": [
+  {
+   "kind": "sheep",
+   "x": 12,
+   "z": -12,
+   "w": 6,
+   "d": 5,
+   "lambIndex": 6,
+   "count": [
+    {
+     "when": [
+      {
+       "pred": "lambWithBero"
+      }
+     ],
+     "value": 7
+    },
+    {
+     "value": 6
+    }
+   ]
+  }
+ ],
+ "keepClear": [
+  [
+   2.6,
+   -1.2
+  ],
+  [
+   -1,
+   2.6
+  ],
+  [
+   -1.5,
+   1.8
+  ],
+  [
+   15,
+   1.4
+  ],
+  [
+   14,
+   -3
+  ],
+  [
+   10,
+   -9
+  ],
+  [
+   1.5,
+   16
+  ],
+  [
+   -4,
+   -4.8
+  ],
+  [
+   3.7,
+   -1
+  ],
+  [
+   6,
+   4
+  ],
+  [
+   7.5,
+   -3.7
+  ],
+  [
+   8.5,
+   -3.8
+  ]
+ ],
+ "clearZones": [],
+ "objects": [
+  {
+   "id": "bed",
+   "x": 7.5,
+   "z": -3.7,
+   "hint": {
+    "ready": "Tür antippen: schlafen",
+    "early": "Deine Hütte (schlafen ab 19 Uhr)"
+   },
+   "use": {
+    "sleep": {
+     "minHour": 19,
+     "early": "Es ist noch hell. Schlafen kannst du ab 19 Uhr.",
+     "before": {
+      "when": [
+       {
+        "day": 5
+       },
+       {
+        "cycle": "open"
+       },
+       {
+        "flag": "letter",
+        "set": false
+       }
+      ],
+      "talk": "letter"
+     }
+    }
+   }
+  },
+  {
+   "id": "smoke",
+   "model": "smoke",
+   "x": 2,
+   "z": -4,
+   "lift": 4.2,
+   "noUse": true,
+   "when": [
+    {
+     "flag": "maraFate",
+     "not": "gone"
+    },
+    {
+     "any": [
+      [
+       {
+        "flag": "mara",
+        "is": "3"
+       },
+       {
+        "since": {
+         "flag": "mara",
+         "days": 1
+        }
+       }
+      ],
+      {
+       "flag": "ofen",
+       "is": "done"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shawl",
+   "model": "shawl",
+   "x": 2.4,
+   "z": -1.5,
+   "when": [
+    {
+     "flag": "maraFate",
+     "is": "gone"
+    }
+   ],
+   "use": {
+    "toast": "Maras Tuch. Es ist kalt und nass vom Schnee."
+   }
+  },
+  {
+   "id": "maradoor",
+   "x": 2,
+   "z": -1.5,
+   "name": "Mara",
+   "markAs": "mara",
+   "hint": "An Maras Tür klopfen",
+   "when": [
+    {
+     "flag": "maraFate",
+     "is": "weak"
+    }
+   ],
+   "use": {
+    "talk": "mara"
+   }
+  },
+  {
+   "id": "blanket",
+   "model": "blanket",
+   "x": 8.5,
+   "z": -3.8,
+   "when": [
+    {
+     "flag": "fremder",
+     "is": "blanket"
+    },
+    {
+     "since": {
+      "flag": "fremder",
+      "days": 1
+     }
+    },
+    {
+     "flag": "blanketBack",
+     "set": false
+    }
+   ],
+   "use": {
+    "do": [
+     {
+      "set": {
+       "blanketBack": true
+      }
+     },
+     {
+      "when": [
+       {
+        "flag": "zaun",
+        "is": "done"
+       }
+      ],
+      "set": {
+       "wool": true
+      }
+     },
+     {
+      "chron": "Die Decke vor meiner Tür wieder an mich genommen."
+     }
+    ],
+    "remember": {
+     "text": "Er hat meine Decke zurückgelassen.",
+     "vague": "Da lag einmal eine Decke vor meiner Tür."
+    },
+    "toast": "Deine Decke, ordentlich gefaltet. Sie ist klamm vom Tau.",
+    "sfx": "pick"
+   }
+  }
+ ],
+ "ambient": [
+  {
+   "sound": "childCough",
+   "when": [
+    {
+     "pred": "lioSick"
+    }
+   ]
+  }
+ ],
+ "sheepArea": {
+  "x": 12,
+  "z": -12,
+  "r": 10
+ }
+}

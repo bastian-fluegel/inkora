@@ -1,0 +1,33 @@
+{
+  "lambStays": [{ "flag": "lamb", "in": ["promised", "open"] }, { "flag": "bero", "notIn": ["told", "deflect"] }],
+  "lambWithBero": { "any": [
+    [{ "flag": "lamb", "is": "trade" }, { "since": { "flag": "lamb", "days": 1 } }],
+    [{ "flag": "bero", "in": ["told", "deflect"] }, { "since": { "flag": "bero", "days": 1 } }]] },
+  "lambAtTomas": [{ "day": { "min": 2 } }, { "notPred": "lambWithBero" }, { "flag": "lamb", "not": "trade" }],
+  "tomasVisitTruth": [{ "flag": "botschaft", "is": "truth" }, { "since": { "flag": "botschaft", "hours": 2 } }],
+  "tomasVisitKept": [{ "flag": "botschaft", "is": "kept" }, { "since": { "flag": "botschaft", "hours": 2 } }],
+  "tomasOnPath": [{ "pred": "tomasVisitKept" }, { "hour": { "min": 15, "max": 21 } }],
+  "tomasAway": { "any": [{ "pred": "tomasVisitTruth" }, { "pred": "tomasOnPath" }] },
+  "maraInside": { "any": [
+    { "flag": "maraFate", "in": ["gone", "weak"] },
+    [{ "flag": "mara", "is": "none" }, { "since": { "flag": "mara", "days": 1 } }, { "until": { "flag": "mara", "days": 2 } }, { "notPred": "tomasVisitTruth" }, { "flag": "herbMara", "set": false }]] },
+  "strangerVisible": [{ "day": 3 }, { "hour": { "min": 17, "max": 18.5 } }, { "flag": "fremder", "set": false }],
+  "fremderNextDay": [{ "flag": "fremder", "is": "hut" }, { "since": { "flag": "fremder", "days": 1 } }, { "until": { "flag": "fremder", "days": 1 } }],
+  "enaWell": { "any": [
+    { "flag": "enaFate", "is": "well" },
+    [{ "flag": "enaFate", "set": false }, { "any": [
+      [{ "any": [{ "pred": "lambStays" }, { "flag": "lamb", "is": "trade" }] }, { "since": { "flag": "lamb", "days": 2 } }],
+      [{ "flag": "herbEna" }, { "since": { "flag": "herbEna", "days": 1 } }]] }]] },
+  "lioSick": [{ "any": [
+    [{ "flag": "fremder", "is": "hut" }, { "since": { "flag": "fremder", "days": 2 } }],
+    [{ "flag": "lioCold" }, { "day": { "min": 4 } }]] }, { "flag": "herbLio", "set": false }],
+  "noBirdYet": { "any": [{ "flag": "vogel", "set": false }, { "flag": "vogel", "is": "kept" }] },
+  "lioRuns": [{ "day": 3 }, { "flag": "lio" }, { "pred": "noBirdYet" }],
+  "lioAway": [{ "pred": "lioRuns" }, { "hour": { "min": 17 } }, { "flag": "lioFound", "set": false }],
+  "lioLost": [{ "pred": "lioAway" }, { "hour": { "max": 19 } }],
+  "lioSearching": [{ "day": { "min": 5 } }, { "flag": "lio" }, { "pred": "noBirdYet" }],
+  "lioFollowing": [{ "flag": "lioMet" }, { "within": { "flag": "lioMet", "hours": 2.5 } }],
+  "beroAtLake": [{ "flag": "bero", "is": "deflect" }, { "since": { "flag": "bero", "days": 1 } }, { "until": { "flag": "bero", "days": 1 } }, { "hour": { "max": 13 } }],
+  "beroSearching": [{ "day": { "min": 2 } }, { "notPred": "lambWithBero" }, { "flag": "lamb" }, { "since": { "flag": "lamb", "days": 1 } }],
+  "maraTold": { "any": [{ "flag": "maraAsk", "in": ["promise", "truth"] }] }
+}

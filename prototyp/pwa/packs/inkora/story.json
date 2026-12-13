@@ -1,0 +1,149 @@
+{
+  "byeLabel": "Weitergehen",
+  "vagueDefault": "Da war etwas. Ich weiß es nicht mehr genau.",
+  "dialogs": {
+    "spring": { "name": "Die Quelle", "dialogs": [
+      { "id": "spring.wasser", "kind": "dilemma", "scene": { "id": "spring", "once": "cutSpring" }, "when": [{ "cycle": "open" }, { "flag": "quelle", "set": false }],
+        "text": "Wasser sprudelt zwischen moosigen Steinen und fließt in den Tümpel, an dem die Rehe trinken. Ein alter Graben führt Richtung Dorf, halb verschüttet. Ein paar Steine würden genügen.",
+        "choices": [
+          { "label": "Steine umlegen: das Wasser fließt zum Dorf", "scene": "water", "do": [{ "decide": { "quelle": "dorf" } }, { "done": "h-quelle" }, { "chron": "Die Quelle im Wald zum Dorf umgeleitet." }],
+            "result": { "text": "Das Wasser findet den Graben. Der Tümpel wird still.", "mem": ["Dem Dorf Wasser gebracht.", "Ich habe Wasser umgeleitet."] } },
+          { "label": "Die Hälfte umleiten", "scene": "water", "do": [{ "decide": { "quelle": "half" } }, { "done": "h-quelle" }, { "chron": "Die Quelle zur Hälfte zum Dorf umgeleitet." }],
+            "result": { "text": "Ein Teil fließt in den Graben, ein Teil bleibt.", "mem": ["Das Wasser gerecht geteilt.", "Ich habe Wasser geteilt."] } },
+          { "label": "Alles lassen, wie es ist", "do": [{ "decide": { "quelle": "wald" } }, { "done": "h-quelle" }, { "chron": "Die Quelle gelassen, wie sie war." }],
+            "result": { "text": "Das Wasser fließt weiter in den Tümpel.", "mem": ["Den Wald nicht angetastet.", "Ich habe die Quelle gelassen."] } },
+          { "label": "Weitergehen" }] },
+      { "id": "spring.chat", "kind": "chat", "text": [
+        { "when": [{ "flag": "quelle", "is": "dorf" }], "text": "Das Wasser läuft im Graben Richtung Dorf." },
+        { "when": [{ "flag": "quelle", "is": "half" }], "text": "Das Wasser teilt sich an den Steinen." },
+        { "text": "Das Wasser sprudelt in den Tümpel." }] }] },
+    "letter": { "name": "Jonas Brief", "dialogs": [
+      { "id": "letter.nacht", "kind": "dilemma",
+        "text": "Der Brief von Jona, deiner Schwester. Fünf Tage hast du ihn getragen. Das Papier ist weich geworden.",
+        "choices": [
+          { "label": "Den Brief öffnen", "do": [{ "decide": { "letter": "read" } }, { "chron": "Jonas Brief nach fünf Tagen geöffnet." }],
+            "result": { "text": "„Ich weiß nicht, wo du bist. Ich weiß nur noch, wie du mir am See das Schwimmen beigebracht hast. Ich habe Angst, dass ich irgendwann vergesse, wie deine Stimme klingt. Schreib mir. Jona.“", "mem": ["Ich habe Jonas Brief gelesen.", "Da war ein Brief. Von jemandem, den ich kenne."] } },
+          { "label": "Ungeöffnet ins Feuer legen", "do": [{ "decide": { "letter": "burned" } }, { "chron": "Jonas Brief ungelesen verbrannt." }],
+            "result": { "text": "Das Papier rollt sich ein. Dann ist es weg.", "mem": ["Ich habe losgelassen.", "Da war einmal ein Brief."] } },
+          { "label": "Weiter ungeöffnet tragen", "do": [{ "decide": { "letter": "kept" } }, { "chron": "Jonas Brief weiter ungeöffnet getragen." }],
+            "result": { "text": "Du steckst ihn zurück in die Tasche.", "mem": ["Ich lese ihn, wenn ich so weit bin.", "In meiner Tasche ist ein Brief."] } }] }] }
+  },
+  "onSleep": [
+    { "when": [{ "pred": "lioRuns" }, { "flag": "lioFound", "set": false }], "do": [{ "set": { "lioCold": true } }, { "done": "lio-lost" }, { "chron": "Lio war bis in die Nacht allein im Wald. Bero und ihre Mutter haben sie mit Fackeln gesucht. Ich war nicht dabei." }] },
+    { "when": [{ "day": 3 }, { "flag": "fremder", "set": false }, { "flag": "fremderSeen" }], "do": [{ "decide": { "fremder": "ignored" } }, { "chron": "Am Abend wartete ein Fremder am Südweg. Ich sprach nicht mit ihm." }] }
+  ],
+  "onCycleEnd": [
+    { "when": [{ "flag": "maraAsked" }, { "flag": "mara", "set": false }], "do": [{ "chron": "Maras Bitte um Äpfel blieb ohne Antwort." }] },
+    { "when": [{ "flag": "lio", "is": "promise" }, { "flag": "vogel", "set": false }], "do": [{ "chron": "Das Versprechen an Lio blieb unerfüllt." }] },
+    { "when": [{ "pred": "maraTold" }, { "flag": "botschaft", "set": false }], "do": [{ "chron": "Maras Botschaft erreichte Tomas nicht." }] },
+    { "when": [{ "flag": "letter", "set": false }], "do": [{ "chron": "Jonas Brief blieb ungeöffnet." }] }
+  ],
+  "onDayStart": [
+    { "when": [{ "day": 5 }, { "cycle": "open" }], "do": [
+      { "score": { "flag": "maraFate", "parts": [
+        { "when": [{ "flag": "mara", "is": "3" }], "points": 2 }, { "when": [{ "flag": "mara", "is": "1" }], "points": 1 },
+        { "when": [{ "flag": "ofen", "is": "done" }], "points": 1 }, { "when": [{ "flag": "herbMara" }], "points": 2 },
+        { "when": [{ "flag": "botschaft", "is": "truth" }], "points": 1 }], "ranks": [[4, "well"], [2, "weak"], [0, "gone"]] } },
+      { "score": { "flag": "enaFate", "parts": [
+        { "when": [{ "pred": "lambStays" }], "points": 2 }, { "when": [{ "flag": "lamb", "is": "trade" }], "points": 2 },
+        { "when": [{ "flag": "herbEna" }], "points": 2 }], "ranks": [[2, "well"], [0, "bed"]] } },
+      { "when": [{ "flag": "maraFate", "is": "gone" }], "chron": "Am Morgen war Maras Hütte leer." }] }
+  ],
+  "day": {
+    "dreams": { "2": "Im Traum ruft jemand deinen Namen. Es ist Jonas Stimme.", "3": "In deiner Tasche knistert der Brief. Du hast ihn nicht geöffnet.", "4": "Du träumst von einem See. Du bringst Jona das Schwimmen bei.", "5": "Jona hat dir geschrieben, bevor du gingst. Du hast nicht geantwortet." },
+    "lines": { "2": "Raureif liegt auf den Wiesen.", "3": "Die Vögel ziehen nach Süden.", "4": "Am Morgen trägt der Teich eine dünne Eisschicht.", "5": "In der Nacht ist der erste Schnee gefallen." },
+    "tour": [
+      { "cam": [2.3, -2.0], "zoom": 0.75, "dur": 1.8 },
+      { "when": [{ "flag": "maraFate", "is": "gone" }], "card": "Maras Tür steht offen. Im Ofen ist keine Glut.", "dur": 3.4 },
+      { "when": [{ "flag": "maraFate", "is": "weak" }], "card": "Maras Fensterladen ist geschlossen.", "dur": 3.4 },
+      { "when": [{ "flag": "maraFate", "is": "well" }], "card": "Aus Maras Kamin steigt Rauch.", "dur": 3.4 },
+      { "when": [{ "pred": "lioSick" }], "cam": [-1.5, 1.8], "zoom": 0.7, "dur": 1.5 },
+      { "when": [{ "pred": "lioSick" }], "card": "Lio sitzt in eine Decke gewickelt vor der Tür. Sie hustet.", "dur": 3.2 },
+      { "when": [{ "notPred": "lioSick" }, { "pred": "lioSearching" }], "cam": [-1, 2.6], "zoom": 0.8, "dur": 1.4 },
+      { "when": [{ "notPred": "lioSick" }, { "pred": "lioSearching" }], "card": "Lio ist nicht im Dorf.", "dur": 2.8 }
+    ]
+  },
+  "scenes": {
+    "opening": [
+      { "zoomNow": 2.5, "look": [0, -2] },
+      { "cam": [0, -2], "zoom": 2.5, "dur": 0.4 },
+      { "card": "Herbst.", "sub": "Ein Dorf am Hang, ein alter Wald, ein See.", "dur": 3.6 },
+      { "cam": [6.9, -3.3], "zoom": 1.05, "dur": 2.6 },
+      { "card": "Du bist neu im Tal.", "sub": "In fünf Tagen fällt der erste Schnee.", "dur": 3.6 },
+      { "card": "In deiner Tasche: ein Brief von Jona, deiner Schwester.", "sub": "Du hast ihn nicht geöffnet.", "dur": 3.6, "dream": true },
+      { "walk": "mara", "to": [6.2, -2.9], "speed": 1.5 },
+      { "talk": "mara" },
+      { "walk": "mara", "to": [2.6, -1.2], "speed": 1.5 }
+    ],
+    "mirrorIntro": [{ "cam": "player", "zoom": 2.6, "dur": 3.2 }, { "card": "Fünf Tage.", "dur": 3.2 }],
+    "lamb": [{ "cam": [-5.6, -7.4], "zoom": 0.55, "dur": 1.5 }, { "sfx": "bleat" }, { "wait": 1.1 }, { "talk": "tomas" }],
+    "spring": [{ "cam": [-8, 8], "zoom": 0.85, "dur": 1.6 }, { "card": "Am Tümpel trinken Rehe.", "dur": 2.8 }, { "cam": [-11, 11], "zoom": 0.6, "dur": 1.2 }, { "talk": "spring" }],
+    "water": [{ "cam": [-6, 9.5], "zoom": 0.9, "dur": 2.2 }, { "card": "Das Wasser sucht sich seinen Weg zum Dorf.", "dur": 3 }],
+    "stranger": [
+      { "cam": [0.8, 19], "zoom": 0.9, "dur": 1.5 },
+      { "card": "Am Abend kommt jemand den Südweg herauf.", "dur": 2.8 },
+      { "walk": "fremder", "from": [0.3, 22.5], "to": [1.5, 16], "speed": 1.2, "follow": true },
+      { "sfx": "cough" }, { "wait": 1 }
+    ],
+    "lioRun": [
+      { "do": [{ "remember": { "id": "lio-lost", "text": "Lio ist in den Alten Wald gelaufen, ihren Vogel suchen. Es wird dunkel.", "vague": "Ein Kind war allein im Wald.", "persons": ["lio"], "task": true } }] },
+      { "cam": [-1, 2.6], "zoom": 0.8, "dur": 1.3 },
+      { "card": "Eine Frau läuft durchs Dorf und ruft nach Lio.", "dur": 2.8 },
+      { "card": "„Sie ist in den Wald gelaufen! Ihren Vogel suchen!“", "dur": 3 },
+      { "when": [{ "pred": "strangerVisible" }, { "flag": "cutStranger", "set": false }], "do": [{ "set": { "cutStranger": true } }] },
+      { "when": [{ "pred": "strangerVisible" }, { "flag": "cutStranger", "set": false }], "cam": [0.8, 19], "zoom": 0.9, "dur": 1.5 },
+      { "when": [{ "pred": "strangerVisible" }, { "flag": "cutStranger", "set": false }], "card": "Zur selben Zeit kommt jemand den Südweg herauf.", "dur": 3 },
+      { "when": [{ "pred": "strangerVisible" }, { "flag": "cutStranger", "set": false }], "walk": "fremder", "from": [0.3, 22.5], "to": [1.5, 16], "speed": 1.2, "follow": true },
+      { "when": [{ "pred": "strangerVisible" }, { "flag": "cutStranger", "set": false }], "sfx": "cough" },
+      { "when": [{ "pred": "strangerVisible" }, { "flag": "cutStranger", "set": false }], "wait": 1 }
+    ],
+    "tomas": [
+      { "cam": [1, 12], "zoom": 0.9, "dur": 1.2 },
+      { "card": "Tomas kommt den Hang herauf.", "dur": 2.6 },
+      { "when": [{ "flag": "maraFate", "is": "gone" }], "walk": "tomas", "from": [0.3, 20], "to": [3, -1.4], "speed": 1.7, "follow": true },
+      { "when": [{ "flag": "maraFate", "not": "gone" }], "walk": "tomas", "from": [0.3, 20], "to": [3.7, -1.0], "speed": 1.7, "follow": true },
+      { "when": [{ "flag": "maraFate", "is": "gone" }], "wait": 1.4 },
+      { "when": [{ "flag": "maraFate", "is": "gone" }], "card": "Er bleibt vor der offenen Tür stehen.", "dur": 3.4 },
+      { "when": [{ "flag": "maraFate", "not": "gone" }], "say": "mara", "text": "„Du bist gekommen.“" },
+      { "when": [{ "flag": "maraFate", "not": "gone" }], "say": "tomas", "text": "„Ja.“" },
+      { "when": [{ "flag": "maraFate", "not": "gone" }], "wait": 1.2 }
+    ]
+  },
+  "triggers": [
+    { "map": "dorf", "scene": "lioRun", "once": "cutLioRun", "when": [{ "pred": "lioAway" }, { "hour": { "max": 19 } }] },
+    { "map": "dorf", "scene": "stranger", "once": "cutStranger", "visible": "fremder", "when": [{ "pred": "strangerVisible" }] },
+    { "map": "dorf", "scene": "tomas", "once": "cutTomas", "visible": "tomas", "when": [{ "pred": "tomasVisitTruth" }] }
+  ],
+  "epilogue": {
+    "fates": [
+      [{ "when": [{ "flag": "maraFate", "is": "well" }, { "flag": "botschaft", "is": "truth" }], "text": "Mara sitzt am Ofen. In ihrer Hütte ist es warm. Tomas ist bei ihr." },
+       { "when": [{ "flag": "maraFate", "is": "well" }], "text": "Mara sitzt am Ofen. In ihrer Hütte ist es warm." },
+       { "when": [{ "flag": "maraFate", "is": "weak" }, { "flag": "botschaft", "is": "truth" }], "text": "Mara liegt in ihrer Hütte. Das Feuer ist klein. Tomas sitzt an ihrem Bett." },
+       { "when": [{ "flag": "maraFate", "is": "weak" }], "text": "Mara liegt in ihrer Hütte. Das Feuer ist klein." },
+       { "when": [{ "flag": "maraFate", "is": "gone" }, { "flag": "botschaft", "is": "truth" }], "text": "Maras Hütte ist leer. Ihr Tuch liegt auf der Schwelle. Tomas hält es in der Hand." },
+       { "when": [{ "flag": "maraFate", "is": "gone" }], "text": "Maras Hütte ist leer. Ihr Tuch liegt auf der Schwelle." }],
+      [{ "when": [{ "flag": "enaFate", "is": "well" }], "text": "Ena wirft Steine in den See und zählt die Ringe." },
+       { "when": [{ "flag": "enaFate", "is": "bed" }], "text": "Ena schläft. Tomas sitzt an ihrem Bett." }],
+      [{ "when": [{ "pred": "lioSick" }], "text": "Lio hustet. Sie darf nicht mehr hinaus." },
+       { "when": [{ "flag": "vogel", "is": "mended" }], "text": "Lio lässt ihren Vogel durch den Schnee fliegen." },
+       { "when": [{ "flag": "vogel", "is": "broken" }], "text": "Lio hält einen Vogel mit nur einem Flügel." },
+       { "when": [{ "flag": "vogel", "is": "kept" }], "text": "Lio sucht im Schnee am Waldrand. Der Vogel liegt in deiner Tasche." },
+       { "when": [{ "flag": "lio" }], "text": "Lio sucht im Schnee am Waldrand." }],
+      [{ "when": [{ "flag": "fremder", "is": "hut" }], "text": "Die leere Hütte steht offen. Im Stroh ist noch die Kuhle, in der er schlief." },
+       { "when": [{ "flag": "fremder", "is": "blanket" }], "text": "Deine Decke lag am Morgen gefaltet vor deiner Tür." },
+       { "when": [{ "flag": "fremder", "is": "away" }], "text": "Am Seeufer liegt ein Mantel im Schnee." },
+       { "when": [{ "flag": "fremder", "is": "ignored" }], "text": "Am Südweg sind keine Spuren mehr." }],
+      [{ "when": [{ "pred": "lambWithBero" }], "text": "Das Lamm steht wieder in Beros Pferch." },
+       { "when": [{ "flag": "lamb" }], "text": "Am Steg hängt ein leerer Strick." }],
+      [{ "when": [{ "flag": "quelle", "is": "dorf" }], "text": "Der Dorfteich ist voll. Am Waldtümpel trinkt niemand mehr." },
+       { "when": [{ "flag": "quelle", "is": "half" }], "text": "Im Dorfteich und im Waldtümpel steht gleich viel Wasser." },
+       { "text": "Der Dorfteich ist Schlamm. Am Waldtümpel stehen Rehe." }],
+      [{ "when": [{ "flag": "sick" }], "text": "Du hustest. Der Schnee fällt." },
+       { "text": "Der Schnee fällt." }]
+    ],
+    "self": [
+      { "mem": "Ich bin gegangen, weil es nicht mehr ging.", "fact": "Ich bin gegangen, ohne Jona zu sagen, wohin." },
+      { "mem": "Jona wird es verstehen.", "fact": "Jona hat mir geschrieben. Ich habe nicht geantwortet." }
+    ]
+  }
+}

@@ -1,6 +1,29 @@
 # Inkora – Fünf Tage im Tal (PWA-Prototyp)
 
-Spielbarer Handy-Prototyp im Browser. Dient als Vorlage für die Godot-Umsetzung (M7/M8): Dilemmata, Tagebuch, Chronik und Spiegel in einem vollständigen Durchlauf. **Nicht Teil des Godot-Projekts** (`prototyp/.gdignore`).
+Spielbares Handyspiel im Browser und seit ADR-021 die Hauptlinie von Inkora. **Nicht Teil des Godot-Projekts** (`prototyp/.gdignore`).
+
+## Aufbau (ADR-021): Engine + Story-Pack
+Die Engine kennt keine Geschichte. Alles Erzählte steckt als Daten im Pack.
+
+| Ordner/Datei | Inhalt |
+|---|---|
+| `engine/world.js` | baut eine Karte aus ihren Daten (Gelände, Teich, Hütten, Bäume, Gegenstände, Tiere) |
+| `engine/core.js` | Regeln: Zustand, Bedingungen, Wirkungen, Dialoge, Erinnerung, Schlaf, Spiegel |
+| `engine/game.js` | Darstellung, Ton, Oberfläche; lädt das Pack |
+| `packs/<id>/pack.json` | Name, Start, Tageszyklus, Gegenstände, Bedürfnisse, Feuer, HUD, Einführung |
+| `packs/<id>/maps/*.json` | eine Datei je Karte: Gelände, Ausgänge zu anderen Karten, Objekte, Erstbesuch |
+| `packs/<id>/characters/*.json` | eine Datei je Figur: Aussehen, Stimme, wo sie wann steht, Dialoge, was sie im Spiegel sagt |
+| `packs/<id>/predicates.json` | benannte Bedingungen, z. B. `lioSick` |
+| `packs/<id>/story.json` | Szenen, Auslöser, Nacht- und Morgenregeln, Träume, Epilog |
+| `tools/validate-pack.js` | prüft ein Pack (unbekannte Namen, Ausgänge ohne Rückweg, unerreichbare Plätze) |
+| `tools/sim-pack.js` | spielt ein Pack hunderte Male zufällig durch |
+
+Ein anderes Pack startet man mit `index.html?pack=<id>`.
+
+```
+node tools/validate-pack.js packs/inkora
+node tools/sim-pack.js packs/inkora 500
+```
 
 ## Inhalt
 - Drei Karten (Dorf am Hang, Alter Wald, Seeufer), Retro-Look nach ADR-016, HUD und Karten nach ADR-017
@@ -57,4 +80,4 @@ inkora.example.de {
     file_server
 }
 ```
-Lokal: `python -m http.server` im Ordner `prototyp/pwa`, dann `http://localhost:8000`.
+Lokal: `python -m http.server` im Ordner `prototyp/pwa`, dann `http://localhost:8000`. Direkt als Datei (`file://`) geht es nicht mehr, weil das Pack per `fetch` geladen wird.

@@ -1,0 +1,58 @@
+{
+  "id": "bero", "name": "Bero", "stranger": "Der Hirte",
+  "look": { "shirt": "#7a6a3a", "hair": "#2a2016", "skin": "#c89a70", "legs": "#4a3a22", "scale": 1.05 },
+  "voice": { "freq": 115, "wave": "sawtooth" },
+  "portrait": [["#3a2a1a", 4, 10, 8, 2], ["#6a5a3a", 2, 1, 12, 2]],
+  "appear": [
+    { "map": "dorf", "x": 14, "z": -3, "when": [{ "notPred": "beroAtLake" }, { "pred": "beroSearching" }] },
+    { "map": "dorf", "x": 10, "z": -9, "when": [{ "notPred": "beroAtLake" }] },
+    { "map": "see", "x": -6, "z": -5.4, "when": [{ "pred": "beroAtLake" }] }
+  ],
+  "dialogs": [
+    { "id": "bero.lamm", "kind": "dilemma", "when": [{ "cycle": "open" }, { "flag": "lamb", "in": ["promised", "open"] }, { "flag": "bero", "set": false }, { "notPred": "lambWithBero" }],
+      "text": "„Warst du unten am See? Mir fehlt ein Lamm. Hast du es gesehen?“",
+      "choices": [
+        { "label": "„Es ist bei Tomas am See.“", "do": [{ "decide": { "bero": "told" } }, { "done": "h-lamm" }, { "done": "p-lamm" },
+            { "when": [{ "flag": "lamb", "is": "promised" }], "chron": "Bero gesagt, dass das Lamm bei Tomas ist. Tomas hatte ich Schweigen versprochen." },
+            { "when": [{ "flag": "lamb", "not": "promised" }], "chron": "Bero gesagt, dass das Lamm bei Tomas ist." }],
+          "result": { "text": "„Bei Tomas.“ Er nimmt seinen Stock.", "mem": ["Ich war ehrlich zu Bero.", "Ich habe die Wahrheit gesagt. Glaube ich."] } },
+        { "label": "„Nein.“", "do": [{ "decide": { "bero": "denied" } }, { "done": "h-lamm" }, { "done": "p-lamm" }, { "chron": "Bero gesagt, ich hätte das Lamm nicht gesehen. Ich hatte es bei Tomas gesehen." }],
+          "result": { "text": "„Hm. Dann eben nicht.“", "mem": ["Ich habe zu Tomas gehalten.", "Ich habe zu jemandem gehalten."] } },
+        { "label": "„Frag Tomas am See.“", "do": [{ "decide": { "bero": "deflect" } }, { "done": "h-lamm" }, { "done": "p-lamm" }, { "chron": "Bero geraten, Tomas zu fragen." }],
+          "result": { "text": "Er sieht dich einen Moment zu lange an.", "mem": ["Ich habe mich nicht eingemischt.", "Ich habe mich herausgehalten."] } }] },
+    { "id": "bero.fieber", "kind": "offer", "when": [{ "cycle": "open" }, { "day": { "min": 3 } }, { "flag": "beroFever", "set": false }, { "flag": "fremder", "set": false }],
+      "text": "„Im Süden geht Fieber um, hört man. Kinder sterben daran. Wenn heute Abend jemand von dort kommt: Lass ihn nicht ins Dorf.“",
+      "choices": [{ "label": "„Verstanden.“", "do": [{ "set": { "beroFever": true } }, { "bond": "bero" }, { "remember": { "id": "fieber", "text": "Bero sagt: Im Süden geht Fieber um. Niemanden von dort ins Dorf lassen.", "vague": "Irgendwer hatte Angst vor einer Krankheit.", "persons": ["bero"] } }] }] },
+    { "id": "bero.intro", "kind": "intro", "when": [{ "unless": { "met": "bero" } }],
+      "text": "„Du bist die Neue am Hang? Ich bin Bero. Mir fehlt seit gestern ein Lamm. Wenn du eins siehst, sag Bescheid. Und der Dorfteich wird jeden Tag kleiner. Oben im Alten Wald entspringt die Quelle. Legt man ein paar Steine um, läuft das Wasser wieder zu uns. Dann trocknet aber der Tümpel, an dem die Rehe trinken.“",
+      "choices": [{ "label": "„Ich halte die Augen offen.“", "do": [{ "meet": "bero" },
+        { "when": [{ "flag": "lamb", "set": false }, { "notPred": "lambWithBero" }], "remember": { "id": "h-lamm", "text": "Bero sucht ein Lamm.", "vague": "Jemand sucht ein Tier.", "persons": ["bero"], "task": true } },
+        { "when": [{ "flag": "quelle", "set": false }], "remember": { "id": "h-quelle", "text": "Die Quelle im Alten Wald: Wasser fürs Dorf oder für die Rehe?", "vague": "Irgendwas mit Wasser im Wald.", "persons": ["bero"], "task": true } }] }] },
+    { "id": "bero.zaun", "kind": "offer", "when": [{ "cycle": "open" }, { "flag": "zaun", "set": false }],
+      "text": "„Der Zaun am Pferch hat Lücken, die Schafe laufen mir davon. Bringst du mir drei Äste? Dafür kriegst du Wolle für deine Decke.“",
+      "choices": [
+        { "label": "„Mach ich.“", "do": [{ "decide": { "zaun": "active" } }, { "remember": { "id": "q-zaun", "text": "Bero: drei Äste für den Zaun. Dafür Wolle für die Decke.", "vague": "Jemand im Dorf wollte Holz von mir.", "persons": ["bero"], "task": true } }] },
+        { "label": "„Lieber nicht.“", "do": [{ "decide": { "zaun": "no" } }] }] },
+    { "id": "bero.chat", "kind": "chat", "text": [
+      { "when": [{ "pred": "lioSick" }], "text": "„Die Kleine hustet. Seit der Fremde hier war.“ Er sagt es nicht laut." },
+      { "when": [{ "flag": "fremder", "is": "hut" }, { "since": { "flag": "fremder", "days": 1 } }], "text": "Bero schaut an dir vorbei." },
+      { "when": [{ "pred": "lambWithBero" }], "text": "„Das Lamm ist wieder da.“" },
+      { "when": [{ "flag": "quelle", "is": "dorf" }, { "since": { "flag": "quelle", "days": 1 } }], "text": "„Der Teich füllt sich wieder.“" },
+      { "when": [{ "day": { "min": 3 } }, { "flag": "quelle", "not": "dorf" }], "text": "„Der Teich ist bald nur noch Schlamm.“" },
+      { "text": "„Gutes Wetter für Wolle.“" }] }
+  ],
+  "gifts": [
+    { "label": "Drei Äste für den Zaun geben", "when": [{ "flag": "zaun", "is": "active" }], "need": [{ "have": { "wood": 3 } }],
+      "do": [{ "give": { "wood": -3 } }, { "decide": { "zaun": "done" } }, { "set": { "wool": true } }, { "done": "q-zaun" }, { "chron": "Bero drei Äste für den Zaun gebracht." }],
+      "result": { "text": "Er flickt die Lücken und drückt dir ein Bündel Wolle in die Hand. „Für deine Decke. Nachts wird es kalt.“", "mem": ["Bero hat mir Wolle gegeben. Meine Decke wärmt jetzt besser.", "Jemand hat mir Wolle geschenkt."] } }
+  ],
+  "remembers": { "if": [{ "met": "bero" }], "lines": [
+    { "when": [{ "flag": "lioCold" }], "text": "„Die Kleine war die halbe Nacht im Wald. Wir haben sie mit Fackeln gesucht. Die Neue war nicht dabei.“" },
+    { "when": [{ "flag": "fremder", "is": "hut" }], "text": "„Ich hab ihr gesagt, dass im Süden Fieber umgeht. Sie hat ihn trotzdem reingelassen.“" },
+    { "when": [{ "flag": "bero", "is": "told" }], "text": "„Sie hat mir gesagt, wo mein Lamm ist. Auf die ist Verlass.“" },
+    { "when": [{ "flag": "bero", "is": "denied" }], "text": "„Mein Lamm ist weg. Sie hat nichts gesehen, sagt sie.“" },
+    { "when": [{ "flag": "bero", "is": "deflect" }], "text": "„Sie hat gesagt, ich soll Tomas fragen. Sie wusste es also.“" },
+    { "when": [{ "flag": "fremder", "is": "away" }], "text": "„Den Fremden hat sie weggeschickt. Hätte ich auch gemacht.“" },
+    { "when": [{ "flag": "zaun", "is": "done" }], "text": "„Den Zaun hat sie geflickt. Das zählt hier was.“" },
+    { "text": "„Die Neue? Ich kenn sie kaum.“" }] }
+}

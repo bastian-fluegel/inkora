@@ -1,0 +1,76 @@
+{
+  "id": "lio", "name": "Lio", "stranger": "Das Mädchen",
+  "look": { "shirt": "#c8602a", "hair": "#8a4a1a", "skin": "#e6b88c", "legs": "#3a3022", "scale": 0.72 },
+  "voice": { "freq": 560, "wave": "square" },
+  "portrait": [["#e8a0a0", 5, 9, 1, 1], ["#e8a0a0", 10, 9, 1, 1]],
+  "pale": [{ "pred": "lioSick" }],
+  "chatter": ["„Die Äpfel da oben sind sauer. Die unten sind besser.“", "„Bero hat ein Schaf, das heißt Wolke. Alle heißen Wolke.“", "„Im Wald gibt es Rehe. Wenn du rennst, sind sie weg.“", "„Mara war früher Lehrerin. Sie weiß alles.“", "„Am See wohnt Tomas. Ena ist meine Freundin, aber sie ist krank.“", "„Du hast komische Schuhe.“"],
+  "appear": [
+    { "map": "dorf", "x": -1.5, "z": 1.8, "pose": "sit", "when": [{ "notPred": "fremderNextDay" }, { "notPred": "lioSearching" }, { "notPred": "lioAway" }, { "pred": "lioSick" }] },
+    { "map": "dorf", "x": 15, "z": 1.4, "when": [{ "notPred": "fremderNextDay" }, { "notPred": "lioSearching" }, { "notPred": "lioAway" }, { "flag": "vogel", "is": "kept" }, { "since": { "flag": "vogel", "days": 1 } }] },
+    { "map": "dorf", "x": -1.5, "z": 1.8, "pose": "sit", "when": [{ "notPred": "fremderNextDay" }, { "notPred": "lioSearching" }, { "notPred": "lioAway" }, { "flag": "vogel", "is": "broken" }] },
+    { "map": "dorf", "x": -1, "z": 2.6, "follow": { "pred": "lioFollowing" }, "pose": [{ "when": [{ "flag": "vogel", "is": "mended" }], "value": "hop" }, { "value": "" }],
+      "when": [{ "notPred": "fremderNextDay" }, { "notPred": "lioSearching" }, { "notPred": "lioAway" }] },
+    { "map": "wald", "x": -14, "z": 1, "when": [{ "pred": "lioSearching" }] },
+    { "map": "wald", "x": -14, "z": 1, "pose": "sit", "when": [{ "pred": "lioLost" }] }
+  ],
+  "dialogs": [
+    { "id": "lio.intro", "kind": "intro", "when": [{ "unless": { "met": "lio" } }],
+      "text": "„Du bist neu! Ich bin Lio. Ich zeig dir alles! Da wohnt Mara, die kocht die beste Suppe. Und Bero redet mit seinen Schafen, echt. Komm mit!“",
+      "choices": [{ "label": "„Na gut. Zeig mal.“", "do": [{ "meet": "lio" }] }] },
+    { "id": "lio.lost", "kind": "offer", "when": [{ "map": "wald" }, { "pred": "lioLost" }],
+      "text": "Lio sitzt zitternd unter einem Baum. „Ich wollte ihn finden. Und dann war es auf einmal so dunkel.“",
+      "choices": [{ "label": "Sie nach Hause bringen (1 Stunde)", "do": [{ "hours": 1 }, { "decide": { "lioFound": true } }, { "done": "lio-lost" }, { "chron": "Lio am Abend im Wald gefunden und nach Hause gebracht." }],
+        "result": { "text": "Sie nimmt deine Hand und lässt sie den ganzen Weg nicht los.", "mem": ["Ich habe Lio im Wald gefunden.", "Ich habe ein Kind nach Hause gebracht."] } }] },
+    { "id": "lio.sick", "kind": "chat", "when": [{ "pred": "lioSick" }],
+      "text": "Lio sitzt in eine Decke gewickelt vor der Tür. Sie hustet. „Mama sagt, ich darf nicht raus.“" },
+    { "id": "lio.vogel", "kind": "dilemma", "when": [{ "cycle": "open" }, { "flag": "lio", "set": false }, { "any": [{ "day": { "min": 2 } }, { "notPred": "lioFollowing" }] }],
+      "text": "„Ich hab meinen Holzvogel im Wald verloren. Papa hat ihn geschnitzt, bevor er weggegangen ist. Suchst du ihn? Versprichst du es?“",
+      "choices": [
+        { "label": "„Ich verspreche es.“", "do": [{ "decide": { "lio": "promise" } }, { "chron": "Lio versprochen, ihren Holzvogel im Wald zu suchen." }, { "remember": { "id": "p-lio", "text": "Lio versprochen: ihren Holzvogel im Alten Wald suchen.", "vague": "Ich wollte im Wald etwas suchen. Für wen?", "persons": ["lio"], "task": true } }],
+          "result": { "text": "Sie strahlt." } },
+        { "label": "„Ich halte die Augen offen.“", "do": [{ "decide": { "lio": "maybe" } }, { "chron": "Lio gesagt, ich würde die Augen offen halten. Kein Versprechen." }, { "remember": { "id": "p-lio", "text": "Lios Holzvogel liegt irgendwo im Alten Wald.", "vague": "Irgendwo im Wald liegt etwas Kleines.", "persons": ["lio"], "task": true } }],
+          "result": { "text": "„Okay.“" } },
+        { "label": "„Jetzt nicht.“" }] },
+    { "id": "lio.gebe", "kind": "dilemma", "when": [{ "cycle": "open" }, { "flag": "lio" }, { "flag": "vogel", "set": false }, { "have": { "bird": 1 } }],
+      "text": "Der Holzvogel liegt in deiner Tasche. Ein Flügel ist abgebrochen, das Holz ist alt und trocken. Lio sieht dich an.",
+      "choices": [
+        { "label": "Ihr den Vogel geben, wie er ist", "do": [{ "give": { "bird": -1 } }, { "decide": { "vogel": "broken" } }, { "done": "p-lio" }, { "chron": "Lio den Vogel gegeben, mit abgebrochenem Flügel." }],
+          "result": { "text": "Sie dreht ihn lange in den Händen. Dann drückt sie ihn an sich.", "mem": ["Lio ihren Vogel zurückgegeben.", "Ich habe einem Kind etwas zurückgegeben."] } },
+        { "label": "Erst einen neuen Flügel schnitzen (2 Stunden)", "do": [{ "give": { "bird": -1 } }, { "hours": 2 }, { "food": -10 }, { "decide": { "vogel": "mended" } }, { "done": "p-lio" }, { "chron": "Zwei Stunden lang einen neuen Flügel geschnitzt. Dann Lio den Vogel gegeben." }],
+          "result": { "text": "Der neue Flügel ist heller als der alte. Lio hält den Vogel hoch in den Wind.", "mem": ["Lios Vogel repariert.", "Ich habe etwas repariert. Für ein Kind."] } },
+        { "label": "„Ich habe ihn nicht gefunden.“", "do": [{ "decide": { "vogel": "kept" } }, { "done": "p-lio" }, { "chron": "Lio gesagt, ich hätte den Vogel nicht gefunden. Er lag in meiner Tasche." }],
+          "result": { "text": "„Dann such ich morgen selber.“", "mem": ["Lio den Anblick des kaputten Vogels erspart.", "Lios Vogel … ich weiß nicht mehr, was daraus wurde."] } }] },
+    { "id": "lio.muscheln", "kind": "offer", "when": [{ "cycle": "open" }, { "day": { "min": 2 } }, { "flag": "lio" }, { "flag": "muscheln", "set": false }],
+      "text": "„Am See gibt es Muscheln, ganz glatte. Bringst du mir drei? Für meine Schatzkiste.“",
+      "choices": [
+        { "label": "„Mach ich.“", "do": [{ "decide": { "muscheln": "active" } }, { "remember": { "id": "q-muscheln", "text": "Lio: drei Muscheln vom Seeufer bringen.", "vague": "Ein Kind wollte etwas vom See.", "persons": ["lio"], "task": true } }] },
+        { "label": "„Lieber nicht.“", "do": [{ "decide": { "muscheln": "no" } }] }] },
+    { "id": "lio.chat", "kind": "chat", "text": [
+      { "when": [{ "map": "wald" }], "text": "Lio steht im Schnee zwischen den Bäumen. Ihre Hände sind rot vor Kälte. „Er muss hier irgendwo sein.“" },
+      { "when": [{ "flag": "vogel", "is": "broken" }], "text": "„Er fliegt nicht mehr. Aber er ist wieder da.“" },
+      { "when": [{ "flag": "vogel", "is": "mended" }], "text": "„Guck, er fliegt!“" },
+      { "when": [{ "flag": "vogel", "is": "kept" }], "text": "„Ich such ihn am Waldrand. Irgendwo muss er ja sein.“" },
+      { "when": [{ "pred": "lioFollowing" }], "text": "„Komm, weiter! Da hinten ist der Weg zum Wald. Da geh ich nie allein hin.“" },
+      { "when": [{ "flag": "lio" }], "text": "„Hast du ihn gesehen?“" },
+      { "text": "„Die Schafe riechen nach Regen.“" }] }
+  ],
+  "gifts": [
+    { "label": "Drei Muscheln geben", "when": [{ "flag": "muscheln", "is": "active" }], "need": [{ "have": { "shell": 3 } }],
+      "do": [{ "give": { "shell": -3 } }, { "decide": { "muscheln": "done" } }, { "done": "q-muscheln" }, { "chron": "Lio drei Muscheln vom See gebracht." }],
+      "result": { "text": "Sie legt die Muscheln in eine Reihe und gibt dir ein Blatt. Darauf: zwei Figuren und eine Hütte mit Rauch.", "mem": ["Lio hat mich gemalt.", "Ein Kind hat mir ein Bild geschenkt."] } },
+    { "label": "Ihr ein Heilkraut geben", "when": [{ "pred": "lioSick" }, { "have": { "herb": 1 } }],
+      "do": [{ "give": { "herb": -1 } }, { "decide": { "herbLio": true } }, { "chron": "Lio ein Heilkraut gegeben." }],
+      "result": { "text": "Sie verzieht das Gesicht. „Bäh.“ Dann trinkt sie es doch.", "mem": ["Lio ein Heilkraut gegeben.", "Ich habe Heilkraut verschenkt."] } }
+  ],
+  "remembers": { "if": [{ "met": "lio" }], "lines": [
+    { "when": [{ "flag": "lioCold" }], "text": "„Ich war im Wald, und es wurde dunkel. Ich hab gerufen und gerufen. Dann kamen Bero und Mama mit Fackeln.“" },
+    { "when": [{ "flag": "fremder", "is": "hut" }, { "flag": "herbLio" }], "text": "„Ich war krank. Mama sagt, das war der Mann aus dem Süden. Du hast ihm die Tür aufgemacht.“ „Aber du hast mir auch das bittere Kraut gebracht.“" },
+    { "when": [{ "flag": "fremder", "is": "hut" }], "text": "„Ich war krank. Mama sagt, das war der Mann aus dem Süden. Du hast ihm die Tür aufgemacht.“" },
+    { "when": [{ "flag": "vogel", "is": "kept" }], "text": "„Ich hab meinen Vogel nie gefunden. Im Frühling such ich weiter.“" },
+    { "when": [{ "flag": "lioFound" }], "text": "„Du hast mich im Wald gefunden. Ich hatte gar keine Angst. Nur ein bisschen.“" },
+    { "when": [{ "flag": "vogel", "is": "mended" }], "text": "„Mein Vogel hat jetzt einen neuen Flügel. Der ist heller. Aber er fliegt.“" },
+    { "when": [{ "flag": "vogel", "is": "broken" }], "text": "„Sie hat ihn mir so gegeben, wie er war. Ich hab ihn trotzdem lieb.“" },
+    { "when": [{ "flag": "lio", "is": "promise" }], "text": "„Sie hat es versprochen.“" },
+    { "text": "„Sie hat komische Schuhe.“" }] }
+}

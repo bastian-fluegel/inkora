@@ -1,0 +1,25 @@
+{
+  "id": "ena", "name": "Ena", "stranger": "Das Kind",
+  "look": { "shirt": "#e0c050", "hair": "#5a3a1a", "skin": "#e6b88c", "legs": "#6a4a2a", "scale": 0.68 },
+  "voice": { "freq": 640, "wave": "sine" },
+  "portrait": [["#e8a0a0", 5, 9, 1, 1], ["#e8a0a0", 10, 9, 1, 1]],
+  "pale": [{ "notPred": "enaWell" }],
+  "appear": [
+    { "map": "see", "x": -2.5, "z": -5.2, "when": [{ "pred": "enaWell" }] },
+    { "map": "see", "x": -8.6, "z": -6.9, "pose": "sit", "when": [{ "flag": "enaFate", "not": "bed" }] }
+  ],
+  "dialogs": [
+    { "id": "ena.chat", "kind": "chat", "text": [
+      { "when": [{ "pred": "enaWell" }], "text": "Ena wirft Steine ins Wasser und zählt die Ringe." },
+      { "text": "Ena sitzt in der Tür, eine Decke um die Schultern. Sie hustet und lächelt dich trotzdem an." }] }
+  ],
+  "gifts": [
+    { "label": "Ein Heilkraut für Ena geben", "when": [{ "met": "tomas" }, { "flag": "herbEna", "set": false }, { "flag": "enaFate", "not": "well" }, { "have": { "herb": 1 } }, { "map": "see" }],
+      "do": [{ "give": { "herb": -1 } }, { "decide": { "herbEna": true } }, { "chron": "Tomas ein Heilkraut für Ena gegeben." }, { "when": [{ "flag": "enaFate", "is": "bed" }], "set": { "enaFate": "well" } }],
+      "result": { "who": "Tomas", "text": "Er nimmt es vorsichtig, als könnte es zerbrechen.", "mem": ["Ein Heilkraut für Ena gegeben.", "Ich habe Heilkraut verschenkt."] } }
+  ],
+  "remembers": { "if": [{ "met": "tomas" }], "lines": [
+    { "when": [{ "flag": "enaFate", "is": "bed" }], "text": null },
+    { "when": [{ "flag": "herbEna" }], "text": "„Die Frau vom Hang hat mir Kraut gebracht. Es war bitter. Jetzt kann ich wieder an den See.“" },
+    { "when": [{ "pred": "enaWell" }], "text": "„Ich kann wieder an den See!“" }] }
+}

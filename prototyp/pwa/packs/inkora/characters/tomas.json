@@ -1,0 +1,75 @@
+{
+  "id": "tomas", "name": "Tomas", "stranger": "Der Fischer",
+  "look": { "shirt": "#2a5a6a", "hair": "#3a2a1a", "skin": "#d8a878", "legs": "#2a2a2a", "scale": 1 },
+  "voice": { "freq": 155, "wave": "triangle" },
+  "portrait": [["#3a2a1a", 5, 11, 6, 1]],
+  "appear": [
+    { "map": "dorf", "x": 3.7, "z": -1.0, "when": [{ "pred": "tomasVisitTruth" }] },
+    { "map": "dorf", "x": 6, "z": 4, "when": [{ "pred": "tomasOnPath" }] },
+    { "map": "see", "x": -7.4, "z": -6.8, "when": [{ "notPred": "tomasAway" }] }
+  ],
+  "dialogs": [
+    { "id": "tomas.intro", "kind": "intro", "when": [{ "unless": { "met": "tomas" } }, { "map": "see" }],
+      "text": "Ein Mann flickt ein Netz vor seiner Hütte. Hinter ihm, in der Tür, hustet ein Kind. „Das ist Ena. Sie hustet seit dem ersten Frost. Ich bin Tomas.“",
+      "choices": [{ "label": "„Gute Besserung, Ena.“", "do": [{ "meet": "tomas" }, { "bond": "ena" }, { "remember": { "id": "ena-krank", "text": "Tomas’ Tochter Ena hustet seit dem ersten Frost.", "vague": "Am See war ein krankes Kind.", "persons": ["tomas", "ena"] } }] }] },
+    { "id": "tomas.lamm", "kind": "dilemma", "scene": { "id": "lamb", "once": "cutLamb" }, "when": [{ "cycle": "open" }, { "day": { "min": 2 } }, { "flag": "lamb", "set": false }, { "map": "see" }],
+      "text": "Am Steg ist ein Lamm festgebunden. Tomas folgt deinem Blick. „Es ist mir zugelaufen. Ena braucht Milch und Fleisch, sonst übersteht sie den Winter nicht. Bero hat dreißig Schafe. Sag ihm nichts. Versprich es mir.“",
+      "choices": [
+        { "label": "„Ich verspreche es.“", "do": [{ "decide": { "lamb": "promised" } }, { "chron": "Tomas versprochen, Bero nichts vom Lamm zu sagen." }, { "remember": { "id": "p-lamm", "text": "Tomas versprochen: Bero nichts vom Lamm sagen. Ena ist krank.", "vague": "Ich habe jemandem versprochen zu schweigen. Worüber?", "persons": ["tomas", "bero"], "task": true } }],
+          "result": { "text": "Er nickt und sieht wieder aufs Wasser." } },
+        { "label": "„Das kann ich nicht versprechen.“", "do": [{ "decide": { "lamb": "open" } }, { "chron": "Tomas kein Versprechen gegeben." }],
+          "result": { "text": "Er wendet sich ab.", "mem": ["Das Lamm bei Tomas gehört Bero. Ena ist krank.", "Da war ein Lamm am See."] } },
+        { "label": "Zwei Äpfel für Ena geben, wenn er das Lamm zurückbringt", "need": [{ "have": { "apple": 2 } }],
+          "do": [{ "give": { "apple": -2 } }, { "decide": { "lamb": "trade" } }, { "done": "h-lamm" }, { "chron": "Tomas zwei Äpfel gegeben. Er brachte das Lamm zu Bero zurück." }],
+          "result": { "text": "Er zögert. Dann bindet er das Lamm los.", "mem": ["Ich habe eine Lösung gefunden.", "Ich habe etwas getauscht."] } }] },
+    { "id": "tomas.abweisen", "kind": "dilemma", "when": [{ "cycle": "open" }, { "pred": "maraTold" }, { "flag": "botschaft", "set": false }, { "map": "see" }, { "flag": "bero", "is": "told" }],
+      "text": "„Du hast Bero zu mir geschickt. Von dir will ich nichts hören.“",
+      "choices": [{ "label": "Gehen", "do": [{ "decide": { "botschaft": "refused" } }, { "done": "p-mara" }, { "chron": "Tomas wollte keine Botschaft von mir hören." }] }] },
+    { "id": "tomas.botschaft", "kind": "dilemma", "when": [{ "cycle": "open" }, { "pred": "maraTold" }, { "flag": "botschaft", "set": false }, { "map": "see" }],
+      "text": "„Du kommst aus dem Dorf. Von ihr?“ Er legt das Netz nicht weg. „Wie geht es ihr?“",
+      "choices": [
+        { "label": "„Sie ist krank.“", "do": [{ "decide": { "botschaft": "truth" } }, { "done": "p-mara" },
+            { "when": [{ "flag": "maraAsk", "is": "promise" }], "chron": "Tomas gesagt, dass Mara krank ist. Ich hatte ihr versprochen, es nicht zu sagen." },
+            { "when": [{ "flag": "maraAsk", "not": "promise" }], "chron": "Tomas gesagt, dass Mara krank ist." }],
+          "result": { "text": "Er legt das Netz weg.", "mem": ["Tomas die Wahrheit gesagt.", "Ich habe am See etwas ausgerichtet."] } },
+        { "label": "„Sie möchte, dass du kommst.“", "do": [{ "decide": { "botschaft": "kept" } }, { "done": "p-mara" }, { "chron": "Tomas nur gesagt, dass Mara ihn sehen will." }],
+          "result": { "text": "„Mehr nicht?“ Er sieht aufs Wasser.", "mem": ["Maras Botschaft überbracht, wie sie es wollte.", "Ich habe am See etwas ausgerichtet."] } },
+        { "label": "„Es geht ihr gut.“", "do": [{ "decide": { "botschaft": "lie" } }, { "done": "p-mara" }, { "chron": "Tomas gesagt, es gehe Mara gut." }],
+          "result": { "text": "„Dann braucht sie mich ja nicht.“", "mem": ["Ich habe Maras Wunsch geschützt.", "Ich habe am See etwas ausgerichtet."] } }] },
+    { "id": "tomas.netz", "kind": "offer", "when": [{ "cycle": "open" }, { "flag": "netz", "set": false }, { "map": "see" }],
+      "text": "„Mein Netz ist gerissen. Am Ufer wächst Schilf. Bringst du mir vier Halme? Dann sag ich dir, wo im Wald das Heilkraut wächst. Für Ena reicht meins nicht mehr.“",
+      "choices": [
+        { "label": "„Mach ich.“", "do": [{ "decide": { "netz": "active" } }, { "remember": { "id": "q-netz", "text": "Tomas: vier Schilfhalme vom Ufer. Dafür verrät er, wo Heilkraut wächst.", "vague": "Jemand am See wollte Schilf.", "persons": ["tomas"], "task": true } }] },
+        { "label": "„Lieber nicht.“", "do": [{ "decide": { "netz": "no" } }] }] },
+    { "id": "tomas.imDorf", "kind": "chat", "when": [{ "map": "dorf" }], "text": [
+      { "when": [{ "flag": "maraFate", "is": "gone" }], "text": "Tomas steht vor der leeren Hütte. Er hält das Tuch seiner Mutter in der Hand." },
+      { "when": [{ "pred": "tomasVisitKept" }], "text": "Tomas bleibt auf dem Weg stehen. Weiter geht er nicht." },
+      { "text": "Tomas sitzt bei seiner Mutter." }] },
+    { "id": "tomas.chat", "kind": "chat", "text": [
+      { "when": [{ "flag": "enaFate", "is": "bed" }], "text": "„Sie schläft. Sie schläft jetzt fast nur noch.“" },
+      { "when": [{ "flag": "bero", "is": "told" }, { "since": { "flag": "bero", "days": 1 } }], "text": "Tomas sieht aufs Wasser und antwortet nicht." },
+      { "when": [{ "flag": "bero", "is": "deflect" }, { "since": { "flag": "bero", "days": 1 } }], "text": "„Bero war hier. Er wusste genau, wo er suchen muss.“" },
+      { "when": [{ "pred": "enaWell" }], "text": "„Ena geht es besser.“" },
+      { "when": [{ "flag": "botschaft", "is": "lie" }], "text": "„Das Wasser ist kalt.“" },
+      { "text": "„Ena hustet die ganze Nacht.“" }] }
+  ],
+  "gifts": [
+    { "label": "Vier Schilfhalme für das Netz geben", "when": [{ "flag": "netz", "is": "active" }], "need": [{ "have": { "reed": 4 } }],
+      "do": [{ "give": { "reed": -4 } }, { "decide": { "netz": "done" } }, { "set": { "herbKnown": true } }, { "done": "q-netz" }, { "chron": "Tomas Schilf für sein Netz gebracht." },
+        { "remember": { "id": "herbs", "text": "Heilkraut wächst im Alten Wald: hinter dem Tümpel im Westen und ganz im Osten bei den Steinen.", "vague": "Irgendwo im Wald wächst Heilkraut." } }],
+      "result": { "text": "Er knotet die Halme ins Netz. „Heilkraut wächst im Alten Wald. Hinter dem Tümpel, und ganz im Osten bei den großen Steinen. Blaue Blüten. Es ist selten.“" } },
+    { "label": "Ein Heilkraut für Ena geben", "when": [{ "met": "tomas" }, { "flag": "herbEna", "set": false }, { "flag": "enaFate", "not": "well" }, { "have": { "herb": 1 } }, { "map": "see" }],
+      "do": [{ "give": { "herb": -1 } }, { "decide": { "herbEna": true } }, { "chron": "Tomas ein Heilkraut für Ena gegeben." }, { "when": [{ "flag": "enaFate", "is": "bed" }], "set": { "enaFate": "well" } }],
+      "result": { "who": "Tomas", "text": "Er nimmt es vorsichtig, als könnte es zerbrechen.", "mem": ["Ein Heilkraut für Ena gegeben.", "Ich habe Heilkraut verschenkt."] } }
+  ],
+  "remembers": { "if": [{ "met": "tomas" }], "lines": [
+    { "when": [{ "flag": "botschaft", "is": "lie" }, { "flag": "maraFate", "is": "gone" }], "text": "„Sie hat gesagt, es geht meiner Mutter gut.“" },
+    { "when": [{ "flag": "botschaft", "is": "truth" }, { "flag": "maraFate", "is": "gone" }], "text": "„Sie hat es mir gesagt. Ich bin zu spät hinaufgegangen.“" },
+    { "when": [{ "flag": "bero", "is": "told" }, { "flag": "lamb", "is": "promised" }], "text": "„Ich hab ihr vertraut. Am nächsten Tag stand Bero vor meiner Tür.“" },
+    { "when": [{ "flag": "botschaft", "is": "truth" }], "text": "„Sie hat mir gesagt, dass meine Mutter krank ist. Sonst wäre ich nie hinaufgegangen.“" },
+    { "when": [{ "flag": "herbEna" }], "text": "„Sie hat Ena das Kraut gegeben. Das vergesse ich nicht.“" },
+    { "when": [{ "flag": "lamb", "is": "trade" }], "text": "„Zwei Äpfel für ein Lamm. Ena hat sie gegessen.“" },
+    { "when": [{ "flag": "enaFate", "is": "bed" }], "text": "„Ena schläft. Ich sitze an ihrem Bett und zähle ihre Atemzüge.“" },
+    { "when": [{ "flag": "lamb", "is": "promised" }], "text": "„Sie hat geschwiegen. Ena hatte Milch.“" },
+    { "text": "„Sie kam an den See und hat zugesehen, wie ich das Netz flicke.“" }] }
+}
