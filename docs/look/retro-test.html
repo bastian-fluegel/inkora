@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Inkora Retro-Test</title>
+<meta name="claude:search" content="Spielbare Look-Vorschau für ein Retro-Spiel im Stil alter Echtzeit-Strategiespiele: ein kleines Dorf mit Hütten, Feldern, Wald, Schafen und einem Teich, schräg von oben gesehen, in 45-Grad-Schritten drehbar und auf eine 8-Bit-Palette reduziert. Man läuft mit einer Figur herum, sammelt Äpfel und spricht eine alte Frau an. Erinnert an isometrische Aufbauspiele der späten 90er.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#3a2a1a;--wood2:#563c22;--gold:#c9a24a;--parch:#ead9b0;--ink:#2a1c10}
+html,body{margin:0;height:100%;background:#1a140c;overflow:hidden;color:#f3e6c4;font:15px/1.4 Georgia,"Times New Roman",serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.panel{background:linear-gradient(180deg,var(--wood2),var(--wood));border:2px solid var(--gold);box-shadow:inset 0 0 0 2px #1a120a,0 2px 0 #0008}
+#top{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px}
+#top.panel{border-width:0 0 2px}
+#title{font-family:Cinzel,Georgia,serif;font-size:17px;color:var(--gold);letter-spacing:.02em}
+#res{display:flex;gap:12px;font-size:14px}
+#res span b{color:#fff}
+#opts{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.o{color:#f3e6c4;padding:6px 10px;min-height:40px}
+.o:focus-visible,.pad button:focus-visible,#dlg button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pad{position:fixed;bottom:12px;display:grid;gap:6px}
+.pad button{width:52px;height:52px;color:#f3e6c4;font-size:20px;touch-action:none}
+#act{right:12px;grid-template-columns:repeat(5,52px)}
+#bCenter.on{background:linear-gradient(180deg,#7a5a2a,#4a3418)}
+#hint{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);padding:4px 12px;font-size:14px;white-space:nowrap;display:none}
+#dlg{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--parch);color:var(--ink);border:3px solid var(--wood2);box-shadow:0 0 0 2px var(--gold),0 6px 20px #0009;padding:14px 16px;display:none;font-size:17px}
+#dlg p{margin:0 0 10px}
+#dlg .ch{display:flex;flex-direction:column;gap:6px}
+#dlg .ch button{text-align:left;background:#f6ecd2;color:var(--ink);border:2px solid var(--wood2);padding:8px 10px;min-height:44px}
+#dlg .ch button:hover{background:#fff6e0}
+#note{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font-size:12px;opacity:.75;white-space:nowrap;text-shadow:0 1px 2px #000}
+@media(max-width:600px){#note{display:none}#title{font-size:15px}}
+</style>
+<canvas id="c"></canvas>
+<div id="top" class="panel">
+  <div id="title">Inkora · Retro-Test</div>
+  <div id="res"><span>Äpfel <b id="apples">0</b></span></div>
+</div>
+<div id="hint" class="panel"></div>
+<div id="dlg"><p id="dlgText"></p><div class="ch" id="dlgCh"></div></div>
+<div class="pad" id="act">
+  <button class="panel" data-r="-1" aria-label="Kamera links drehen">⟲</button><button class="panel" data-z="-1" aria-label="Herauszoomen">−</button><button class="panel" id="bCenter" aria-label="Auf Figur zentrieren">◎</button><button class="panel" data-z="1" aria-label="Hineinzoomen">+</button><button class="panel" data-r="1" aria-label="Kamera rechts drehen">⟳</button>
+</div>
+<div id="note">Nur ein Look-Test, keine echte Spiellogik · Boden antippen: hinlaufen · Ziehen: Karte verschieben · ◎ zentrieren · Mausrad oder zwei Finger: zoomen · Q/E drehen · WASD geht auch</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+if (!window.THREE) { document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;top:40%;width:100%;text-align:center">Three.js konnte nicht geladen werden.</p>'); throw new Error('no three'); }
+
+// ---------- Welt: Raster aus halben Metern ----------
+const S = .5, N = 128, W = 3, SEED = 11;
+const hash = (x, z, s = 0) => {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(z | 0, 668265263) ^ Math.imul(SEED + s, 982451653);
+  h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+};
+const sm = t => t * t * (3 - 2 * t);
+const vn = (x, z, s = 0) => {
+  const xi = Math.floor(x), zi = Math.floor(z), fx = sm(x - xi), fz = sm(z - zi);
+  const a = hash(xi, zi, s), b = hash(xi + 1, zi, s), c = hash(xi, zi + 1, s), d = hash(xi + 1, zi + 1, s);
+  return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+};
+const fbm = (x, z, s = 0) => (vn(x / 14, z / 14, s) + vn(x / 7, z / 7, s) * .5 + vn(x / 3.5, z / 3.5, s) * .25) / 1.75;
+const idx = (i, k) => i * N + k;
+const wx = i => (i - N / 2) * S + S / 2;
+const cell = x => Math.floor(x / S + N / 2);
+
+const H = new Int32Array(N * N);
+for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+  const x = wx(i), z = wx(k), d = Math.hypot(x, z) / 32;
+  H[idx(i, k)] = Math.floor((1.6 + fbm(x, z) * 3.2 + d * d * 2.4) / S);
+}
+const VIL = { x: 3, z: -1 }, POND = { x: -9, z: 9 };
+const vilH = Math.max(W + 2, H[idx(cell(VIL.x), cell(VIL.z))]);
+for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+  const x = wx(i), z = wx(k);
+  const dv = Math.hypot(x - VIL.x, z - VIL.z);
+  if (dv < 11) H[idx(i, k)] = dv < 9 ? vilH : Math.round((H[idx(i, k)] + vilH) / 2);
+  const dp = Math.hypot(x - POND.x, (z - POND.z) * 1.3);
+  if (dp < 5) H[idx(i, k)] = Math.min(H[idx(i, k)], W - 1 - (dp < 3 ? 1 : 0));
+}
+const hAt = (i, k) => (i < 0 || k < 0 || i >= N || k >= N) ? 0 : H[idx(i, k)];
+const blocked = new Uint8Array(N * N);
+const block = (x0, z0, x1, z1) => { for (let i = cell(x0); i <= cell(x1); i++) for (let k = cell(z0); k <= cell(z1); k++) if (i >= 0 && k >= 0 && i < N && k < N) blocked[idx(i, k)] = 1; };
+
+const C = {
+  grass: [0x6f9a3c, 0x7aa444, 0x66903a, 0x80a84a, 0x74983e], dry: [0x9aa04a, 0xa8a452], dirt: [0x7a5832, 0x86613a], stone: 0x6e6a64,
+  sand: [0xcdb47a, 0xd6be84], water: [0x2f6aa8, 0x3574b2, 0x2b64a0], trunk: [0x5a3a20, 0x4e321c],
+  leaf: [0x2e6a2a, 0x377a30, 0x3f8636, 0x285e26, 0x468e3a], field: [0x8a6234, 0x6e4c28], wheat: [0xd8b84a, 0xc8a83e, 0xe2c45a],
+  wall: [0xb08a5a, 0x9c784c, 0xbc9664], straw: [0xc6a24e, 0xb8963e],
+  door: 0x4a2e16, rock: [0x8a8680, 0x76726c, 0x9a958e], berry: 0xb02838, apple: 0xc8282a
+};
+const pick = (v, s) => Array.isArray(v) ? v[Math.floor(s * v.length) % v.length] : v;
+
+const ground = [], props = [];
+const p = (x, y, z, c) => props.push([x, y, z, c]);
+
+const FIELDS = [{ x: 10, z: 6, w: 6, d: 4 }, { x: -2, z: 9, w: 5, d: 4 }];
+const inField = (x, z) => FIELDS.find(f => x > f.x - f.w / 2 && x < f.x + f.w / 2 && z > f.z - f.d / 2 && z < f.z + f.d / 2);
+
+for (let i = 0; i < N; i++) for (let k = 0; k < N; k++) {
+  const h = H[idx(i, k)], x = wx(i), z = wx(k);
+  const edge = i === 0 || k === 0 || i === N - 1 || k === N - 1;
+  const lo = edge ? 0 : Math.min(h, hAt(i + 1, k), hAt(i - 1, k), hAt(i, k + 1), hAt(i, k - 1)) - 1;
+  const f = inField(x, z);
+  for (let y = Math.max(0, lo); y <= h; y++) {
+    let col;
+    if (y === h) {
+      if (h <= W) col = pick(C.sand, hash(i, k, 1));
+      else if (f) col = C.field[(k & 1)];
+      else col = fbm(x * 2, z * 2, 9) > .62 ? pick(C.dry, hash(i, k, 1)) : pick(C.grass, hash(i, k, 1));
+    } else col = y >= h - 3 ? pick(C.dirt, hash(i, y, k)) : C.stone;
+    ground.push([x, y * S + S / 2, z, col]);
+  }
+  if (h < W) {
+    blocked[idx(i, k)] = 1;
+    for (let y = edge ? h + 1 : W; y <= W; y++) ground.push([x, y * S + S / 2 - .12, z, pick(C.water, hash(i, k, 2))]);
+  }
+  if (f && h > W && (k & 1) === 0 && hash(i, k, 8) > .2)
+    for (let a = 0; a < 2; a++) p(x - .125 + a * .25, (h + 1) * S + .125 + (hash(i + a, k, 4) > .5 ? .25 : 0), z, pick(C.wheat, hash(i, k + a, 5)));
+}
+const topY = (x, z) => (hAt(cell(x), cell(z)) + 1) * S;
+
+const HUTS = [{ x: 3, z: -3, w: 4, d: 4 }, { x: -3, z: -6, w: 3.5, d: 3 }, { x: 8, z: -5, w: 3, d: 3 }];
+for (const hu of HUTS) {
+  const nx = Math.round(hu.w / .25), nz = Math.round(hu.d / .25), x0 = hu.x - hu.w / 2, z0 = hu.z - hu.d / 2, y0 = topY(hu.x, hu.z);
+  for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
+    if (!(i === 0 || k === 0 || i === nx - 1 || k === nz - 1)) continue;
+    for (let l = 0; l < 9; l++) {
+      const door = k === nz - 1 && Math.abs(i - nx / 2 + .5) < 1.5 && l < 7;
+      p(x0 + i * .25 + .125, y0 + l * .25 + .125, z0 + k * .25 + .125, door ? C.door : pick(C.wall, hash(i, l, k)));
+    }
+  }
+  const layers = Math.ceil(nz / 2) + 1;
+  for (let l = 0; l < layers; l++) for (let i = -2; i < nx + 2; i++) for (let k = l - 2; k <= nz + 1 - l; k++)
+    if (k === l - 2 || k === nz + 1 - l || l === layers - 1 || i === -2 || i === nx + 1)
+      p(x0 + i * .25 + .125, y0 + 2.25 + l * .25 + .125, z0 + k * .25 + .125, pick(C.straw, hash(i, l, k + 50)));
+  block(x0, z0, x0 + hu.w - .01, z0 + hu.d - .01);
+}
+
+const apples = [];
+const treeAt = (x, z, big) => {
+  const base = topY(x, z), th = big ? 2.2 + hash(x * 7, z * 7, 1) * .8 : 1.6;
+  for (let l = 0; l * .25 < th; l++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++)
+    p(x - .125 + a * .25, base + l * .25 + .125, z - .125 + b * .25, pick(C.trunk, a));
+  const R = big ? 1.3 + hash(x, z, 2) * .4 : 1.0, cy = base + th + R * .55, n = Math.ceil(R / .25);
+  for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (let c = -n; c <= n; c++) {
+    const r = Math.hypot(a, b * 1.25, c) * .25;
+    if (r > R || r < R - .3) continue;
+    if (hash(a * 13 + x * 31, c * 17 + z * 29, b + 40) > .86) continue;
+    const shade = b > 1 ? 4 : b < -1 ? 3 : Math.floor(hash(a, b, c + x) * 3);
+    p(x + a * .25, cy + b * .25, z + c * .25, C.leaf[shade]);
+  }
+  block(x - .3, z - .3, x + .3, z + .3);
+};
+for (let i = 4; i < N - 4; i += 4) for (let k = 4; k < N - 4; k += 4) {
+  const x = wx(i) + (hash(i, k, 30) - .5) * 1.4, z = wx(k) + (hash(i, k, 31) - .5) * 1.4;
+  if (hAt(cell(x), cell(z)) <= W + 1) continue;
+  if (Math.hypot(x - VIL.x, z - VIL.z) < 12 || Math.hypot(x - POND.x, z - POND.z) < 7 || inField(x, z)) continue;
+  const forest = fbm(x, z, 5);
+  const chance = forest > .58 ? .7 : .05;
+  if (hash(i, k, 32) > chance) continue;
+  if (blocked[idx(cell(x), cell(z))]) continue;
+  treeAt(x, z, forest > .58);
+  if (hash(i, k, 33) > .82 && apples.length < 14) {
+    const ax = x + (hash(i, k, 34) > .5 ? 1 : -1), az = z + .8;
+    if (!blocked[idx(cell(ax), cell(az))] && hAt(cell(ax), cell(az)) > W) apples.push({ x: ax, z: az, y: topY(ax, az) + .125, taken: false });
+  }
+}
+for (let n = 0; n < 40; n++) {
+  const x = (hash(n, 1, 60) - .5) * 56, z = (hash(n, 2, 60) - .5) * 56;
+  if (blocked[idx(cell(x), cell(z))] || hAt(cell(x), cell(z)) <= W || inField(x, z) || Math.hypot(x - VIL.x, z - VIL.z) < 6) continue;
+  const y = topY(x, z), rock = n % 3 === 0;
+  for (let a = -2; a <= 1; a++) for (let b = 0; b < (rock ? 3 : 2); b++) for (let c = -2; c <= 1; c++) {
+    if (Math.hypot(a + .5, b * 1.4, c + .5) > (rock ? 2.4 : 2.2) || hash(a + n, b, c + n) > .9) continue;
+    const berry = !rock && b === 1 && hash(a, n, c) > .6;
+    p(x + a * .25 + .125, y + b * .25 + .125, z + c * .25 + .125, rock ? pick(C.rock, hash(a, b + n, c)) : berry ? C.berry : C.leaf[1 + (b & 1)]);
+  }
+  if (rock) block(x - .4, z - .4, x + .4, z + .4);
+}
+
+// ---------- Three.js ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a2014);
+scene.add(new THREE.HemisphereLight(0xfff2d8, 0x5a4a30, .5));
+const sun = new THREE.DirectionalLight(0xfff0d0, .85);
+sun.position.set(22, 38, 14); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 120 });
+sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+scene.add(sun); scene.add(sun.target);
+
+const makeInst = (list, size, cast) => {
+  const m = new THREE.InstancedMesh(new THREE.BoxGeometry(size, size, size), new THREE.MeshLambertMaterial(), list.length);
+  const o = new THREE.Object3D(), c = new THREE.Color();
+  list.forEach((v, i) => { o.position.set(v[0], v[1], v[2]); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setHex(v[3])); });
+  m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
+  m.castShadow = cast; m.receiveShadow = true;
+  scene.add(m); return m;
+};
+makeInst(ground, S, false); makeInst(props, .25, true);
+
+const appleMeshes = apples.map(a => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(.25, .25, .25), new THREE.MeshLambertMaterial({ color: C.apple }));
+  m.position.set(a.x, a.y, a.z); m.castShadow = true; scene.add(m); return m;
+});
+
+const box = (g, w, h, d, x, y, z, col) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: col })); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+const figure = (shirt, hair, skin, legs = 0x3a3022) => {
+  const g = new THREE.Group();
+  const lL = box(g, .16, .34, .16, -.09, .17, 0, legs), lR = box(g, .16, .34, .16, .09, .17, 0, legs);
+  box(g, .4, .38, .26, 0, .52, 0, shirt); box(g, .3, .3, .3, 0, .86, 0, skin); box(g, .34, .1, .34, 0, 1.04, 0, hair);
+  g.userData.legs = [lL, lR]; scene.add(g); return g;
+};
+const player = figure(0x2c5aa8, 0x4a2e16, 0xe6b88c);
+const npc = figure(0x6a3a6a, 0xd6d2cc, 0xdcaa84, 0x4a3a2a);
+npc.position.set(HUTS[0].x + .6, topY(HUTS[0].x, HUTS[0].z + 3), HUTS[0].z + HUTS[0].d / 2 + .8);
+
+const sheep = [];
+for (let n = 0; n < 6; n++) {
+  const g = new THREE.Group();
+  box(g, .5, .32, .7, 0, .38, 0, 0xeae4d6); box(g, .22, .22, .24, 0, .5, .42, 0x3a3430);
+  for (const [a, b] of [[-.15, -.22], [.15, -.22], [-.15, .22], [.15, .22]]) box(g, .08, .22, .08, a, .11, b, 0x3a3430);
+  const x = 12 + (hash(n, 3, 70) - .5) * 8, z = -10 + (hash(n, 4, 70) - .5) * 6;
+  g.position.set(x, topY(x, z), z); scene.add(g);
+  sheep.push({ g, tx: x, tz: z, wait: hash(n, 5, 70) * 3 });
+}
+
+const P = { x: HUTS[0].x - 1.5, z: HUTS[0].z + 5, y: 0, face: Math.PI };
+P.y = topY(P.x, P.z);
+
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 400);
+const VIEW_H = 11;
+let yawStep = 1, yaw = Math.PI / 4;
+const tilts = [30, 35, 45]; let tiltI = 0;
+const target = new THREE.Vector3(P.x, P.y, P.z);
+
+const PALS = [{ n: '256', l: [7, 7, 3], label: '256 Farben' }, { n: '64', l: [3, 3, 3], label: '64 Farben' }, { n: 'aus', l: [0, 0, 0], label: 'volle Farben' }];
+let palI = 2, pix = 1, rt;
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms: { t: { value: null }, lv: { value: new THREE.Vector3(0, 0, 0) } },
+  vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `uniform sampler2D t;uniform vec3 lv;varying vec2 v;
+    void main(){vec3 c=texture2D(t,v).rgb;
+      if(lv.x>0.){c=floor(c*lv+.5)/lv;}
+      gl_FragColor=vec4(clamp(c,0.,1.),1.);}`
+}));
+const qScene = new THREE.Scene(); qScene.add(quad);
+const qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+let zoom = 1;
+const updateProj = () => {
+  const vh = VIEW_H * zoom * Math.max(.75, Math.min(1.25, innerHeight / Math.max(innerWidth, 1) * 1.1));
+  const a = rt.width / rt.height;
+  cam.left = -vh * a / 2; cam.right = vh * a / 2; cam.top = vh / 2; cam.bottom = -vh / 2;
+  cam.updateProjectionMatrix(); cam.userData.vh = vh;
+};
+const setZoom = z => { zoom = Math.max(.45, Math.min(2.6, z)); updateProj(); };
+const resize = () => {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  const rw = Math.max(80, Math.floor(w / pix)), rh = Math.max(60, Math.floor(h / pix));
+  if (rt) rt.dispose();
+  rt = new THREE.WebGLRenderTarget(rw, rh, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  quad.material.uniforms.t.value = rt.texture;
+  updateProj();
+};
+addEventListener('resize', resize); resize();
+
+const keys = {};
+const rotate = d => { yawStep = (yawStep + d + 8) % 8; };
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'q') rotate(-1); else if (k === 'e') rotate(1);
+  else if (k === ' ' || k === 'f') { e.preventDefault(); act(); }
+  else keys[k] = true;
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+for (const b of document.querySelectorAll('#act [data-r]')) b.addEventListener('click', () => rotate(+b.dataset.r));
+for (const b of document.querySelectorAll('#act [data-z]')) b.addEventListener('click', () => setZoom(zoom * (+b.dataset.z > 0 ? 1 / 1.25 : 1.25)));
+addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom * Math.exp(e.deltaY * .0015)); }, { passive: false });
+const pts = new Map(); let pinch = null, tap = null, drag = null, follow = true;
+const setFollow = f => { follow = f; $('bCenter').classList.toggle('on', !f); };
+$('bCenter').addEventListener('click', () => setFollow(true));
+canvas.addEventListener('pointerdown', e => {
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 1) { tap = { x: e.clientX, y: e.clientY, t: performance.now() }; drag = { x: e.clientX, y: e.clientY, on: false }; }
+  else { tap = null; drag = null; const [a, b] = [...pts.values()]; pinch = { d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), z: zoom }; }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pts.size >= 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (d > 10) setZoom(pinch.z * pinch.d / d); }
+  if (drag && pts.size === 1) {
+    if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 10) { drag.on = true; tap = null; setFollow(false); }
+    if (drag.on) pan(e.clientX - drag.x, e.clientY - drag.y);
+    drag.x = e.clientX; drag.y = e.clientY;
+  }
+});
+canvas.addEventListener('pointerup', e => {
+  if (tap && pts.size === 1 && performance.now() - tap.t < 500) onTap(e.clientX, e.clientY);
+  pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) { tap = null; drag = null; }
+});
+canvas.addEventListener('pointercancel', e => { pts.delete(e.pointerId); pinch = null; tap = null; drag = null; });
+function pan(dx, dy) {
+  const wpp = cam.userData.vh / innerHeight, st = Math.sin(tilts[tiltI] * Math.PI / 180);
+  target.x -= Math.cos(yaw) * dx * wpp + Math.sin(yaw) * dy * wpp / st;
+  target.z -= -Math.sin(yaw) * dx * wpp + Math.cos(yaw) * dy * wpp / st;
+  const lim = N * S / 2 - 2;
+  target.x = Math.max(-lim, Math.min(lim, target.x)); target.z = Math.max(-lim, Math.min(lim, target.z));
+}
+
+let carried = 0, talking = false, talks = 0;
+const dlg = $('dlg'), dlgText = $('dlgText'), dlgCh = $('dlgCh'), hint = $('hint');
+const say = (text, choices) => {
+  talking = true; dlg.style.display = 'block'; dlgText.textContent = text; dlgCh.innerHTML = '';
+  for (const [label, fn] of choices) { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', fn); dlgCh.appendChild(b); }
+  if (dlgCh.firstChild) dlgCh.firstChild.focus();
+};
+const close = () => { talking = false; dlg.style.display = 'none'; };
+const nearNpc = () => Math.hypot(P.x - npc.position.x, P.z - npc.position.z) < 1.6;
+const nearApple = () => apples.findIndex(a => !a.taken && Math.hypot(P.x - a.x, P.z - a.z) < 1);
+function act() {
+  if (talking) return;
+  const ai = nearApple();
+  if (ai >= 0) { apples[ai].taken = true; appleMeshes[ai].visible = false; carried++; $('apples').textContent = carried; return; }
+  if (!nearNpc()) return;
+  talks++;
+  const opts = [];
+  if (carried > 0) opts.push(['Einen Apfel geben', () => { carried--; $('apples').textContent = carried; say('Sie nimmt den Apfel und dreht ihn in der Hand. „Danke.“', [['Weiter', close]]); }]);
+  opts.push(['„Ich habe nichts.“', () => say('Sie nickt langsam.', [['Weiter', close]])]);
+  opts.push(['Weitergehen', close]);
+  say(talks === 1 ? 'Eine alte Frau sitzt vor ihrer Hütte. „Der Winter wird lang. Hast du etwas übrig?“' : '„Ach, du bist es wieder.“', opts);
+}
+
+// ---------- Hinlaufen per Tippen (A*-Wegsuche auf dem Raster) ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), sp3 = new THREE.Vector3();
+const toScreen = (x, y, z) => { sp3.set(x, y, z).project(cam); return [(sp3.x + 1) / 2 * innerWidth, (1 - sp3.y) / 2 * innerHeight]; };
+let path = [], pending = null;
+const marker = new THREE.Mesh(new THREE.BoxGeometry(.5, .06, .5), new THREE.MeshBasicMaterial({ color: 0xe8c45a }));
+marker.visible = false; scene.add(marker);
+const nearNpcCell = (i, k) => Math.hypot(wx(i) - npc.position.x, wx(k) - npc.position.z) <= .5;
+const canStep = (i, k, fromH) => i > 1 && k > 1 && i < N - 2 && k < N - 2 && !blocked[idx(i, k)] && H[idx(i, k)] - fromH <= 2 && !nearNpcCell(i, k);
+function findPath(si, sk, gi, gk) {
+  const s0 = idx(si, sk), goal = idx(gi, gk);
+  if (s0 === goal) return [];
+  const g = new Float32Array(N * N).fill(Infinity), came = new Int32Array(N * N).fill(-1), closed = new Uint8Array(N * N), open = [];
+  const hf = (i, k) => { const a = Math.abs(i - gi), b = Math.abs(k - gk); return Math.max(a, b) + .414 * Math.min(a, b); };
+  const push = (n, f) => { open.push([f, n]); let c = open.length - 1; while (c > 0) { const q = (c - 1) >> 1; if (open[q][0] <= open[c][0]) break; [open[q], open[c]] = [open[c], open[q]]; c = q; } };
+  const pop = () => { const t = open[0], e = open.pop(); if (open.length) { open[0] = e; let c = 0; for (;;) { const l = c * 2 + 1, r = l + 1; let m = c; if (l < open.length && open[l][0] < open[m][0]) m = l; if (r < open.length && open[r][0] < open[m][0]) m = r; if (m === c) break; [open[m], open[c]] = [open[c], open[m]]; c = m; } } return t; };
+  g[s0] = 0; push(s0, hf(si, sk));
+  let guard = 0;
+  while (open.length && guard++ < 30000) {
+    const n = pop()[1];
+    if (n === goal) break;
+    if (closed[n]) continue; closed[n] = 1;
+    const i = Math.floor(n / N), k = n % N, hh = H[n];
+    for (let di = -1; di <= 1; di++) for (let dk = -1; dk <= 1; dk++) {
+      if (!di && !dk) continue;
+      const ni = i + di, nk = k + dk;
+      if (!canStep(ni, nk, hh)) continue;
+      if (di && dk && (!canStep(i + di, k, hh) || !canStep(i, k + dk, hh))) continue;
+      const m = idx(ni, nk), cost = g[n] + (di && dk ? 1.414 : 1);
+      if (cost < g[m]) { g[m] = cost; came[m] = n; push(m, cost + hf(ni, nk)); }
+    }
+  }
+  if (came[goal] < 0) return null;
+  const out = []; for (let n = goal; n !== s0; n = came[n]) out.push(n);
+  return out.reverse().map(n => ({ x: wx(Math.floor(n / N)), z: wx(n % N) }));
+}
+function goTo(x, z) {
+  const gi = cell(x), gk = cell(z); let best = null, bd = 1e9;
+  for (let r = 0; r <= 6 && !best; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) {
+    const i = gi + a, k = gk + b;
+    if (i < 2 || k < 2 || i >= N - 2 || k >= N - 2 || blocked[idx(i, k)] || nearNpcCell(i, k)) continue;
+    const d = Math.hypot(wx(i) - x, wx(k) - z); if (d < bd) { bd = d; best = [i, k]; }
+  }
+  if (!best) return;
+  const pth = findPath(cell(P.x), cell(P.z), best[0], best[1]);
+  if (!pth) { path = []; return; }
+  path = pth;
+  if (path.length && best[0] === gi && best[1] === gk) path[path.length - 1] = { x, z };
+  const last = path.length ? path[path.length - 1] : { x: P.x, z: P.z };
+  marker.position.set(last.x, topY(last.x, last.z) + .03, last.z);
+  if (!path.length) arrive();
+}
+function arrive() {
+  path = [];
+  if ((pending === 'npc' && nearNpc()) || (pending === 'apple' && nearApple() >= 0)) act();
+  pending = null;
+}
+function onTap(cx, cy) {
+  if (talking) return;
+  const [nx, ny] = toScreen(npc.position.x, npc.position.y + .6, npc.position.z);
+  if (Math.hypot(cx - nx, cy - ny) < 44) { pending = 'npc'; return goTo(npc.position.x, npc.position.z + .9); }
+  for (let i = 0; i < apples.length; i++) {
+    if (apples[i].taken) continue;
+    const [ax, ay] = toScreen(apples[i].x, apples[i].y, apples[i].z);
+    if (Math.hypot(cx - ax, cy - ay) < 36) { pending = 'apple'; return goTo(apples[i].x, apples[i].z); }
+  }
+  ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, cam);
+  const o = ray.ray.origin, d = ray.ray.direction;
+  for (let t = 0; t < 220; t += .05) {
+    const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, i = cell(x), k = cell(z);
+    if (i < 0 || k < 0 || i >= N || k >= N) continue;
+    if (y <= topY(x, z)) { pending = null; return goTo(x, z); }
+  }
+}
+const clearLine = (x0, z0, x1, z1) => {
+  const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .2); let y = topY(x0, z0);
+  for (let s = 1; s <= n; s++) { const x = x0 + (x1 - x0) * s / n, z = z0 + (z1 - z0) * s / n; if (!walkable(x, z, y)) return false; y = topY(x, z); }
+  return true;
+};
+
+const fwd = new THREE.Vector3(), rgt = new THREE.Vector3(), up = new THREE.Vector3(), tmp = new THREE.Vector3(), snapped = new THREE.Vector3();
+const walkable = (x, z, fromY) => {
+  const i = cell(x), k = cell(z);
+  if (i < 2 || k < 2 || i >= N - 2 || k >= N - 2 || blocked[idx(i, k)]) return false;
+  if (Math.hypot(x - npc.position.x, z - npc.position.z) < .5) return false;
+  return topY(x, z) - fromY <= S * 2 + .01;
+};
+let last = performance.now(), walkT = 0;
+const loop = now => {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  const goal = yawStep * Math.PI / 4;
+  const diff = ((goal - yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+  yaw += diff * Math.min(1, dt * 12);
+  if (Math.abs(diff) < .001) yaw = goal;
+
+  let mx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+  let mz = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+  let moving = false;
+  if (!talking && (mx || mz)) {
+    path = []; pending = null; if (!follow) setFollow(true);
+    const l = Math.hypot(mx, mz); mx /= l; mz /= l;
+    const dx = Math.cos(yaw) * mx + Math.sin(yaw) * mz, dz = -Math.sin(yaw) * mx + Math.cos(yaw) * mz;
+    const sp = 3.6 * dt, nx = P.x + dx * sp, nz = P.z + dz * sp;
+    if (walkable(nx, nz, P.y)) { P.x = nx; P.z = nz; } else if (walkable(nx, P.z, P.y)) P.x = nx; else if (walkable(P.x, nz, P.y)) P.z = nz;
+    P.face = Math.atan2(dx, dz); moving = true;
+  } else if (!talking && path.length) {
+    while (path.length > 1 && clearLine(P.x, P.z, path[1].x, path[1].z)) path.shift();
+    const wp = path[0], dx = wp.x - P.x, dz = wp.z - P.z, d = Math.hypot(dx, dz), st = 3.6 * dt;
+    if (d <= st) { P.x = wp.x; P.z = wp.z; path.shift(); } else { P.x += dx / d * st; P.z += dz / d * st; }
+    if (d > .001) P.face = Math.atan2(dx, dz);
+    moving = true;
+    if ((pending === 'npc' && nearNpc()) || (pending === 'apple' && nearApple() >= 0) || !path.length) arrive();
+  }
+  marker.visible = path.length > 0;
+  if (marker.visible) marker.scale.setScalar(1 + Math.sin(now / 150) * .15);
+  P.y += (topY(P.x, P.z) - P.y) * Math.min(1, dt * 14);
+  walkT = moving ? walkT + dt * 11 : 0;
+  player.position.set(P.x, P.y, P.z); player.rotation.y = P.face;
+  player.userData.legs[0].position.y = .17 + Math.max(0, Math.sin(walkT)) * .1;
+  player.userData.legs[1].position.y = .17 + Math.max(0, -Math.sin(walkT)) * .1;
+  npc.rotation.y = Math.atan2(P.x - npc.position.x, P.z - npc.position.z);
+  for (const s of sheep) {
+    const g = s.g, dx = s.tx - g.position.x, dz = s.tz - g.position.z, d = Math.hypot(dx, dz);
+    if (d < .1) { s.wait -= dt; if (s.wait < 0) { s.tx = g.position.x + (Math.random() - .5) * 5; s.tz = g.position.z + (Math.random() - .5) * 5; s.wait = 1 + Math.random() * 4; } }
+    else {
+      const nx = g.position.x + dx / d * dt * .8, nz = g.position.z + dz / d * dt * .8;
+      if (walkable(nx, nz, g.position.y) && Math.hypot(nx - VIL.x, nz - VIL.z) > 5) { g.position.x = nx; g.position.z = nz; g.rotation.y = Math.atan2(dx, dz); }
+      else { s.tx = g.position.x; s.tz = g.position.z; }
+      g.position.y = topY(g.position.x, g.position.z);
+    }
+  }
+  for (let i = 0; i < apples.length; i++) if (!apples[i].taken) appleMeshes[i].position.y = apples[i].y + Math.sin(now / 400 + i) * .03;
+
+  const ai = nearApple();
+  const h = talking ? '' : ai >= 0 ? 'Apfel antippen zum Aufheben' : nearNpc() ? 'Frau antippen zum Ansprechen' : '';
+  hint.style.display = h ? 'block' : 'none'; hint.textContent = h;
+
+  if (follow) target.lerp(tmp.set(P.x, P.y + .5, P.z), Math.min(1, dt * 6));
+  else target.y += (topY(target.x, target.z) + .5 - target.y) * Math.min(1, dt * 6);
+  const tilt = tilts[tiltI] * Math.PI / 180, dist = 80;
+  fwd.set(Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt));
+  rgt.set(Math.cos(yaw), 0, -Math.sin(yaw));
+  up.crossVectors(fwd, rgt).normalize();
+  const upp = cam.userData.vh / rt.height;
+  const tr = target.dot(rgt), tu = target.dot(up);
+  snapped.copy(target).addScaledVector(rgt, Math.round(tr / upp) * upp - tr).addScaledVector(up, Math.round(tu / upp) * upp - tu);
+  cam.position.copy(snapped).addScaledVector(fwd, dist);
+  cam.up.set(0, 1, 0); cam.lookAt(snapped);
+  sun.target.position.copy(snapped); sun.position.set(snapped.x + 22, snapped.y + 38, snapped.z + 14);
+
+  renderer.setRenderTarget(rt); renderer.render(scene, cam);
+  renderer.setRenderTarget(null); renderer.render(qScene, qCam);
+  requestAnimationFrame(loop);
+};
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

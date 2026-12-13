@@ -12,7 +12,7 @@ Diese Datei liest jede Claude-Code-Sitzung beim Start. Sie hält fest, was entsc
 - Kleine Schritte, jeder mit „Fertig, wenn …“. Wichtige Entscheidungen bekommen ein ADR.
 
 ## Das Spiel in einem Satz
-Inkora ist ein gewaltfreies Überlebensspiel im Skizzenbuch-Stil (First-Person, Tusche und Aquarell), das Fragen stellt statt Antworten zu geben: über Erinnerung, Vergänglichkeit und Wahrheit. Kernregel: **Was der Spieler nicht in sein Tagebuch schreibt, kann sich verändern.**
+Inkora ist ein gewaltfreies Überlebensspiel im Retro-Würfel-Look (schräg von oben, Anmutung wie das alte Age of Empires, ADR-016), das Fragen stellt statt Antworten zu geben: über Erinnerung, Vergänglichkeit und Wahrheit. Kernregel: **Was der Spieler nicht in sein Tagebuch schreibt, kann sich verändern.**
 
 ## Nicht verhandelbar
 - Kein Kampf, keine Waffen, keine Gegner, keine Monster. Die API bietet dafür keine Bausteine an.
@@ -32,7 +32,7 @@ Regeln: Spieltexte werten nie. Kein Moralwert, nichts wird zu gut/böse zusammen
 
 ## Technik
 - Godot 4, **GDScript** (ADR-002). Statische Typen verwenden (`var hunger: float`).
-- Renderer **Compatibility** (ADR-003): kein volumetrischer Nebel, keine Bildschirm-Effekte; der Stil entsteht im Material-Shader.
+- Renderer **Compatibility** (ADR-003): kein volumetrischer Nebel, keine Bildschirm-Effekte.
 - Bezeichner nach dem GDScript-Styleguide auf Englisch (`snake_case`, Klassen `PascalCase`), Kommentare und Spieltexte auf Deutsch.
 - Datendateien als JSON.
 
@@ -67,15 +67,13 @@ Achtung: Godot nutzt den Ordner `addons/` für Editor-Plugins. Spiel-Addons lieg
 | `packs/inkora` | das Basisspiel als Addon |
 | `tests/` | Tests |
 
-## Stil
+## Stil (ADR-016, ersetzt den Aquarell-Stil)
+- **Würfelwelt:** Gelände aus 0,5-m-Würfeln, Dinge aus 0,25-m-Würfeln. Volle Farben in erdigen Tönen, volle Auflösung, flache Flächen, eine Sonne mit Schatten.
+- **Kamera:** orthografisch, Neigung fest 30°, drehbar nur in 45°-Schritten, Zoom stufenlos, Karte verschiebbar, Knopf zum Zentrieren auf die Figur. Kamera rastet aufs Pixelraster ein.
+- **Steuerung:** Boden antippen = hinlaufen; Figur oder Gegenstand antippen = hinlaufen und damit umgehen. Der Client schickt nur das Ziel, der Server sucht den Weg (A*).
+- **Oberfläche:** Holz, Goldrand, Pergament für Dialoge. Texte immer scharf in voller Auflösung.
+- Vorbild und Referenz: `docs/look/retro-test.html` (Look-Test, im Browser öffnen).
 - **Lesbarkeit vor Kunst.** Kein verschwommenes Post-Processing.
-- Aquarell entsteht im Shader: Pigmentflecken, ausgesparte Papierstellen, kühle Schatten, Tusche-Konturen, Nebel ins Papier.
-- Farben: Papier #efe6d2, Tusche #2b2622, Indigo #3f5f8a, Ocker #efd29b.
-- Effekte (Verzerrung, Flackern) müssen sich abschwächen lassen.
-- Stärke des Aquarell-Stils: globale Shader-Variable `watercolor_strength` (0–1, `project.godot` → `[shader_globals]`). Jeder Stil-Shader liest sie; bei 0 bleibt ein schlichtes, lesbares Bild. Der Spieler stellt sie im Pausenmenü ein (`client/ui/pause_menu.gd`), gespeichert in `user://settings.cfg` (`client/settings/client_settings.gd`).
-- Stil-Shader liegen in `client/view/shaders/`: gemeinsame Bausteine `watercolor_common.gdshaderinc` (Rauschen, Papier, Licht, Nebel), `watercolor_terrain`, `watercolor_object` (Gegenstände, auch für Packs), `ink_outline` (Tusche-Kontur).
-- Tusche-Kontur immer als **eigener MeshInstance3D** mit demselben Mesh und `cast_shadow` aus, nie als `next_pass` (sonst wirft die Hülle im Schattendurchgang große Flecken). Beispiel: `packs/inkora/visuals/apple.tscn`.
-- Stolperstein Compatibility (Godot 4.7): `VIEWPORT_SIZE`, `MODELVIEW_MATRIX` und `PROJECTION_MATRIX` lieferten im Vertex-Shader keine brauchbaren Werte. Entfernungen über `CAMERA_POSITION_WORLD` rechnen.
 
 ## Aktueller Meilenstein: M1 „Ein Apfel über die API“
 Fertig, wenn:
@@ -125,6 +123,13 @@ Fertig, wenn:
 - [ ] das Tal zu hören ist (Wind, Vögel, Schritte, Wasser)
 
 ## Als Nächstes (Leitstern, ADR-015)
+**Zuerst: Umbau auf den Retro-Look (ADR-016)** – Fertig, wenn:
+- [ ] Gelände, Pflanzen, Gegenstände und Figuren aus Würfeln erscheinen wie im Look-Test
+- [ ] die Kamera wie in ADR-016 funktioniert (30°, 45°-Schritte, Zoom, Verschieben, Zentrieren)
+- [ ] Tippen auf den Boden die Figur hinlaufen lässt, Wegsuche im Server
+- [ ] die Drift-Regel „außer Sicht“ den Bildausschnitt der Kamera nutzt
+- [ ] die Oberfläche auf Holz, Gold und Pergament umgestellt ist
+
 **M7 „Das erste Dilemma“** – ein vollständiger Durchstich mit einer Figur und knappen Gütern. Fertig, wenn:
 - [ ] eine Figur im Tal lebt, die auf Hilfe angewiesen ist (Daten aus dem Pack)
 - [ ] der Spieler vor einer Wahl ohne richtige Antwort steht (z. B. teilen, behalten, die Wahrheit verschweigen)
