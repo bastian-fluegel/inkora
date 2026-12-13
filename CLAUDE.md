@@ -152,4 +152,4 @@ Danach: Story-API für Packs (so groß, wie M7/M8 sie gebraucht haben), dann „
 - Schriften nicht per preload-Konstante halten (Warnungen beim Beenden), sondern über `InkoraTheme.body_font()` / `hand_font()`.
 
 ## Nicht jetzt
-Multiplayer, Weltgenerierung durch Addons (Gelände, Talform, Biome; Pflanzen nach Regeln streuen ist erlaubt, ADR-009), Addon-Oberflächen, Sandbox, Workshop, Mobile-Anpassung.
+Multiplayer, Weltgenerierung durch Addons (Gelände, Talform, Biome; Pflanzen nach Regeln streuen ist erlaubt, ADR-009), Addon-Oberflächen, Sandbox, Workshop, Mobile-Export (Tippen-Steuerung gehört aber schon jetzt dazu, ADR-016).
