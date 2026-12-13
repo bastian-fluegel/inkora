@@ -114,6 +114,21 @@ body.nohud .hud{opacity:0;pointer-events:none}
 #mirrorCols h3{font-family:Cinzel,Georgia,serif;font-size:15px;margin:0 0 8px;color:var(--wood2);border-bottom:1px solid var(--wood2);padding-bottom:4px}
 #mirrorCols .entry{font-size:14px;margin-bottom:10px}
 @media(max-width:600px){#stats{width:158px}#mini{width:88px;height:88px}#place{font-size:15px}#act{grid-template-columns:repeat(5,44px)}#act button{width:44px;height:44px}}
+#lbTop,#lbBot{position:fixed;left:0;right:0;height:11vh;background:#000;z-index:5;transition:transform .7s ease;pointer-events:none}
+#lbTop{top:0;transform:translateY(-100%)}#lbBot{bottom:0;transform:translateY(100%)}
+body.cine #lbTop,body.cine #lbBot{transform:none}
+body.cine .hud,body.cine #hint,body.cine #toast{opacity:0!important;pointer-events:none}
+body.cine #ping{top:calc(3vh + var(--st));bottom:auto;z-index:7;border-color:#5a4630}
+#card{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;font-family:Cinzel,Georgia,serif;font-size:26px;line-height:1.25;color:#f3e6c4;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .9s;pointer-events:none;width:min(560px,88vw);z-index:6}
+#card small{display:block;font-family:Georgia,serif;font-size:17px;margin-top:10px;color:#e8dcc0}
+#card.on{opacity:1}
+#skip{position:fixed;top:calc(2vh + var(--st));right:12px;z-index:8;display:none;background:none;border:1px solid #6a5a44;color:#b8a888;padding:4px 10px;font-size:13px}
+body.cine #skip.show{display:block}
+#dlg{z-index:8}
+body.cine #dlg{bottom:calc(11vh + 10px)}
+#dlgPic{float:left;width:58px;height:58px;image-rendering:pixelated;margin:2px 12px 4px 0;border:2px solid var(--wood2);display:none}
+#dlgMore{text-align:right;font-size:13px;opacity:.6;margin-top:4px}
+.sheet{z-index:10}#title{z-index:9}#fade{z-index:20}#banner{z-index:6}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
@@ -137,7 +152,8 @@ body.nohud .hud{opacity:0;pointer-events:none}
 <div id="toast" class="panel"><span id="toastT"></span></div>
 <div id="ping"></div>
 <div id="banner"></div>
-<div id="dlg" class="parch" role="dialog" aria-live="polite"><div id="dlgWho"></div><p id="dlgText"></p><div id="dlgCh"></div></div>
+<div id="lbTop"></div><div id="lbBot"></div><div id="card"></div><button id="skip">Überspringen ›</button>
+<div id="dlg" class="parch" role="dialog" aria-live="polite"><canvas id="dlgPic" width="16" height="16"></canvas><div id="dlgWho"></div><p id="dlgText"></p><div id="dlgCh"></div></div>
 <button id="bBook" class="panel hud">Erinnerungen</button>
 <div id="act" class="hud">
   <button class="panel" data-r="-1" aria-label="Kamera links drehen">⟲</button><button class="panel" data-z="-1" aria-label="Herauszoomen">−</button><button class="panel" id="bCenter" aria-label="Auf Figur zentrieren">◎</button><button class="panel" data-z="1" aria-label="Hineinzoomen">+</button><button class="panel" data-r="1" aria-label="Kamera rechts drehen">⟳</button>
@@ -211,6 +227,7 @@ body.nohud .hud{opacity:0;pointer-events:none}
   <div class="row"><label for="vSfx">Geräusche</label><input type="range" id="vSfx" min="0" max="100"></div>
   <div class="row"><label for="cShadow">Schatten (aus = schneller)</label><input type="checkbox" id="cShadow"></div>
   <div class="row"><label for="cMarks">Sammelbares hervorheben</label><input type="checkbox" id="cMarks"></div>
+  <div class="row"><label for="cScenes">Zwischenszenen</label><input type="checkbox" id="cScenes"></div>
   <p style="font-size:13px;opacity:.8">Auf dem iPhone ist kein Ton zu hören, wenn der Lautlos-Schalter an ist.</p>
   <button class="pbtn" data-back>Schließen</button>
 </div></div>
@@ -971,7 +988,7 @@ function loadSave() {
   } catch (e) { saveBlocked = true; saveProblem = 'Dein Spielstand ist beschädigt und wurde nicht geladen. Er bleibt unverändert gesichert.'; return null; }
 }
 function save() { if (!G || saveBlocked || inTitle) return; G.x = P.x; G.z = P.z; store.set(SAVE_KEY, JSON.stringify(G)); }
-const settings = Object.assign({ music: 55, sfx: 80, shadows: true, marks: true }, (() => { try { return JSON.parse(store.get(SET_KEY)) || {}; } catch (e) { return {}; } })());
+const settings = Object.assign({ music: 55, sfx: 80, shadows: true, marks: true, scenes: true }, (() => { try { return JSON.parse(store.get(SET_KEY)) || {}; } catch (e) { return {}; } })());
 const saveSettings = () => store.set(SET_KEY, JSON.stringify(settings));
 
 // ---------- Ton (alles erzeugt, keine Dateien) ----------
@@ -1045,6 +1062,9 @@ const Snd = (() => {
   }
   const fx = {
     step() { if (!ctx) return; noise(.06, 'bandpass', 300 + Math.random() * 200, 1.2, .12, sfx, ctx.currentTime); },
+    voice(f, type) { if (!ctx) return; tone(f * (.9 + Math.random() * .2), .045, type, type === 'sawtooth' ? .025 : .04, sfx, ctx.currentTime); },
+    cough() { if (!ctx) return; const t = ctx.currentTime; noise(.12, 'bandpass', 650, 1.5, .3, sfx, t); noise(.1, 'bandpass', 560, 1.5, .25, sfx, t + .2); noise(.14, 'bandpass', 600, 1.5, .22, sfx, t + .42); },
+    bleat() { if (!ctx) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(), v = ctx.createOscillator(), vg = ctx.createGain(), lp = ctx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 420; v.frequency.value = 17; vg.gain.value = 30; conn(v, vg); vg.connect(o.frequency); lp.type = 'lowpass'; lp.frequency.value = 1600; env(g, t, .05, .09, .7); conn(o, lp, g, sfx); o.start(t); v.start(t); o.stop(t + .8); v.stop(t + .8); },
     pick() { if (!ctx) return; const t = ctx.currentTime; tone(660, .08, 'square', .08, sfx, t); tone(990, .12, 'square', .08, sfx, t + .07); },
     wood() { if (!ctx) return; const t = ctx.currentTime; noise(.05, 'lowpass', 900, 1, .4, sfx, t); noise(.08, 'bandpass', 400, 2, .3, sfx, t + .06); },
     reed() { if (!ctx) return; const t = ctx.currentTime; for (let i = 0; i < 4; i++) noise(.12, 'highpass', 2500, .7, .07, sfx, t + i * .05); },
@@ -1163,7 +1183,8 @@ const updateProj = () => {
   cam.left = -vh * a / 2; cam.right = vh * a / 2; cam.top = vh / 2; cam.bottom = -vh / 2;
   cam.updateProjectionMatrix(); cam.userData.vh = vh;
 };
-const setZoom = z => { zoom = Math.max(.45, Math.min(2.6, z)); updateProj(); };
+let zoomGoal = 1;
+const setZoom = z => { zoomGoal = Math.max(.45, Math.min(2.6, z)); };
 const resize = () => { renderer.setSize(innerWidth, innerHeight, false); updateProj(); };
 addEventListener('resize', resize); resize();
 let follow = true;
@@ -1193,7 +1214,7 @@ function loadMap(id, spawn, quiet) {
   if (!G.visited.includes(id)) G.visited.push(id);
   refreshDyn(); drawMapBase(); drawMini();
   Snd.setMood({ map: id });
-  if (!quiet) banner(M.def.name);
+  if (!quiet) { if (FIRST[id] && !(G.flags['seen_' + id])) { G.flags['seen_' + id] = true; pendingScene = sceneFirst(id); } else banner(M.def.name); }
 }
 function clearDyn() { if (!level) return; for (const d of level.dyn) scene.remove(d.g); level.dyn = []; }
 function refreshDyn() {
@@ -1226,7 +1247,7 @@ function showSheet(id) {
   for (const s of sheets) $(s).style.display = s === id ? 'flex' : 'none';
   if (id === 'sMap') drawBigMap();
   if (id === 'sBook') drawMemory();
-  if (id === 'sSet') { $('vMusic').value = settings.music; $('vSfx').value = settings.sfx; $('cShadow').checked = settings.shadows; $('cMarks').checked = settings.marks; }
+  if (id === 'sSet') { $('vMusic').value = settings.music; $('vSfx').value = settings.sfx; $('cShadow').checked = settings.shadows; $('cMarks').checked = settings.marks; $('cScenes').checked = settings.scenes; }
   const f = id && $(id).querySelector('button'); if (f) f.focus({ preventScroll: true });
 }
 function openSheet(id) { sheetStack.push(id); showSheet(id); paused = true; Snd.fx.click(); }
@@ -1242,6 +1263,7 @@ for (const b of document.querySelectorAll('[data-open]')) b.addEventListener('cl
 $('vMusic').addEventListener('input', e => { settings.music = +e.target.value; Snd.apply(); saveSettings(); });
 $('vSfx').addEventListener('input', e => { settings.sfx = +e.target.value; Snd.apply(); saveSettings(); });
 $('cMarks').addEventListener('change', e => { settings.marks = e.target.checked; saveSettings(); });
+$('cScenes').addEventListener('change', e => { settings.scenes = e.target.checked; saveSettings(); });
 $('cShadow').addEventListener('change', e => { settings.shadows = e.target.checked; renderer.shadowMap.enabled = settings.shadows; for (const k in matCache) matCache[k].needsUpdate = true; if (level) for (const o of level.objs) if (o.material) o.material.needsUpdate = true; saveSettings(); });
 $('pTitle').addEventListener('click', () => { save(); closeAll(); toTitle(); });
 $('pMirror').addEventListener('click', () => { openSheet('mirror'); drawMirror(false); });
@@ -1389,26 +1411,34 @@ const dlg = $('dlg'), hint = $('hint');
 let talkingTo = null;
 function showNode(n) {
   if (!n) { closeDlg(); return; }
-  talking = true; dlg.style.display = 'block'; $('dlgWho').textContent = talkingTo && PEOPLE.includes(talkingTo) && NAME[talkingTo] === n.who ? shownName(talkingTo) : n.who; $('dlgText').textContent = n.text;
+  talking = true; document.body.classList.add('cine'); dlg.style.display = 'block';
+  $('dlgWho').textContent = talkingTo && PEOPLE.includes(talkingTo) && NAME[talkingTo] === n.who ? shownName(talkingTo) : n.who;
+  const spk = talkingTo && NAME[talkingTo] === n.who ? talkingTo : PEOPLE.find(p => NAME[p] === n.who) || null;
+  drawPortrait(spk);
+  if (!cine) { const d = level.dyn.find(e => e.id === (talkingTo || (n.who === 'Die Quelle' ? 'spring' : ''))); talkCam = d ? { x: (P.x + d.x) / 2, z: (P.z + d.z) / 2, zoom: .62 } : { x: P.x, z: P.z, zoom: .7 }; }
   const ch = $('dlgCh'); ch.innerHTML = '';
-  const btn = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', fn); ch.appendChild(b); return b; };
+  const btn = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); ch.appendChild(b); return b; };
   if (n.dilemma) Snd.fx.chime();
   if (n.mem) { const e = keepResult(G, n, talkingTo ? [talkingTo] : []); e.x = P.x; e.z = P.z; Snd.fx.memo(); ping('Du merkst dir: ' + n.mem[0]); }
-  if (n.choices) {
-    for (const c of n.choices) {
-      const b = btn(c.label, () => {
-        Snd.fx.click(); const before = G.flags.quelle; G.x = P.x; G.z = P.z;
-        const nx = choose(G, c);
-        updateHud(); save();
-        if (M.id === 'wald' && !before && G.flags.quelle) reloadHere();
-        refreshDyn(); showNode(nx);
-      });
-      if (c.need && !c.need(G)) { b.disabled = true; b.textContent += ' (fehlt noch)'; }
-    }
-  } else btn('Weiter', () => { Snd.fx.click(); closeDlg(); });
-  const f = ch.querySelector('button:not(:disabled)'); if (f) f.focus({ preventScroll: true });
+  const choices = () => {
+    if (n.choices) {
+      for (const c of n.choices) {
+        const b = btn(c.label, () => {
+          Snd.fx.click(); const before = G.flags.quelle; G.x = P.x; G.z = P.z;
+          const nx = choose(G, c);
+          updateHud(); save();
+          if (M.id === 'wald' && !before && G.flags.quelle) { reloadHere(); if (G.flags.quelle !== 'wald') pendingScene = sceneWater(); }
+          if (!cine) refreshDyn(); showNode(nx);
+        });
+        if (c.need && !c.need(G)) { b.disabled = true; b.textContent += ' (fehlt noch)'; }
+      }
+    } else btn('Weiter', () => { Snd.fx.click(); closeDlg(); });
+    const f = ch.querySelector('button:not(:disabled)'); if (f) f.focus({ preventScroll: true });
+  };
+  typeInto($('dlgText'), n.text, spk, choices);
 }
-function closeDlg() { talking = false; dlg.style.display = 'none'; refreshDyn(); updateHud(); renderMind(); save(); }
+dlg.addEventListener('click', () => { if (typing && talking) typing.finish(); });
+function closeDlg() { talking = false; dlg.style.display = 'none'; talkCam = null; if (!cine) { document.body.classList.remove('cine'); refreshDyn(); } updateHud(); renderMind(); save(); }
 function reloadHere() { const x = P.x, z = P.z; loadMap(M.id, { x, z }, true); }
 
 // ---------- Handeln ----------
@@ -1427,7 +1457,7 @@ function pickItem(i) {
   updateHud(); refreshDyn(); renderMind(); save();
 }
 function act(kindHint) {
-  if (talking || paused || switching) return;
+  if (talking || paused || switching || cine) return;
   const ii = nearItem();
   if (ii >= 0 && (!kindHint || kindHint === 'item')) return pickItem(ii);
   const d = nearDyn(1.8);
@@ -1436,8 +1466,13 @@ function act(kindHint) {
 }
 function useDyn(d) {
   talkingTo = d.type === 'npc' ? d.id : null;
-  if (d.type === 'npc') { P.face = Math.atan2(d.x - P.x, d.z - P.z); return showNode(talk(G, d.id)); }
-  if (d.id === 'spring') return showNode(talk(G, 'spring'));
+  if (d.type === 'npc') {
+    P.face = Math.atan2(d.x - P.x, d.z - P.z);
+    const n = talk(G, d.id);
+    if (d.id === 'tomas' && n && n.dilemma && n.text.includes('Lamm') && !G.flags.cutLamb) return runScene(sceneLamb());
+    return showNode(n);
+  }
+  if (d.id === 'spring') { if (!G.flags.quelle && !G.flags.cutSpring) return runScene(sceneSpring()); return showNode(talk(G, 'spring')); }
   if (d.id === 'bird') { G.hasBird = true; Snd.fx.pick(); refreshDyn(); updateHud(); save();
     return showNode(R('Holzvogel', 'Ein geschnitzter Holzvogel, halb im Moos. Ein Flügel ist abgebrochen.', ['Lios Vogel gefunden. Ein Flügel ist gebrochen.', 'Ich habe etwas Kleines aus Holz gefunden.'])); }
   if (d.id === 'bed') {
@@ -1462,8 +1497,8 @@ function goSleep(collapsed) {
     fade.style.opacity = 0;
     setTimeout(() => {
       fade.classList.remove('slow'); switching = false;
-      if (res.result === 'mirror') { Snd.fx.mirror(); openSheet('mirror'); drawMirror(true); }
-      else banner(dayLabel(), (res.warm ? '' : (collapsed ? 'Erschöpft eingeschlafen. Ohne Feuer. ' : 'Eine kalte Nacht. ')) + snowLabel());
+      if (res.result === 'mirror') runScene(sceneMirror(), () => { Snd.fx.mirror(); openSheet('mirror'); drawMirror(true); });
+      else runScene(sceneDay(res, collapsed));
     }, 1300);
   }, 1300);
 }
@@ -1541,7 +1576,7 @@ function arrive() {
   if (p.kind === 'water' && nearWater()) act('water');
 }
 function onTap(cx, cy) {
-  if (talking || paused || switching) return;
+  if (talking || paused || switching || cine) return;
   Snd.unlock();
   let best = null, bd = 46;
   for (const d of level.dyn) {
@@ -1620,6 +1655,157 @@ function pan(dx, dy) {
 }
 document.addEventListener('pointerdown', () => Snd.unlock(), { capture: true });
 
+
+// ---------- Zwischenszenen ----------
+// Kinobalken, Kamerafahrten, Schrifttafeln, Figuren laufen, Stimmen. Antippen geht weiter, „Überspringen“ springt zur nächsten Entscheidung.
+const VOICE = { mara: [190, 'triangle'], lio: [560, 'square'], bero: [115, 'sawtooth'], tomas: [155, 'triangle'], ena: [640, 'sine'], fremder: [92, 'triangle'] };
+let cine = null, talkCam = null, typing = null, pendingScene = null;
+const hex = h => '#' + h.toString(16).padStart(6, '0');
+function drawPortrait(id) {
+  const c = $('dlgPic');
+  if (!id || !LOOK[id]) { c.style.display = 'none'; return; }
+  c.style.display = 'block';
+  const x = c.getContext('2d'), [shirt, hair, skin] = LOOK[id], px = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  px('#cdb98c', 0, 0, 16, 16); px(hex(shirt), 2, 12, 12, 4); px(hex(skin), 4, 4, 8, 8);
+  px(hex(hair), 3, 2, 10, 3); px(hex(hair), 3, 4, 1, 4); px(hex(hair), 12, 4, 1, 4);
+  px('#1e140a', 6, 7, 1, 1); px('#1e140a', 9, 7, 1, 1); px('#9a5a4a', 7, 10, 2, 1);
+  if (id === 'mara') { px(hex(hair), 3, 4, 1, 6); px(hex(hair), 12, 4, 1, 6); px('#c8b8a0', 6, 6, 1, 1); px('#c8b8a0', 9, 6, 1, 1); }
+  if (id === 'bero') { px('#3a2a1a', 4, 10, 8, 2); px('#6a5a3a', 2, 1, 12, 2); }
+  if (id === 'tomas') { px('#3a2a1a', 5, 11, 6, 1); }
+  if (id === 'fremder') { px('#2e2e2a', 2, 1, 12, 3); px('#2e2e2a', 2, 4, 2, 8); px('#2e2e2a', 12, 4, 2, 8); }
+  if (id === 'lio' || id === 'ena') { px('#e8a0a0', 5, 9, 1, 1); px('#e8a0a0', 10, 9, 1, 1); }
+  if ((id === 'ena' && !enaWell(G)) || (id === 'lio' && lioSick(G))) { px('#d8c8b0', 4, 4, 8, 2); }
+}
+function typeInto(el, text, who, done) {
+  if (typing) clearInterval(typing.iv);
+  el.textContent = ''; let i = 0; const v = VOICE[who];
+  const t = { finish() { clearInterval(t.iv); el.textContent = text; if (typing === t) typing = null; if (done) done(); } };
+  t.iv = setInterval(() => { i++; el.textContent = text.slice(0, i); const ch = text[i - 1]; if (v && i % 2 === 0 && /[A-Za-zÄÖÜäöüß]/.test(ch)) Snd.fx.voice(v[0], v[1]); if (i >= text.length) t.finish(); }, 26);
+  typing = t;
+}
+function showCard(text, sub) { const c = $('card'); c.innerHTML = ''; c.append(text); if (sub) { const s = document.createElement('small'); s.textContent = sub; c.appendChild(s); } c.classList.add('on'); }
+function hideCard() { $('card').classList.remove('on'); }
+function sayLine(who, text) {
+  dlg.style.display = 'block'; $('dlgWho').textContent = PEOPLE.includes(who) ? shownName(who) : who; drawPortrait(who);
+  $('dlgCh').innerHTML = '';
+  typeInto($('dlgText'), text, who, () => { const m = document.createElement('div'); m.id = 'dlgMore'; m.textContent = '▸ weiter'; $('dlgCh').appendChild(m); });
+}
+function runScene(steps, onEnd) {
+  if (!settings.scenes) steps = steps.filter(s => s.talk || s.fn);
+  cine = { steps, i: -1, onEnd, cam: null, zoom: zoom, wait: 0, waitTap: false, walk: null, waitTalk: false, follow: false };
+  document.body.classList.add('cine'); path = []; pending = null; marker.visible = false; $('skip').classList.add('show');
+  nextStep();
+}
+function nextStep() {
+  if (!cine) return;
+  hideCard(); if (!talking) dlg.style.display = 'none';
+  cine.i++; cine.waitTap = false; cine.wait = 0; cine.walk = null; cine.waitTalk = false; cine.saying = false;
+  const st = cine.steps[cine.i];
+  if (!st) return endScene();
+  if (st.cam) { cine.cam = { x: st.cam[0], z: st.cam[1] }; if (st.zoom) cine.zoom = st.zoom; cine.wait = st.dur !== undefined ? st.dur : 1.3; if (cine.wait <= 0) return nextStep(); }
+  else if (st.card) { showCard(st.card, st.sub); cine.wait = st.dur || 3.2; cine.waitTap = true; }
+  else if (st.say) { sayLine(st.say, st.text); cine.waitTap = true; cine.saying = true; }
+  else if (st.walk) {
+    const d = level.dyn.find(e => e.id === st.walk); if (!d) return nextStep();
+    if (st.from) { d.x = st.from[0]; d.z = st.from[1]; d.g.position.set(d.x, M.topY(d.x, d.z), d.z); }
+    cine.walk = { d, x: st.to[0], z: st.to[1], sp: st.speed || 1.8 }; cine.follow = !!st.follow; if (cine.follow) cine.cam = { x: d.x, z: d.z };
+  }
+  else if (st.sfx) { if (Snd.fx[st.sfx]) Snd.fx[st.sfx](); return nextStep(); }
+  else if (st.fn) { st.fn(); return nextStep(); }
+  else if (st.talk) { talkingTo = PEOPLE.includes(st.talk) ? st.talk : null; const n = talk(G, st.talk); if (!n) return nextStep(); showNode(n); cine.waitTalk = true; }
+  else if (st.wait) cine.wait = st.wait;
+  else return nextStep();
+}
+function endScene() {
+  const cb = cine && cine.onEnd; cine = null; hideCard(); $('skip').classList.remove('show');
+  if (!talking) { document.body.classList.remove('cine'); dlg.style.display = 'none'; }
+  setFollow(true); refreshDyn(); if (cb) cb();
+}
+function skipScene() {
+  if (!cine) return;
+  if (typing) typing.finish();
+  if (cine.walk) { const w = cine.walk; w.d.x = w.x; w.d.z = w.z; w.d.g.position.set(w.x, M.topY(w.x, w.z), w.z); cine.walk = null; }
+  if (cine.waitTalk) return;
+  for (;;) {
+    const st = cine.steps[cine.i + 1];
+    if (!st || st.talk) break;
+    cine.i++;
+    if (st.fn) st.fn();
+    if (st.walk) { const d = level.dyn.find(e => e.id === st.walk); if (d) { d.x = st.to[0]; d.z = st.to[1]; d.g.position.set(d.x, M.topY(d.x, d.z), d.z); } }
+    if (st.cam && st.zoom) cine.zoom = st.zoom;
+  }
+  nextStep();
+}
+function cineTap() {
+  if (typing) { typing.finish(); return; }
+  if (cine && cine.waitTap) nextStep();
+}
+function tickScene(dt) {
+  if (!cine) return;
+  if (cine.waitTalk) { if (!talking) nextStep(); return; }
+  if (cine.walk) {
+    const w = cine.walk, d = w.d, dx = w.x - d.x, dz = w.z - d.z, dd = Math.hypot(dx, dz);
+    if (dd < .05) { cine.walk = null; nextStep(); return; }
+    const st = Math.min(dd, w.sp * dt); d.x += dx / dd * st; d.z += dz / dd * st;
+    d.g.position.set(d.x, M.topY(d.x, d.z), d.z); d.g.rotation.y = Math.atan2(dx, dz);
+    d.walkT = (d.walkT || 0) + dt * 11; const L = d.g.userData.legs; if (L) { L[0].position.y = .17 + Math.max(0, Math.sin(d.walkT)) * .1; L[1].position.y = .17 + Math.max(0, -Math.sin(d.walkT)) * .1; }
+    if (cine.follow) cine.cam = { x: d.x, z: d.z };
+    return;
+  }
+  if (cine.saying) return;
+  if (cine.wait > 0) { cine.wait -= dt; if (cine.wait <= 0) nextStep(); }
+}
+$('skip').addEventListener('pointerup', e => { e.stopPropagation(); skipScene(); });
+document.addEventListener('pointerup', e => { if (cine && !talking && !e.target.closest('.sheet')) cineTap(); });
+
+// Szenen
+const DAY_LINES = { 2: 'Raureif liegt auf den Wiesen.', 3: 'Die Vögel ziehen nach Süden.', 4: 'Am Morgen trägt der Teich eine dünne Eisschicht.', 5: 'In der Nacht ist der erste Schnee gefallen.' };
+const sceneOpening = () => [
+  { fn: () => { zoom = 2.5; updateProj(); target.set(0, 3, -2); } },
+  { cam: [0, -2], zoom: 2.5, dur: .4 },
+  { card: 'Herbst.', sub: 'Ein Dorf am Hang, ein alter Wald, ein See.', dur: 3.6 },
+  { cam: [BED.x - .6, BED.z + .4], zoom: 1.05, dur: 2.6 },
+  { card: 'Du bist neu im Tal.', sub: 'In fünf Tagen fällt der erste Schnee.', dur: 3.6 },
+  { walk: 'mara', to: [6.2, -2.9], speed: 1.5 },
+  { talk: 'mara' },
+  { walk: 'mara', to: [2.6, -1.2], speed: 1.5 }
+];
+function sceneDay(res, collapsed) {
+  const s = [{ fn: () => { zoom = 2.3; updateProj(); } }, { cam: [P.x, P.z], zoom: 2.3, dur: .2 },
+    { card: dayLabel(), sub: (res && !res.warm ? (collapsed ? 'Erschöpft eingeschlafen, ohne Feuer. ' : 'Eine kalte Nacht. ') : '') + snowLabel(), dur: 2.8 }];
+  if (DAY_LINES[G.day] && !G.cycleDone) s.push({ card: DAY_LINES[G.day], dur: 2.6 });
+  if (G.day === DAYS && !G.cycleDone) {
+    const mf = G.flags.maraFate;
+    s.push({ cam: [2.3, -2.0], zoom: .75, dur: 1.8 });
+    s.push({ card: mf === 'gone' ? 'Maras Tür steht offen. Im Ofen ist keine Glut.' : mf === 'weak' ? 'Maras Fensterladen ist geschlossen.' : 'Aus Maras Kamin steigt Rauch.', dur: 3.4 });
+    if (lioSick(G)) { s.push({ cam: [-1.5, 1.8], zoom: .7, dur: 1.5 }); s.push({ card: 'Lio sitzt in eine Decke gewickelt vor der Tür. Sie hustet.', dur: 3.2 }); }
+    else if (lioSearching(G)) { s.push({ cam: [-1, 2.6], zoom: .8, dur: 1.4 }); s.push({ card: 'Lio ist nicht im Dorf.', dur: 2.8 }); }
+  }
+  s.push({ cam: [P.x, P.z], zoom: zoomGoal, dur: 1.4 });
+  return s;
+}
+const FIRST = { wald: ['Der Alte Wald.', 'Hier liegen die meisten Äste. Irgendwo entspringt eine Quelle.'], see: ['Das Seeufer.', 'Am Wasser steht eine Hütte. Aus dem Kamin steigt Rauch.'] };
+const sceneFirst = id => [{ cam: [P.x, P.z], zoom: 2, dur: 1.6 }, { card: FIRST[id][0], sub: FIRST[id][1], dur: 3.4 }, { cam: [P.x, P.z], zoom: zoomGoal, dur: 1.2 }];
+const sceneStranger = () => [
+  { fn: () => { G.flags.cutStranger = true; } },
+  { cam: [.8, 19], zoom: .9, dur: 1.5 },
+  { card: 'Am Abend kommt jemand den Südweg herauf.', dur: 2.8 },
+  { walk: 'fremder', from: [.3, 22.5], to: [1.5, 16], speed: 1.2, follow: true },
+  { sfx: 'cough' }, { wait: 1 }
+];
+const sceneTomas = () => {
+  const gone = G.flags.maraFate === 'gone';
+  const s = [{ fn: () => { G.flags.cutTomas = true; } }, { cam: [1, 12], zoom: .9, dur: 1.2 }, { card: 'Tomas kommt den Hang herauf.', dur: 2.6 },
+    { walk: 'tomas', from: [.3, 20], to: gone ? [3, -1.4] : [3.7, -1.0], speed: 1.7, follow: true }];
+  if (gone) s.push({ wait: 1.4 }, { card: 'Er bleibt vor der offenen Tür stehen.', dur: 3.4 });
+  else s.push({ say: 'mara', text: '„Du bist gekommen.“' }, { say: 'tomas', text: '„Ja.“' }, { wait: 1.2 });
+  return s;
+};
+const sceneLamb = () => [{ fn: () => { G.flags.cutLamb = true; } }, { cam: [-5.6, -7.4], zoom: .55, dur: 1.5 }, { sfx: 'bleat' }, { wait: 1.1 }, { talk: 'tomas' }];
+const sceneSpring = () => [{ fn: () => { G.flags.cutSpring = true; } }, { cam: [-8, 8], zoom: .85, dur: 1.6 }, { card: 'Am Tümpel trinken Rehe.', dur: 2.8 }, { cam: [-11, 11], zoom: .6, dur: 1.2 }, { talk: 'spring' }];
+const sceneWater = () => [{ cam: [-6, 9.5], zoom: .9, dur: 2.2 }, { card: 'Das Wasser sucht sich seinen Weg zum Dorf.', dur: 3 }];
+const sceneMirror = () => [{ cam: [P.x, P.z], zoom: 2.6, dur: 3.2 }, { card: 'Fünf Tage.', dur: 3.2 }];
+
 // ---------- Titel, Start ----------
 function toTitle() {
   inTitle = true; paused = true; document.body.classList.add('nohud');
@@ -1632,13 +1818,13 @@ function startNew() {
   if (saveBlocked) { const raw = store.get(SAVE_KEY); if (raw) store.set(SAVE_KEY + '-gesichert-' + Date.now(), raw); saveBlocked = false; saveProblem = ''; }
   G = newState(); loadMap('dorf', { x: G.x, z: G.z }, true);
   enterGame(); save(); updateHud();
-  openSheet('sIntro');
+  runScene(sceneOpening(), () => openSheet('sIntro'));
 }
 $('tNew').addEventListener('click', () => { Snd.unlock(); if (G && store.get(SAVE_KEY) && !saveBlocked && G.chron.length + G.mem.length > 0) { inTitle = false; $('title').style.display = 'none'; document.body.classList.remove('nohud'); openSheet('sConfirm'); } else startNew(); });
 $('tCont').addEventListener('click', () => { Snd.unlock(); enterGame(); banner(dayLabel(), snowLabel()); });
 $('tSet').addEventListener('click', () => { Snd.unlock(); openSheet('sSet'); });
 $('tAbout').addEventListener('click', () => { Snd.unlock(); openSheet('sAbout'); });
-$('introGo').addEventListener('click', () => { closeAll(); banner(dayLabel(), snowLabel()); });
+$('introGo').addEventListener('click', () => { closeAll(); });
 addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 addEventListener('pagehide', save);
 
@@ -1661,7 +1847,7 @@ function tick(dt, now) {
   const goal = yawStep * Math.PI / 4, diff = ((goal - yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
   yaw += diff * Math.min(1, dt * 12); if (Math.abs(diff) < .001) yaw = goal;
   let moving = false;
-  if (!paused && !switching && !talking) {
+  if (!paused && !switching && !talking && !cine) {
     G.hours += dt / HOUR_SEC;
     G.food = Math.max(0, G.food - dt / HOUR_SEC * 6); G.water = Math.max(0, G.water - dt / HOUR_SEC * (G.sick ? 10 : 8));
     if (G.hours >= 17 && G.nightToast < 1) { G.nightToast = 1; if (G.wood < woodNeed(G)) toast('Es wird Abend. Für das Feuer heute Nacht fehlen noch Äste.'); }
@@ -1767,7 +1953,12 @@ function tick(dt, now) {
     Snd.setMood({ night: G.hours >= 20.5, quiet: talking || sheetStack.includes('mirror'), tense: G.hours >= 17 && G.wood < woodNeed(G) });
     lastAmb = { water: wn, night: G.hours >= 20.5, map: M.id, sheep: M.id === 'dorf' && Math.hypot(P.x - 12, P.z + 12) < 10, sick: G.sick, snow: snowing, childCough: (M.id === 'see' && met(G, 'tomas') && !enaWell(G)) || (M.id === 'dorf' && lioSick(G)) }; }
   Snd.ambience(dt, lastAmb); Snd.schedule();
-  if (follow) target.lerp(tmp.set(P.x, P.y + .5, P.z), Math.min(1, dt * 6));
+  tickScene(dt);
+  const zt = cine ? cine.zoom : talkCam ? talkCam.zoom : zoomGoal;
+  if (Math.abs(zt - zoom) > .001) { zoom += (zt - zoom) * Math.min(1, dt * (cine || talkCam ? 2.2 : 8)); updateProj(); }
+  const focus = cine && cine.cam ? cine.cam : talkCam;
+  if (focus) target.lerp(tmp.set(focus.x, M.topY(focus.x, focus.z) + .5, focus.z), Math.min(1, dt * 2.6));
+  else if (follow) target.lerp(tmp.set(P.x, P.y + .5, P.z), Math.min(1, dt * 6));
   else target.y += (M.topY(target.x, target.z) + .5 - target.y) * Math.min(1, dt * 6);
   if (inTitle) yaw += dt * .05;
   fwd.set(Math.sin(yaw) * Math.cos(TILT), Math.sin(TILT), Math.cos(yaw) * Math.cos(TILT));
@@ -1778,9 +1969,16 @@ function tick(dt, now) {
   sun.target.position.copy(snapped); sun.position.set(snapped.x + 22, snapped.y + 38, snapped.z + 14);
   cutU.uF.value.copy(fwd); if (follow) cutU.uT.value.set(P.x, P.y, P.z); else cutU.uT.value.set(target.x, target.y - .5, target.z); cutU.uR.value = 3.2 * Math.max(.8, Math.min(1.6, zoom));
 }
+// Szenen auslösen, wenn das Spiel frei ist
+function sceneTriggers() {
+  if (cine || talking || paused || switching || inTitle) return;
+  if (pendingScene) { const sc = pendingScene; pendingScene = null; runScene(sc); return; }
+  if (M.id === 'dorf' && strangerVisible(G) && !G.flags.cutStranger && level.dyn.some(d => d.id === 'fremder')) return runScene(sceneStranger());
+  if (M.id === 'dorf' && tomasVisit(G) === 'truth' && !G.flags.cutTomas && level.dyn.some(d => d.id === 'tomas')) return runScene(sceneTomas());
+}
 const loop = now => {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  try { tick(dt, now); } catch (err) { console.error(err); }
+  try { tick(dt, now); sceneTriggers(); } catch (err) { console.error(err); }
   renderer.render(scene, cam);
   requestAnimationFrame(loop);
 };

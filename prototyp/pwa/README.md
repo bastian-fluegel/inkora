@@ -32,6 +32,11 @@ Die Figur merkt sich alles selbst, in der freundlicheren Fassung. Erinnerungen v
 - Namen verblassen: Wen du drei Nächte nicht gesehen hast, der heißt wieder „die alte Frau“, „der Fischer“ …
 - Der Spiegel deckt Zeile für Zeile auf: Erinnerung neben Tatsache, danach „Im Schnee“ und, falls du Lio die Muscheln gebracht hast, ihr Bild.
 
+## Zwischenszenen
+- Jeder Dialog ist eine kleine Szene: Kinobalken, Kamera fährt heran, Text erscheint Buchstabe für Buchstabe mit eigener Stimme je Figur (WebAudio), Pixel-Porträt.
+- Szenen bei: Spielbeginn (Mara kommt an deine Tür), jedem Morgen (Tag, Countdown, Stimmungszeile), erster Ankunft in Wald und am See, dem Fremden auf dem Südweg, Tomas’ Besuch bei Mara, dem Blick aufs Lamm, der Quelle und dem umgeleiteten Wasser, dem ersten Schnee (Kamerafahrt zu Maras Hütte und Lio) und dem Übergang zum Spiegel.
+- Antippen geht weiter, „Überspringen“ springt bis zur nächsten Entscheidung. In den Einstellungen abschaltbar.
+
 ## Umwelt und Nebenaufgaben
 - **Feuer:** Jede Nacht braucht es Äste (Tag 1: 1, Tag 2–3: 2, Tag 4–5: 3). Ohne Feuer: kalte Nacht, Husten (langsamer, mehr Durst).
 - **Sammeln:** Äste (vor allem im Wald), Schilf und Muscheln am See, zwei Heilkräuter im Wald (einmalig).
