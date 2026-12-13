@@ -4,7 +4,7 @@ Spielbarer Handy-Prototyp im Browser. Dient als Vorlage für die Godot-Umsetzung
 
 ## Inhalt
 - Drei Karten (Dorf am Hang, Alter Wald, Seeufer), Retro-Look nach ADR-016, HUD und Karten nach ADR-017
-- Zyklus: 5 Tage (1 Spielstunde = 12 s), Schlafen ab 19 Uhr an der eigenen Hütte; danach der Spiegel, dann freier Modus
+- Zyklus: 5 Tage, ab Tag 5 Schnee (1 Spielstunde = 12 s), Schlafen ab 19 Uhr an der eigenen Hütte; danach der Spiegel, dann freier Modus
 - Essen und Trinken, Äpfel wachsen jeden Morgen nach
 - Ton komplett per WebAudio erzeugt: Musik je Gegend, Wind, Vögel, Grillen, Wasser, Schafe, Schritte
 - Speichern in `localStorage`; kaputte oder zu neue Stände werden nie überschrieben
@@ -20,7 +20,17 @@ Spielbarer Handy-Prototyp im Browser. Dient als Vorlage für die Godot-Umsetzung
 | 6 | Lio | Kaputter Holzvogel | so geben / reparieren (2 h) / „nicht gefunden“ |
 | 7 | Mara und Tomas (ab Tag 4) | Botschaft mit Geheimnis | Wahrheit / nur die Botschaft / „es geht ihr gut“ |
 
-Folgen zeigen sich verzögert in der Welt (Rauch, wer wo steht, Teichgröße, Rehe), nie als Wertung. Jede Entscheidung landet als Tatsache in der Chronik; das Tagebuch enthält nur, was der Spieler selbst wählt (oft zwei Formulierungen zur Auswahl). Tinte verblasst über Nacht und wird am Ort des Eintrags wieder kräftig.
+Folgen zeigen sich verzögert in der Welt (Rauch, wer wo steht, Teichgröße, Rehe), nie als Wertung. Jede Entscheidung landet als Tatsache in der Chronik.
+
+## Erinnerung statt Notizen (ADR-018)
+Die Figur merkt sich alles selbst, in der freundlicheren Fassung. Erinnerungen verblassen über Nacht und werden vage; Personen oder Orte wiederzusehen holt sie zurück. Der Spiegel zeigt Erinnerung und Chronik nebeneinander.
+
+## Umwelt und Nebenaufgaben
+- **Feuer:** Jede Nacht braucht es Äste (Tag 1–2: 1, Tag 3–4: 2, Tag 5: 3). Ohne Feuer: kalte Nacht, Husten (langsamer, mehr Durst).
+- **Sammeln:** Äste (vor allem im Wald), Schilf und Muscheln am See, zwei Heilkräuter im Wald (einmalig).
+- **Heilkraut ist knapp:** Es reicht nicht für dich, Mara und Ena zugleich.
+- **Nebenaufgaben:** Bero (Zaun, 3 Äste → Wolle, eine Ast weniger pro Nacht), Mara (Ofen, 2 Äste → Suppe), Tomas (Netz, 4 Schilf → Fundorte des Heilkrauts), Lio (3 Muscheln → ein Bild).
+- **Orientierung:** „!“ über Personen mit Bitte oder Entscheidung, „?“ wenn du etwas geben kannst; „Woran du denkst“ im HUD; Schnee an Tag 5.
 
 ## Starten
 Beliebigen statischen Webserver über HTTPS nutzen (Service Worker braucht HTTPS), z. B. Caddy auf dem VPS:
