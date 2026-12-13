@@ -277,6 +277,19 @@ function genMap(def) {
     }
   }
   for (const s of IT.spots || []) items.push({ id: s.id, kind: s.kind, x: s.x, z: s.z });
+  // Weitere Sammelstellen aus dem Pack: { kind, count, near: 'trees'|'water'|'field'|'any' }
+  (IT.forage || []).forEach((fo, fi) => {
+    const want = fo.count | 0; let got = 0;
+    for (let t = 0; got < want && t < 600; t++) {
+      let x, z;
+      if (fo.near === 'trees' && treesAt.length) { const tr = treesAt[Math.floor(hash(t, fi, 120) * treesAt.length)]; x = tr[0] + (hash(t, 1, 121 + fi) - .5) * 3; z = tr[1] + (hash(t, 2, 121 + fi) - .5) * 3; }
+      else if (fo.near === 'field' && FIELDS.length) { const fd = FIELDS[Math.floor(hash(t, fi, 122) * FIELDS.length)]; x = fd.x + (hash(t, 1, 123 + fi) - .5) * (fd.w + 2); z = fd.z + (hash(t, 2, 123 + fi) < .5 ? -1 : 1) * (fd.d / 2 + .8); }
+      else { x = (hash(t, 1, 124 + fi) - .5) * (N * S_ - 10); z = (hash(t, 2, 124 + fi) - .5) * (N * S_ - 10); }
+      if (!okSpot(x, z) || hAt(cell(x), cell(z)) <= W) continue;
+      if (fo.near === 'water' && ![[2, 0], [-2, 0], [0, 2], [0, -2], [3, 0], [-3, 0], [0, 3], [0, -3]].some(([a, b]) => hAt(cell(x) + a, cell(z) + b) < W)) continue;
+      items.push({ id: 'f' + fi + '_' + got, kind: fo.kind, x, z }); got++;
+    }
+  });
   for (const it of items) it.y = topY(it.x, it.z) + .125;
   for (const a of def.animals || []) {
     if (a.kind === 'sheep') for (let n = 0; n < a.count; n++) sheepSpawn.push({ x: a.x + (hash(n, 3, 70) - .5) * a.w, z: a.z + (hash(n, 4, 70) - .5) * a.d, lamb: n === a.lambIndex });

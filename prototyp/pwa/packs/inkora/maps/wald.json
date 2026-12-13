@@ -152,6 +152,18 @@
     "x": 17,
     "z": -13
    }
+  ],
+  "forage": [
+   {
+    "kind": "berry",
+    "count": "@berries",
+    "near": "trees"
+   },
+   {
+    "kind": "mushroom",
+    "count": 3,
+    "near": "trees"
+   }
   ]
  },
  "animals": [
@@ -296,5 +308,22 @@
     }
    }
   }
- ]
+ ],
+ "vars": {
+  "berries": [
+   {
+    "when": [
+     {
+      "day": {
+       "min": 5
+      }
+     }
+    ],
+    "value": 0
+   },
+   {
+    "value": 3
+   }
+  ]
+ }
 }

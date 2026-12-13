@@ -89,6 +89,7 @@ for (const [id, it] of Object.entries(ITEMS)) {
   if (it.mapWhen) checkCond(w, it.mapWhen);
   if (it.use) checkEffects(w + '/use', it.use.do);
 }
+for (const id of (pack.hud && pack.hud.eatOrder) || []) if (!ITEMS[id] || !ITEMS[id].food) err('hud.eatOrder', '„' + id + '“ ist keine Nahrung');
 for (const id of (pack.hud && pack.hud.main) || []) if (!ITEMS[id]) err('hud.main', 'unbekannter Gegenstand „' + id + '“');
 for (const e of (pack.hud && pack.hud.extra) || []) { if (e.item && !ITEMS[e.item]) err('hud.extra', 'unbekannter Gegenstand „' + e.item + '“'); if (e.when) checkCond('hud.extra', e.when); }
 for (const s of (pack.hud && pack.hud.status) || []) { checkCond('hud.status', s.when); if (s.useItem && !(ITEMS[s.useItem] && ITEMS[s.useItem].use)) err('hud.status', 'Gegenstand „' + s.useItem + '“ hat kein use'); }
@@ -176,6 +177,7 @@ for (const m of pack.maps) {
   }
   for (const o of m.objects || []) { checkCond(w + '/' + o.id, o.when); if (o.use) { checkEffects(w + '/' + o.id, o.use.do); if (o.use.talk && !talkable(o.use.talk)) err(w + '/' + o.id, 'talk mit unbekanntem Gegenüber „' + o.use.talk + '“'); if (o.use.sleep && o.use.sleep.before) { checkCond(w + '/' + o.id, o.use.sleep.before.when); if (!talkable(o.use.sleep.before.talk)) err(w + '/' + o.id, 'unbekannter Dialog „' + o.use.sleep.before.talk + '“'); } } if (o.markAs && !talkable(o.markAs)) warn(w + '/' + o.id, 'markAs „' + o.markAs + '“ hat keinen Dialog'); }
   for (const a of m.ambient || []) checkCond(w + '/ambient', a.when);
+  for (const fo of (m.items && m.items.forage) || []) { if (!ITEMS[fo.kind]) err(w, 'forage: unbekannter Gegenstand „' + fo.kind + '“'); if (typeof fo.count === 'string' && !(m.vars || {})[fo.count.slice(1)]) err(w, 'forage: unbekannte Variable ' + fo.count); }
   for (const [k, v] of Object.entries(m.vars || {})) checkPick(w + '/vars.' + k, v);
 }
 

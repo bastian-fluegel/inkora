@@ -224,7 +224,19 @@
   },
   "wood": {
    "count": 1
-  }
+  },
+  "forage": [
+   {
+    "kind": "nut",
+    "count": 2,
+    "near": "trees"
+   },
+   {
+    "kind": "root",
+    "count": 2,
+    "near": "field"
+   }
+  ]
  },
  "animals": [
   {

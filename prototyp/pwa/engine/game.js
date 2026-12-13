@@ -231,6 +231,10 @@ const makeItem = kind => {
   if (kind === 'wood') { box(g, .62, .1, .1, 0, -.07, 0, 0x6a4a2a); box(g, .1, .1, .52, .1, -.02, .05, 0x7a5432); box(g, .5, .08, .08, -.05, .04, -.08, 0x5a3a20); }
   if (kind === 'reed') { for (let i = 0; i < 4; i++) { box(g, .06, .7, .06, (i % 2) * .12 - .06, .22, (i >> 1) * .12 - .06, 0xd8c878); box(g, .08, .16, .08, (i % 2) * .12 - .06, .6, (i >> 1) * .12 - .06, 0x7a4a2a); } }
   if (kind === 'shell') { box(g, .2, .06, .16, 0, -.09, 0, 0xf4dcd0); box(g, .12, .05, .1, 0, -.04, 0, 0xe8b0a0); }
+  if (kind === 'berry') { box(g, .22, .12, .22, 0, -.06, 0, 0x3a6a2a); for (let i = 0; i < 5; i++) box(g, .08, .08, .08, (i % 3 - 1) * .07, .04 + (i > 2 ? .05 : 0), ((i * 7) % 3 - 1) * .06, i % 2 ? 0x8a2a6a : 0xb03a7a); }
+  if (kind === 'mushroom') { box(g, .07, .14, .07, 0, -.06, 0, 0xe8dcc4); box(g, .22, .07, .22, 0, .04, 0, 0xb07a4a); box(g, .14, .05, .14, 0, .09, 0, 0xc08a5a); }
+  if (kind === 'nut') { for (let i = 0; i < 4; i++) box(g, .09, .08, .09, (i % 2) * .11 - .05, -.08, (i >> 1) * .11 - .05, i % 2 ? 0x8a5a2a : 0xa06a34); }
+  if (kind === 'root') { box(g, .14, .26, .14, 0, -.02, 0, 0xd8603a); box(g, .08, .1, .08, 0, -.17, 0, 0xc0502e); box(g, .05, .16, .05, -.03, .18, 0, 0x4a8a3a); box(g, .05, .12, .05, .04, .16, .02, 0x5a9a42); }
   if (kind === 'herb') { box(g, .05, .34, .05, 0, 0, 0, 0x3a7a30); box(g, .2, .05, .07, 0, -.04, 0, 0x4a8a3a); box(g, .16, .12, .16, 0, .2, 0, 0x5a7ae8); box(g, .08, .08, .08, .1, .1, .06, 0x6a8af0); }
   return g;
 };
@@ -364,7 +368,9 @@ $('cYes').addEventListener('click', () => { closeAll(); startNew(); });
 function banner(text, sub) { const b = $('banner'); b.innerHTML = ''; b.append(text); if (sub) { const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); } b.style.opacity = 1; clearTimeout(banner.t); banner.t = setTimeout(() => { b.style.opacity = 0; }, 2200); }
 const dayLabel = () => G.cycleDone ? 'Tag ' + G.day : 'Tag ' + G.day + ' von ' + DAYS;
 const snowLabel = () => G.cycleDone ? 'Der Winter ist da' : G.day >= DAYS ? 'Heute fällt der erste Schnee' : 'Noch ' + (DAYS - G.day) + (DAYS - G.day === 1 ? ' Tag' : ' Tage') + ' bis zum Schnee';
-const eatItem = Object.keys(ITEMS).find(k => ITEMS[k].food);
+// Essen: in der Reihenfolge aus dem Pack (zuerst, was verdirbt), sonst jede Nahrung
+const EAT_ORDER = (PACK.hud.eatOrder || []).concat(Object.keys(ITEMS).filter(k => ITEMS[k].food && !(PACK.hud.eatOrder || []).includes(k)));
+const nextFood = () => EAT_ORDER.find(k => (G.inv[k] || 0) > 0);
 function statusNow() { return (PACK.hud.status || []).find(s => Core.C(G, s.when)) || null; }
 function updateHud() {
   $('bFood').style.width = G.food + '%'; $('bWater').style.width = G.water + '%';
@@ -372,7 +378,7 @@ function updateHud() {
   $('bWater').parentNode.parentNode.classList.toggle('low', G.water < 20);
   const inv = $('invMain'); inv.innerHTML = '';
   PACK.hud.main.forEach((id, i) => { if (i) inv.append(' · '); inv.append(ITEMS[id].hud + ' '); const b = document.createElement('b'); b.textContent = G.inv[id] || 0; inv.appendChild(b); });
-  if (eatItem) { $('bEat').textContent = ITEMS[eatItem].eatLabel || 'essen'; $('bEat').disabled = (G.inv[eatItem] || 0) < 1 || G.food >= 100; }
+  { const nf = nextFood(); $('bEat').textContent = 'essen'; $('bEat').disabled = !nf || G.food >= 100; $('bEat').title = nf ? ITEMS[nf].name : ''; }
   const extra = [];
   for (const e of PACK.hud.extra || []) {
     if (e.item) { const n = G.inv[e.item] || 0; if (n > 0) extra.push(ITEMS[e.item].noCount ? ITEMS[e.item].hud : ITEMS[e.item].hud + ' ' + n); }
@@ -385,7 +391,7 @@ function updateHud() {
   $('clock').textContent = dayLabel() + ' · ' + clock(G);
   $('pMirror').style.display = G.cycleDone ? '' : 'none';
 }
-$('bEat').addEventListener('click', () => { if (!eatItem || (G.inv[eatItem] || 0) < 1) return; G.inv[eatItem]--; G.food = Math.min(100, G.food + ITEMS[eatItem].food); Snd.fx.eat(); updateHud(); });
+$('bEat').addEventListener('click', () => { const k = nextFood(); if (!k) return; G.inv[k]--; G.food = Math.min(100, G.food + ITEMS[k].food); Snd.fx.eat(); if (ITEMS[k].eatText) ping(ITEMS[k].eatText); updateHud(); });
 $('bHerb').addEventListener('click', () => { const st = statusNow(); if (st && Core.useItem(G, st.useItem)) { Snd.fx.herb(); const u = ITEMS[st.useItem].use; if (u.ping) ping(u.ping); updateHud(); refreshDyn(); renderMind(); save(); } });
 
 // „Woran du denkst“: Feuer für die Nacht und offene Erinnerungen

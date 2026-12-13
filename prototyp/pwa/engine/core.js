@@ -148,7 +148,8 @@ function resolveMap(S, mapId) {
   const deep = o => { const r = {}; for (const [k, v] of Object.entries(o)) r[k] = R(v); return r; };
   return Object.assign({}, m, {
     features: (m.features || []).map(deep),
-    animals: (m.animals || []).map(deep)
+    animals: (m.animals || []).map(deep),
+    items: m.items ? Object.assign({}, m.items, { forage: (m.items.forage || []).map(deep) }) : m.items
   });
 }
 

@@ -86,7 +86,19 @@
   "shore": {
    "reed": 6,
    "shell": 3
-  }
+  },
+  "forage": [
+   {
+    "kind": "berry",
+    "count": "@berries",
+    "near": "water"
+   },
+   {
+    "kind": "nut",
+    "count": 1,
+    "near": "trees"
+   }
+  ]
  },
  "keepClear": [
   [
@@ -195,5 +207,22 @@
    ]
   }
  ],
- "lakeAmbience": true
+ "lakeAmbience": true,
+ "vars": {
+  "berries": [
+   {
+    "when": [
+     {
+      "day": {
+       "min": 5
+      }
+     }
+    ],
+    "value": 0
+   },
+   {
+    "value": 2
+   }
+  ]
+ }
 }

@@ -64,7 +64,60 @@
    "mark": "#ff4a3a",
    "bob": true,
    "ping": "+1 Apfel",
-   "sfx": "pick"
+   "sfx": "pick",
+   "eatText": "Du isst einen Apfel."
+  },
+  "berry": {
+   "name": "Beeren",
+   "plural": "Beeren",
+   "none": "keine Beeren",
+   "one": "eine Handvoll Beeren",
+   "hud": "Beeren",
+   "food": 7,
+   "model": "berry",
+   "mark": "#c0408a",
+   "ping": "+1 Handvoll Beeren",
+   "sfx": "pick",
+   "eatText": "Du isst eine Handvoll Beeren."
+  },
+  "mushroom": {
+   "name": "Pilz",
+   "plural": "Pilze",
+   "none": "keinen Pilz",
+   "one": "einen Pilz",
+   "hud": "Pilze",
+   "food": 9,
+   "model": "mushroom",
+   "mark": "#e0c890",
+   "ping": "+1 Pilz",
+   "sfx": "pick",
+   "eatText": "Du isst einen Pilz. Er schmeckt nach Wald."
+  },
+  "nut": {
+   "name": "Nüsse",
+   "plural": "Nüsse",
+   "none": "keine Nüsse",
+   "one": "eine Handvoll Nüsse",
+   "hud": "Nüsse",
+   "food": 7,
+   "model": "nut",
+   "mark": "#b08040",
+   "ping": "+1 Handvoll Nüsse",
+   "sfx": "pick",
+   "eatText": "Du knackst eine Handvoll Nüsse."
+  },
+  "root": {
+   "name": "Rübe",
+   "plural": "Rüben",
+   "none": "keine Rübe",
+   "one": "eine Rübe",
+   "hud": "Rüben",
+   "food": 15,
+   "model": "root",
+   "mark": "#e07040",
+   "ping": "+1 Rübe",
+   "sfx": "pick",
+   "eatText": "Du isst eine Rübe, roh und süß."
   },
   "wood": {
    "name": "Äste",
@@ -228,6 +281,18 @@
   ],
   "extra": [
    {
+    "item": "berry"
+   },
+   {
+    "item": "mushroom"
+   },
+   {
+    "item": "nut"
+   },
+   {
+    "item": "root"
+   },
+   {
     "item": "reed"
    },
    {
@@ -285,13 +350,20 @@
      "is": "done"
     }
    ]
-  }
+  },
+  "eatOrder": [
+   "berry",
+   "mushroom",
+   "nut",
+   "apple",
+   "root"
+  ]
  },
  "intro": {
   "title": "Herbst",
   "lead": "Du bist im Herbst ins Tal gekommen. Mara aus dem Dorf hat dir die kleine Hütte am Hang überlassen. **In fünf Tagen fällt der erste Schnee.**",
   "points": [
-   "**Essen und Trinken:** Äpfel wachsen jeden Morgen neu. Wasser gibt es im Teich und im See.",
+   "**Essen und Trinken:** Äpfel, Nüsse und Rüben wachsen jeden Morgen neu, im Wald auch Pilze und Beeren. Beeren gibt es nur bis zum Schnee. Wasser gibt es im Teich und im See.",
    "**Feuer:** Jede Nacht brauchst du Äste für dein Feuer, und jede Nacht mehr. Die meisten liegen im Alten Wald. Ohne Feuer wirst du krank.",
    "**Schlafen:** ab 19 Uhr an der Tür deiner Hütte.",
    "**Hunger und Durst:** Wenn Essen oder Trinken leer sind, brichst du nach einer Weile zusammen.",
