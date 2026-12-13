@@ -25,8 +25,15 @@ Folgen zeigen sich verzögert in der Welt (Rauch, wer wo steht, Teichgröße, Re
 ## Erinnerung statt Notizen (ADR-018)
 Die Figur merkt sich alles selbst, in der freundlicheren Fassung. Erinnerungen verblassen über Nacht und werden vage; Personen oder Orte wiederzusehen holt sie zurück. Der Spiegel zeigt Erinnerung und Chronik nebeneinander.
 
+## Fallhöhe und Spiegel (ADR-019)
+- Am Morgen von Tag 5 zeigen sich Schicksale: Mara (wohlauf, schwach oder fort), Ena (wohlauf oder bettlägerig), Lio (krank, wenn der Fremde im Dorf schlief; sucht im Schnee, wenn sie ihren Vogel nicht bekam).
+- Wer zu lange hungert oder dürstet, bricht zusammen und wacht in der Hütte auf.
+- Erst kennenlernen, dann bitten: Lio läuft dir am ersten Tag hinterher, Mara erzählt von Tomas, Tomas zeigt dir Ena.
+- Namen verblassen: Wen du drei Nächte nicht gesehen hast, der heißt wieder „die alte Frau“, „der Fischer“ …
+- Der Spiegel deckt Zeile für Zeile auf: Erinnerung neben Tatsache, danach „Im Schnee“ und, falls du Lio die Muscheln gebracht hast, ihr Bild.
+
 ## Umwelt und Nebenaufgaben
-- **Feuer:** Jede Nacht braucht es Äste (Tag 1–2: 1, Tag 3–4: 2, Tag 5: 3). Ohne Feuer: kalte Nacht, Husten (langsamer, mehr Durst).
+- **Feuer:** Jede Nacht braucht es Äste (Tag 1: 1, Tag 2–3: 2, Tag 4–5: 3). Ohne Feuer: kalte Nacht, Husten (langsamer, mehr Durst).
 - **Sammeln:** Äste (vor allem im Wald), Schilf und Muscheln am See, zwei Heilkräuter im Wald (einmalig).
 - **Heilkraut ist knapp:** Es reicht nicht für dich, Mara und Ena zugleich.
 - **Nebenaufgaben:** Bero (Zaun, 3 Äste → Wolle, eine Ast weniger pro Nacht), Mara (Ofen, 2 Äste → Suppe), Tomas (Netz, 4 Schilf → Fundorte des Heilkrauts), Lio (3 Muscheln → ein Bild).

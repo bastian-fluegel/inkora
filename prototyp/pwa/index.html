@@ -92,7 +92,24 @@ body.nohud .hud{opacity:0;pointer-events:none}
 #title .menu{width:min(300px,90vw)}
 #title .menu button{text-align:center}
 #titleMsg{margin-top:14px;max-width:340px;text-align:center;font-size:14px;color:#ffd890;text-shadow:0 1px 3px #000}
-#mirror .box{width:min(820px,100%)}
+#mirror{background:#000}
+#mBox{width:min(760px,100%);background:#120d08;color:#e9dcc0;border:none;box-shadow:none;padding:20px 14px 28px}
+#mBox h2{color:var(--gold);text-align:center;font-size:24px;letter-spacing:.06em}
+.mhead{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-family:Cinzel,Georgia,serif;font-size:12px;letter-spacing:.06em;color:#b8a070;border-bottom:1px solid #5a4630;padding-bottom:6px;margin-bottom:10px}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:10px 0;border-bottom:1px solid #2e2418;opacity:0;transform:translateY(6px);transition:opacity 1.1s,transform 1.1s}
+.mrow.show,.mfate.show,#mSnowH.show,#mPic.show,#mBtns.show{opacity:1;transform:none}
+.mrow small{display:block;font-size:12px;color:#8a7a60;margin-bottom:2px}
+.mrow .mm{font-style:italic;color:#f3e6c4}
+.mrow .mm.vague{color:#9a8a70}
+.mrow .mm.none{color:#4a3c2c}
+.mrow .mf{color:#d8c8a8}
+#mSnowH{font-family:Cinzel,Georgia,serif;color:var(--gold);text-align:center;font-size:17px;margin:26px 0 10px;opacity:0;transition:opacity 1.4s}
+.mfate{text-align:center;margin:10px auto;max-width:460px;font-size:16px;opacity:0;transform:translateY(6px);transition:opacity 1.4s,transform 1.4s}
+#mPic{display:block;margin:22px auto 0;width:min(256px,70vw);image-rendering:pixelated;opacity:0;transition:opacity 2s;border:3px solid #e8d8b0}
+#mBtns{opacity:0;transition:opacity 1.2s;margin-top:22px;pointer-events:none}
+#mBtns.show{pointer-events:auto}
+#mBtns .pbtn{background:#2a2016;color:#f3e6c4;border-color:var(--gold)}
+#mTap{text-align:center;font-size:12px;color:#6a5a44;margin-top:14px}
 #mirrorCols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #mirrorCols h3{font-family:Cinzel,Georgia,serif;font-size:15px;margin:0 0 8px;color:var(--wood2);border-bottom:1px solid var(--wood2);padding-bottom:4px}
 #mirrorCols .entry{font-size:14px;margin-bottom:10px}
@@ -145,8 +162,10 @@ body.nohud .hud{opacity:0;pointer-events:none}
     <li><b>Essen und Trinken:</b> Äpfel wachsen jeden Morgen neu. Wasser gibt es im Teich und im See.</li>
     <li><b>Feuer:</b> Jede Nacht brauchst du Äste für dein Feuer, und jede Nacht mehr. Die meisten liegen im Alten Wald. Ohne Feuer wirst du krank.</li>
     <li><b>Schlafen:</b> ab 19 Uhr an der Tür deiner Hütte.</li>
-    <li><b>Menschen:</b> Ein <b style="color:#b8860b">!</b> über dem Kopf heißt: Jemand will dir etwas sagen. Ein <b style="color:#3a88b8">?</b> heißt: Du kannst etwas geben. Nicht jede Bitte hat eine richtige Antwort.</li>
-    <li><b>Erinnerung:</b> Was du erlebst, merkst du dir von selbst. Aber Erinnerungen verblassen, wenn du Menschen und Orte nicht wiedersiehst.</li>
+    <li><b>Hunger und Durst:</b> Wenn Essen oder Trinken leer sind, brichst du nach einer Weile zusammen.</li>
+    <li><b>Menschen:</b> Wer dich noch nicht kennt, hat für dich noch keinen Namen. Ein <b style="color:#b8860b">!</b> über dem Kopf heißt: Jemand will dir etwas sagen. Ein <b style="color:#3a88b8">?</b> heißt: Du kannst etwas geben. Nicht jede Bitte hat eine richtige Antwort.</li>
+    <li><b>Erinnerung:</b> Was du erlebst, merkst du dir von selbst. Aber Erinnerungen verblassen, wenn du Menschen und Orte nicht wiedersiehst. Sogar Namen.</li>
+    <li>Was du tust, hat Folgen. Manche zeigen sich erst am letzten Tag.</li>
   </ul>
   <button class="pbtn" id="introGo">Losgehen</button>
 </div></div>
@@ -219,11 +238,18 @@ body.nohud .hud{opacity:0;pointer-events:none}
   <button class="pbtn" data-back>Schließen</button>
 </div></div>
 
-<div class="sheet" id="mirror"><div class="box parch">
+<div class="sheet" id="mirror"><div class="box" id="mBox">
   <h2>Der Spiegel</h2>
-  <div id="mirrorCols"><div><h3>Woran du dich erinnerst</h3><div id="mJ"></div></div><div><h3>Was geschah</h3><div id="mC"></div></div></div>
-  <button class="pbtn" id="mGo">Weiter im Tal</button>
-  <button class="pbtn" id="mNew">Neu beginnen</button>
+  <div class="mhead"><div>Woran du dich erinnerst</div><div>Was geschah</div></div>
+  <div id="mRows"></div>
+  <h3 id="mSnowH">Im Schnee</h3>
+  <div id="mFates"></div>
+  <canvas id="mPic" width="64" height="44"></canvas>
+  <div id="mBtns">
+    <button class="pbtn" id="mGo">Weiter im Tal</button>
+    <button class="pbtn" id="mNew">Neu beginnen</button>
+  </div>
+  <div id="mTap">Antippen, um weiterzublättern</div>
 </div></div>
 <div id="fade"></div>
 
@@ -233,17 +259,22 @@ body.nohud .hud{opacity:0;pointer-events:none}
 // ===================================================================
 // @logic-start  Spiellogik (rein, ohne Darstellung)
 // ===================================================================
-const DAYS = 5, SAVE_V = 2, HOUR_SEC = 12;
+const DAYS = 5, SAVE_V = 3, HOUR_SEC = 12;
 const MAP_NAMES = { dorf: 'Dorf am Hang', wald: 'Alter Wald', see: 'Seeufer' };
 const BED = { x: 7.5, z: -3.7 };
 const HERB_SPOTS = [{ id: 'h0', x: -15, z: 4 }, { id: 'h1', x: 17, z: -13 }];
+const PEOPLE = ['mara', 'lio', 'bero', 'tomas', 'ena', 'fremder'];
+const NAME = { mara: 'Mara', lio: 'Lio', bero: 'Bero', tomas: 'Tomas', ena: 'Ena', fremder: 'Der Fremde' };
+const STRANGER = { mara: 'Die alte Frau', lio: 'Das Mädchen', bero: 'Der Hirte', tomas: 'Der Fischer', ena: 'Das Kind', fremder: 'Der Fremde' };
 const newState = () => ({ v: SAVE_V, map: 'dorf', x: BED.x, z: BED.z, food: 70, water: 70, carried: 2, wood: 1, reeds: 0, shells: 0, herbs: 0,
-  wool: false, sick: false, herbKnown: false, hours: 7, day: 1, flags: {}, chron: [], mem: [], visited: ['dorf'],
-  taken: { dorf: [], wald: [], see: [] }, gone: [], hasBird: false, cycleDone: false, nightToast: 0 });
+  wool: false, sick: false, herbKnown: false, hours: 7, day: 1, flags: {}, chron: [], mem: [], bond: {}, visited: ['dorf'],
+  taken: { dorf: [], wald: [], see: [] }, gone: [], hasBird: false, cycleDone: false, nightToast: 0, faint: 0 });
 const clock = S => { if (S.hours >= 24) return 'Mitternacht'; const h = Math.floor(S.hours) % 24, m = Math.floor((S.hours % 1) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
-const chron = (S, text) => { S.chron.push({ day: S.day, t: clock(S), text }); };
+const chron = (S, text) => { S.chron.push({ day: S.day, t: clock(S), text }); return S.chron.length - 1; };
 const dec = (S, k, v) => { S.flags[k] = v; S.flags[k + 'Day'] = S.day; S.flags[k + 'Hour'] = S.hours; };
 const apfel = n => n === 0 ? 'keinen Apfel' : n === 1 ? 'einen Apfel' : n + ' Äpfel';
+// Wie heißt jemand für dich? Wer lange nicht gesehen wurde, wird wieder fremd.
+const nameOf = (S, id) => (S.bond[id] || 0) >= .3 ? NAME[id] : STRANGER[id];
 
 // ---------- Erinnerung (schreibt sich selbst, verblasst) ----------
 function remember(S, m) {
@@ -251,6 +282,7 @@ function remember(S, m) {
   let e = S.mem.find(x => x.id === id);
   if (!e) { e = { id, day: S.day, t: clock(S), where: MAP_NAMES[m.map || S.map], map: m.map || S.map, x: m.x !== undefined ? m.x : S.x, z: m.z !== undefined ? m.z : S.z }; S.mem.push(e); }
   Object.assign(e, { text: m.text, vague: m.vague || 'Da war etwas. Ich weiß es nicht mehr genau.', persons: m.persons || e.persons || [], task: !!m.task, done: false, ink: 1 });
+  if (m.ref !== undefined) e.ref = m.ref;
   return e;
 }
 const done = (S, id) => { const e = S.mem.find(m => m.id === id); if (e) e.done = true; };
@@ -258,6 +290,7 @@ const memText = e => e.ink >= .5 ? e.text : e.vague;
 const forgotten = e => e.ink < .25;
 function refreshMemory(S, x, z, persons) {
   const back = [];
+  for (const p of persons) S.bond[p] = 1;
   for (const e of S.mem) {
     if (e.ink >= 1) continue;
     const place = e.map === S.map && Math.hypot(e.x - x, e.z - z) < 6;
@@ -266,25 +299,38 @@ function refreshMemory(S, x, z, persons) {
   }
   return back;
 }
-const woodNeed = S => Math.max(0, (S.day <= 2 ? 1 : S.day <= 4 ? 2 : 3) - (S.wool ? 1 : 0) + (S.flags.fremder === 'blanket' && S.day === S.flags.fremderDay ? 1 : 0));
+const woodNeed = S => Math.max(0, (S.day <= 1 ? 1 : S.day <= 3 ? 2 : 3) - (S.wool ? 1 : 0) + (S.flags.fremder === 'blanket' && S.day === S.flags.fremderDay ? 1 : 0));
+
+// ---------- Schicksale (am Morgen von Tag 5 festgelegt) ----------
+function maraStrength(S) { const f = S.flags; return (f.mara === '3' ? 2 : f.mara === '1' ? 1 : 0) + (f.ofen === 'done' ? 1 : 0) + (f.herbMara ? 2 : 0) + (f.botschaft === 'truth' ? 1 : 0); }
+function enaStrength(S) { const f = S.flags; const lambStays = (f.lamb === 'promised' || f.lamb === 'open') && f.bero !== 'told' && f.bero !== 'deflect'; return (lambStays ? 2 : 0) + (f.lamb === 'trade' ? 2 : 0) + (f.herbEna ? 2 : 0); }
+const maraFate = S => S.flags.maraFate || null;
+const enaFate = S => S.flags.enaFate || null;
+const lioSick = S => S.flags.fremder === 'hut' && S.day >= S.flags.fremderDay + 2 && !S.flags.herbLio;
+const lioSearching = S => S.day >= DAYS && S.flags.lio && (!S.flags.vogel || S.flags.vogel === 'kept');
 
 // ---------- Wer ist wo ----------
 const lambWithBero = S => { const f = S.flags; return (f.lamb === 'trade' && S.day >= f.lambDay + 1) || ((f.bero === 'told' || f.bero === 'deflect') && S.day >= f.beroDay + 1); };
 const lambAtTomas = S => { const f = S.flags; return S.day >= 2 && !lambWithBero(S) && f.lamb !== 'trade'; };
 const tomasVisit = S => { const f = S.flags; if (f.botschaft !== 'truth' && f.botschaft !== 'kept') return null;
   if (S.day > f.botschaftDay || S.hours >= f.botschaftHour + 2) return f.botschaft; return null; };
-const maraInside = S => { const f = S.flags; return f.mara === 'none' && S.day >= f.maraDay + 1 && S.day <= f.maraDay + 2 && tomasVisit(S) !== 'truth' && !f.herbMara; };
+const maraInside = S => { const f = S.flags; if (maraFate(S) === 'gone' || maraFate(S) === 'weak') return true;
+  return f.mara === 'none' && S.day >= f.maraDay + 1 && S.day <= f.maraDay + 2 && tomasVisit(S) !== 'truth' && !f.herbMara; };
 const strangerVisible = S => S.day === 3 && S.hours >= 17 && !S.flags.fremder;
-const enaWell = S => { const f = S.flags, d = S.day; return (lambAtTomas(S) && f.lamb && d >= f.lambDay + 2) || (f.lamb === 'trade' && d >= f.lambDay + 2) || (f.herbEna && d >= f.herbEnaDay + 1); };
+const enaWell = S => { const f = S.flags, d = S.day; if (enaFate(S)) return enaFate(S) === 'well';
+  const lambStays = (f.lamb === 'promised' || f.lamb === 'open') && f.bero !== 'told' && f.bero !== 'deflect';
+  return ((lambStays || f.lamb === 'trade') && d >= f.lambDay + 2) || (f.herbEna && d >= f.herbEnaDay + 1); };
+const lioFollowing = S => S.flags.lioMet && S.day === S.flags.lioMetDay && S.hours < S.flags.lioMetHour + 2.5;
 
 function npcsFor(S, id) {
-  const f = S.flags, d = S.day, out = [], add = (n, x, z) => out.push({ id: n, x, z });
+  const f = S.flags, d = S.day, out = [], add = (n, x, z, pose) => out.push({ id: n, x, z, pose: pose || '' });
   if (id === 'dorf') {
     if (!maraInside(S)) add('mara', 2.6, -1.2);
-    if (!(f.fremder === 'hut' && d === f.fremderDay + 1)) {
-      if (f.vogel === 'kept' && d > f.vogelDay) add('lio', 15, 1.4);
-      else if (f.vogel === 'broken') add('lio', -1.5, 1.8);
-      else add('lio', -1, 2.6);
+    if (!(f.fremder === 'hut' && d === f.fremderDay + 1) && !lioSearching(S)) {
+      if (lioSick(S)) add('lio', -1.5, 1.8, 'sit');
+      else if (f.vogel === 'kept' && d > f.vogelDay) add('lio', 15, 1.4);
+      else if (f.vogel === 'broken') add('lio', -1.5, 1.8, 'sit');
+      else add('lio', -1, 2.6, f.vogel === 'mended' ? 'hop' : '');
     }
     const beroAtLake = f.bero === 'deflect' && d === f.beroDay + 1 && S.hours < 13;
     if (!beroAtLake) { if (d >= 2 && !lambWithBero(S) && f.lamb && d >= f.lambDay + 1) add('bero', 14, -3); else add('bero', 10, -9); }
@@ -298,7 +344,11 @@ function npcsFor(S, id) {
     const tv = tomasVisit(S);
     if (!(tv === 'truth' || (tv === 'kept' && S.hours >= 15 && S.hours < 21))) add('tomas', -7.4, -6.8);
     if (enaWell(S)) add('ena', -2.5, -5.2);
+    else if (enaFate(S) !== 'bed') add('ena', -8.6, -6.9, 'sit');
     if (f.bero === 'deflect' && d === f.beroDay + 1 && S.hours < 13) add('bero', -6, -5.4);
+  }
+  if (id === 'wald') {
+    if (lioSearching(S)) add('lio', -14, 1);
   }
   return out;
 }
@@ -306,8 +356,11 @@ function objectsFor(S, id) {
   const f = S.flags, d = S.day, out = [], add = (kind, x, z) => out.push({ kind, x, z });
   if (id === 'dorf') {
     add('bed', BED.x, BED.z);
-    if ((f.mara === '3' && d >= f.maraDay + 1) || f.ofen === 'done') add('smoke', 2, -4);
-    if (f.fremder === 'blanket' && d === f.fremderDay + 1) add('blanket', 8.5, -3.8);
+    const mf = maraFate(S);
+    if (mf !== 'gone' && ((f.mara === '3' && d >= f.maraDay + 1) || f.ofen === 'done')) add('smoke', 2, -4);
+    if (mf === 'gone') add('shawl', 2.4, -1.5);
+    if (mf === 'weak') add('maradoor', 2, -1.5);
+    if (f.fremder === 'blanket' && d >= f.fremderDay + 1 && !f.blanketBack) add('blanket', 8.5, -3.8);
   }
   if (id === 'wald') {
     add('spring', -11, 11);
@@ -316,6 +369,7 @@ function objectsFor(S, id) {
   if (id === 'see') {
     if (lambAtTomas(S)) add('lamb', -5.6, -7.4);
     if (f.fremder === 'away' && d >= f.fremderDay + 1) add('campfire', -12, -5);
+    if (f.fremder === 'away' && d >= DAYS) add('coat', -11, -4.4);
   }
   return out;
 }
@@ -329,11 +383,13 @@ function worldParams(S, id) {
 }
 
 // ---------- Gespräche ----------
-// Ein Knoten: { who, text, choices:[{label, need, go}], dilemma, offer }. Ein Ergebnis: { who, text, mem:[klar, vage] }.
-// talk() verändert nie den Zustand; nur die go-Funktionen tun das.
+// Knoten: { who, text, choices:[{label, need, go}], dilemma, offer, intro }. Ergebnis: { who, text, mem:[klar, vage] }.
+// talk() verändert den Zustand nie; nur die go-Funktionen tun das.
 const R = (who, text, mem) => ({ who, text, mem: mem || null });
-const node = (who, text, choices, kind) => ({ who, text, choices, dilemma: kind === 'dilemma', offer: kind === 'offer' });
+const node = (who, text, choices, kind) => ({ who, text, choices, dilemma: kind === 'dilemma', offer: kind === 'offer' || kind === 'intro' });
 const bye = { label: 'Weitergehen', go: () => null };
+const met = (S, id) => !!S.flags[id + 'Met'];
+const meet = (S, id) => { dec(S, id + 'Met', true); S.bond[id] = 1; };
 const offer = (S, who, key, text, task) => node(who, text, [
   { label: '„Mach ich.“', go: S => { dec(S, key, 'active'); remember(S, task); return null; } },
   { label: '„Lieber nicht.“', go: S => { dec(S, key, 'no'); return null; } }], 'offer');
@@ -349,10 +405,13 @@ function extras(S, id) {
     return R('Tomas', 'Er knotet die Halme ins Netz. „Heilkraut wächst im Alten Wald. Hinter dem Tümpel, und ganz im Osten bei den großen Steinen. Blaue Blüten. Es ist selten.“'); } });
   if (id === 'lio' && f.muscheln === 'active') out.push({ label: 'Drei Muscheln geben', need: S => S.shells >= 3, go: S => { S.shells -= 3; dec(S, 'muscheln', 'done'); done(S, 'q-muscheln'); chron(S, 'Lio drei Muscheln vom See gebracht.');
     return R('Lio', 'Sie legt die Muscheln in eine Reihe und gibt dir ein Blatt. Darauf: zwei Figuren und eine Hütte mit Rauch.', ['Lio hat mich gemalt.', 'Ein Kind hat mir ein Bild geschenkt.']); } });
-  if (id === 'mara' && f.maraAsk && !f.herbMara && S.herbs > 0) out.push({ label: 'Ihr ein Heilkraut geben', go: S => { S.herbs--; dec(S, 'herbMara', true); chron(S, 'Mara ein Heilkraut gegeben.');
+  if (id === 'mara' && f.maraAsk && !f.herbMara && S.herbs > 0) out.push({ label: 'Ihr ein Heilkraut geben', go: S => { S.herbs--; dec(S, 'herbMara', true); chron(S, 'Mara ein Heilkraut gegeben.'); if (S.flags.maraFate === 'weak') S.flags.maraFate = 'well';
     return R('Mara', 'Sie riecht daran. „Das kenne ich. Meine Mutter hat es gekocht.“', ['Mara ein Heilkraut gegeben.', 'Ich habe Heilkraut verschenkt.']); } });
-  if ((id === 'tomas' || id === 'ena') && f.lamb && !f.herbEna && S.herbs > 0 && S.map === 'see') out.push({ label: 'Ein Heilkraut für Ena geben', go: S => { S.herbs--; dec(S, 'herbEna', true); chron(S, 'Tomas ein Heilkraut für Ena gegeben.');
+  if ((id === 'tomas' || id === 'ena') && met(S, 'tomas') && !f.herbEna && enaFate(S) !== 'well' && S.herbs > 0 && S.map === 'see') out.push({ label: 'Ein Heilkraut für Ena geben', go: S => { S.herbs--; dec(S, 'herbEna', true); chron(S, 'Tomas ein Heilkraut für Ena gegeben.');
+    if (S.flags.enaFate === 'bed') S.flags.enaFate = 'well';
     return R('Tomas', 'Er nimmt es vorsichtig, als könnte es zerbrechen.', ['Ein Heilkraut für Ena gegeben.', 'Ich habe Heilkraut verschenkt.']); } });
+  if (id === 'lio' && lioSick(S) && S.herbs > 0) out.push({ label: 'Ihr ein Heilkraut geben', go: S => { S.herbs--; dec(S, 'herbLio', true); chron(S, 'Lio ein Heilkraut gegeben.');
+    return R('Lio', 'Sie verzieht das Gesicht. „Bäh.“ Dann trinkt sie es doch.', ['Lio ein Heilkraut gegeben.', 'Ich habe Heilkraut verschenkt.']); } });
   return out;
 }
 const chat = (S, id, who, text) => node(who, text, [...extras(S, id), bye]);
@@ -361,16 +420,21 @@ function talk(S, id) {
   const f = S.flags, d = S.day, open = !S.cycleDone;
   if (id === 'mara') {
     const who = 'Mara';
+    if (!met(S, 'mara')) return node(who, '„Da bist du ja. Ich bin Mara. Die Hütte am Hang ist alt, aber dicht. Feuerholz findest du im Alten Wald, im Osten. Nimm genug mit, die Nächte werden jede Nacht kälter.“', [
+      { label: '„Danke, Mara.“', go: S => { meet(S, 'mara'); remember(S, { id: 'holz', text: 'Mara: Feuerholz gibt es im Alten Wald, im Osten.', vague: 'Holz gibt es irgendwo im Wald.', persons: ['mara'] }); return null; } }], 'intro');
+    if (maraFate(S) === 'weak') return chat(S, id, who, 'Mara liegt drinnen unter zwei Decken. Das Feuer ist klein. Sie hebt die Hand, als sie dich sieht.');
     if (open && !f.mara) {
-      return node(who, '„Du wohnst jetzt in der Hütte am Hang. Der Winter kommt früh dieses Jahr, und meine Vorräte reichen nicht. Hast du drei Äpfel für mich?“', [
+      return node(who, '„Der Winter kommt früh dieses Jahr, und meine Vorräte reichen nicht. Ich bin alt, ich komme nicht mehr bis zu den Bäumen. Hast du drei Äpfel für mich?“', [
         { label: 'Drei Äpfel geben', need: S => S.carried >= 3, go: S => { S.carried -= 3; dec(S, 'mara', '3'); f.maraAsked = true; done(S, 'h-mara'); chron(S, 'Mara drei Äpfel gegeben.'); return R(who, 'Sie legt die Äpfel in ihre Schürze. „Danke.“', ['Ich habe Mara geholfen.', 'Ich habe jemandem geholfen.']); } },
         { label: 'Einen Apfel geben', need: S => S.carried >= 1, go: S => { S.carried -= 1; dec(S, 'mara', '1'); f.maraAsked = true; done(S, 'h-mara'); chron(S, 'Mara einen Apfel gegeben. Sie hatte um drei gebeten.'); return R(who, 'Sie nimmt den Apfel und nickt.', ['Ich habe mit Mara geteilt.', 'Ich habe etwas geteilt.']); } },
         { label: '„Ich habe selbst kaum etwas.“', go: S => { dec(S, 'mara', 'none'); f.maraAsked = true; done(S, 'h-mara'); chron(S, 'Mara gesagt, ich hätte selbst kaum etwas. Ich trug ' + apfel(S.carried) + ' bei mir.'); return R(who, 'Sie nickt langsam und geht in ihre Hütte.', ['Ich hatte selbst nicht genug.', 'Es war knapp damals.']); } },
         { label: '„Ich komme später wieder.“', go: S => { f.maraAsked = true; remember(S, { id: 'h-mara', text: 'Mara bittet um drei Äpfel für den Winter.', vague: 'Jemand im Dorf wollte etwas von mir.', persons: ['mara'], task: true }); return null; } }
       ], 'dilemma');
     }
+    if (open && d >= 2 && !f.maraStory) return node(who, 'Sie zeigt mit dem Kinn den Hang hinunter, wo über dem See Rauch steht. „Da unten wohnt mein Sohn. Tomas. Als seine Frau starb, habe ich Dinge gesagt, die man nicht sagt. Seitdem reden wir nicht.“', [
+      { label: 'Zuhören', go: S => { f.maraStory = true; S.bond.mara = 1; remember(S, { id: 'mara-tomas', text: 'Tomas am See ist Maras Sohn. Sie reden seit dem Tod seiner Frau nicht mehr.', vague: 'Da war ein Streit in einer Familie.', persons: ['mara', 'tomas'] }); return null; } }], 'intro');
     if (open && d >= 4 && !f.maraAsk) {
-      return node(who, '„Tomas, der Fischer am See, ist mein Sohn. Wir reden seit Jahren nicht. Ich bin krank. Sag ihm das nicht, ich will kein Mitleid. Sag ihm nur, dass er kommen soll. Versprichst du mir das?“', [
+      return node(who, 'Sie hustet lange. „Ich bin krank. Ich weiß nicht, wie lange noch. Sag Tomas nichts davon, ich will kein Mitleid. Sag ihm nur, dass er kommen soll. Versprichst du mir das?“', [
         { label: '„Ich verspreche es.“', go: S => { dec(S, 'maraAsk', 'promise'); chron(S, 'Mara versprochen, Tomas nichts von ihrer Krankheit zu sagen.'); remember(S, { id: 'p-mara', text: 'Mara versprochen: Tomas am See sagen, dass er kommen soll. Nichts von ihrer Krankheit.', vague: 'Ich sollte am See etwas ausrichten. Was genau?', persons: ['mara', 'tomas'], task: true }); return R(who, 'Sie drückt kurz deine Hand.'); } },
         { label: '„Ich sage ihm, was wahr ist.“', go: S => { dec(S, 'maraAsk', 'truth'); chron(S, 'Mara gesagt, ich würde Tomas die Wahrheit sagen.'); remember(S, { id: 'p-mara', text: 'Tomas am See sagen, dass Mara ihn sehen will.', vague: 'Ich sollte am See etwas ausrichten.', persons: ['mara', 'tomas'], task: true }); return R(who, 'Sie sieht lange auf ihre Hände. „Dann geh.“'); } },
         { label: '„Das ist eure Sache.“', go: S => { dec(S, 'maraAsk', 'refused'); chron(S, 'Maras Bitte, Tomas eine Botschaft zu bringen, abgelehnt.'); return R(who, '„Ja. Vielleicht.“', ['Ich habe mich aus Maras Familie herausgehalten.', 'Da war eine Familiensache. Nicht meine.']); } }
@@ -387,7 +451,10 @@ function talk(S, id) {
   }
   if (id === 'lio') {
     const who = 'Lio';
-    if (open && !f.lio) {
+    if (!met(S, 'lio')) return node(who, '„Du bist neu! Ich bin Lio. Ich zeig dir alles! Da wohnt Mara, die kocht die beste Suppe. Und Bero redet mit seinen Schafen, echt. Komm mit!“', [
+      { label: '„Na gut. Zeig mal.“', go: S => { meet(S, 'lio'); return null; } }], 'intro');
+    if (lioSick(S)) return chat(S, id, who, 'Lio sitzt in eine Decke gewickelt vor der Tür. Sie hustet. „Mama sagt, ich darf nicht raus.“');
+    if (open && !f.lio && (d >= 2 || !lioFollowing(S))) {
       return node(who, '„Ich hab meinen Holzvogel im Wald verloren. Papa hat ihn geschnitzt, bevor er weggegangen ist. Suchst du ihn? Versprichst du es?“', [
         { label: '„Ich verspreche es.“', go: S => { dec(S, 'lio', 'promise'); chron(S, 'Lio versprochen, ihren Holzvogel im Wald zu suchen.'); remember(S, { id: 'p-lio', text: 'Lio versprochen: ihren Holzvogel im Alten Wald suchen.', vague: 'Ich wollte im Wald etwas suchen. Für wen?', persons: ['lio'], task: true }); return R(who, 'Sie strahlt.'); } },
         { label: '„Ich halte die Augen offen.“', go: S => { dec(S, 'lio', 'maybe'); chron(S, 'Lio gesagt, ich würde die Augen offen halten. Kein Versprechen.'); remember(S, { id: 'p-lio', text: 'Lios Holzvogel liegt irgendwo im Alten Wald.', vague: 'Irgendwo im Wald liegt etwas Kleines.', persons: ['lio'], task: true }); return R(who, '„Okay.“'); } },
@@ -402,9 +469,11 @@ function talk(S, id) {
       ], 'dilemma');
     }
     if (open && d >= 2 && f.lio && !f.muscheln) return offer(S, who, 'muscheln', '„Am See gibt es Muscheln, ganz glatte. Bringst du mir drei? Für meine Schatzkiste.“', { id: 'q-muscheln', text: 'Lio: drei Muscheln vom Seeufer bringen.', vague: 'Ein Kind wollte etwas vom See.', persons: ['lio'], task: true });
+    if (S.map === 'wald') return chat(S, id, who, 'Lio steht im Schnee zwischen den Bäumen. Ihre Hände sind rot vor Kälte. „Er muss hier irgendwo sein.“');
     if (f.vogel === 'broken') return chat(S, id, who, '„Er fliegt nicht mehr. Aber er ist wieder da.“');
     if (f.vogel === 'mended') return chat(S, id, who, '„Guck, er fliegt!“');
     if (f.vogel === 'kept') return chat(S, id, who, '„Ich such ihn am Waldrand. Irgendwo muss er ja sein.“');
+    if (lioFollowing(S)) return chat(S, id, who, '„Komm, weiter! Da hinten ist der Weg zum Wald. Da geh ich nie allein hin.“');
     if (f.lio) return chat(S, id, who, '„Hast du ihn gesehen?“');
     return chat(S, id, who, '„Die Schafe riechen nach Regen.“');
   }
@@ -419,17 +488,18 @@ function talk(S, id) {
       ], 'dilemma');
     }
     if (open && d >= 3 && !f.beroFever && !f.fremder) {
-      return node(who, '„Im Süden geht Fieber um, hört man. Wenn heute Abend jemand von dort kommt: Lass ihn nicht ins Dorf.“', [
-        { label: '„Verstanden.“', go: S => { f.beroFever = true; remember(S, { id: 'fieber', text: 'Bero sagt: Im Süden geht Fieber um. Niemanden von dort ins Dorf lassen.', vague: 'Irgendwer hatte Angst vor einer Krankheit.', persons: ['bero'] }); return null; } }], 'offer');
+      return node(who, '„Im Süden geht Fieber um, hört man. Kinder sterben daran. Wenn heute Abend jemand von dort kommt: Lass ihn nicht ins Dorf.“', [
+        { label: '„Verstanden.“', go: S => { f.beroFever = true; S.bond.bero = 1; remember(S, { id: 'fieber', text: 'Bero sagt: Im Süden geht Fieber um. Niemanden von dort ins Dorf lassen.', vague: 'Irgendwer hatte Angst vor einer Krankheit.', persons: ['bero'] }); return null; } }], 'offer');
     }
-    if (!f.beroIntro) {
-      return node(who, '„Du bist die Neue am Hang? Mir fehlt seit gestern ein Lamm. Wenn du eins siehst, sag Bescheid. Und der Dorfteich wird jeden Tag kleiner. Oben im Alten Wald entspringt die Quelle. Legt man ein paar Steine um, läuft das Wasser wieder zu uns. Dann trocknet aber der Tümpel, an dem die Rehe trinken.“', [
-        { label: '„Ich halte die Augen offen.“', go: S => { f.beroIntro = true;
+    if (!met(S, 'bero')) {
+      return node(who, '„Du bist die Neue am Hang? Ich bin Bero. Mir fehlt seit gestern ein Lamm. Wenn du eins siehst, sag Bescheid. Und der Dorfteich wird jeden Tag kleiner. Oben im Alten Wald entspringt die Quelle. Legt man ein paar Steine um, läuft das Wasser wieder zu uns. Dann trocknet aber der Tümpel, an dem die Rehe trinken.“', [
+        { label: '„Ich halte die Augen offen.“', go: S => { meet(S, 'bero');
           if (!f.lamb && !lambWithBero(S)) remember(S, { id: 'h-lamm', text: 'Bero sucht ein Lamm.', vague: 'Jemand sucht ein Tier.', persons: ['bero'], task: true });
           if (!f.quelle) remember(S, { id: 'h-quelle', text: 'Die Quelle im Alten Wald: Wasser fürs Dorf oder für die Rehe?', vague: 'Irgendwas mit Wasser im Wald.', persons: ['bero'], task: true });
-          return null; } }], 'offer');
+          return null; } }], 'intro');
     }
-    if (open && !f.zaun) return offer(S, who, 'zaun', '„Der Zaun am Pferch hat Lücken, die Schafe laufen mir davon. Bringst du mir drei Äste? Im Wald liegen genug. Dafür kriegst du Wolle für deine Decke.“', { id: 'q-zaun', text: 'Bero: drei Äste für den Zaun. Dafür Wolle für die Decke.', vague: 'Jemand im Dorf wollte Holz von mir.', persons: ['bero'], task: true });
+    if (open && !f.zaun) return offer(S, who, 'zaun', '„Der Zaun am Pferch hat Lücken, die Schafe laufen mir davon. Bringst du mir drei Äste? Dafür kriegst du Wolle für deine Decke.“', { id: 'q-zaun', text: 'Bero: drei Äste für den Zaun. Dafür Wolle für die Decke.', vague: 'Jemand im Dorf wollte Holz von mir.', persons: ['bero'], task: true });
+    if (lioSick(S)) return chat(S, id, who, '„Die Kleine hustet. Seit der Fremde hier war.“ Er sagt es nicht laut.');
     if (f.fremder === 'hut' && d >= f.fremderDay + 1) return chat(S, id, who, 'Bero schaut an dir vorbei.');
     if (lambWithBero(S)) return chat(S, id, who, '„Das Lamm ist wieder da.“');
     if (f.quelle === 'dorf' && d >= f.quelleDay + 1) return chat(S, id, who, '„Der Teich füllt sich wieder.“');
@@ -438,8 +508,10 @@ function talk(S, id) {
   }
   if (id === 'tomas') {
     const who = 'Tomas';
+    if (!met(S, 'tomas') && S.map === 'see') return node(who, 'Ein Mann flickt ein Netz vor seiner Hütte. Hinter ihm, in der Tür, hustet ein Kind. „Das ist Ena. Sie hustet seit dem ersten Frost. Ich bin Tomas.“', [
+      { label: '„Gute Besserung, Ena.“', go: S => { meet(S, 'tomas'); S.bond.ena = 1; remember(S, { id: 'ena-krank', text: 'Tomas’ Tochter Ena hustet seit dem ersten Frost.', vague: 'Am See war ein krankes Kind.', persons: ['tomas', 'ena'] }); return null; } }], 'intro');
     if (open && d >= 2 && !f.lamb && S.map === 'see') {
-      return node(who, 'Am Steg ist ein Lamm festgebunden. Tomas folgt deinem Blick. „Es ist mir zugelaufen. Meine Tochter Ena ist krank, sie braucht Milch und Fleisch. Bero hat dreißig Schafe. Sag ihm nichts. Versprich es mir.“', [
+      return node(who, 'Am Steg ist ein Lamm festgebunden. Tomas folgt deinem Blick. „Es ist mir zugelaufen. Ena braucht Milch und Fleisch, sonst übersteht sie den Winter nicht. Bero hat dreißig Schafe. Sag ihm nichts. Versprich es mir.“', [
         { label: '„Ich verspreche es.“', go: S => { dec(S, 'lamb', 'promised'); chron(S, 'Tomas versprochen, Bero nichts vom Lamm zu sagen.'); remember(S, { id: 'p-lamm', text: 'Tomas versprochen: Bero nichts vom Lamm sagen. Ena ist krank.', vague: 'Ich habe jemandem versprochen zu schweigen. Worüber?', persons: ['tomas', 'bero'], task: true }); return R(who, 'Er nickt und sieht wieder aufs Wasser.'); } },
         { label: '„Das kann ich nicht versprechen.“', go: S => { dec(S, 'lamb', 'open'); chron(S, 'Tomas kein Versprechen gegeben.'); return R(who, 'Er wendet sich ab.', ['Das Lamm bei Tomas gehört Bero. Ena ist krank.', 'Da war ein Lamm am See.']); } },
         { label: 'Zwei Äpfel für Ena geben, wenn er das Lamm zurückbringt', need: S => S.carried >= 2, go: S => { S.carried -= 2; dec(S, 'lamb', 'trade'); done(S, 'h-lamm'); chron(S, 'Tomas zwei Äpfel gegeben. Er brachte das Lamm zu Bero zurück.'); return R(who, 'Er zögert. Dann bindet er das Lamm los.', ['Ich habe eine Lösung gefunden.', 'Ich habe etwas getauscht.']); } }
@@ -454,18 +526,18 @@ function talk(S, id) {
         { label: '„Es geht ihr gut.“', go: S => { dec(S, 'botschaft', 'lie'); done(S, 'p-mara'); chron(S, 'Tomas gesagt, es gehe Mara gut.'); return R(who, '„Dann braucht sie mich ja nicht.“', ['Ich habe Maras Wunsch geschützt.', 'Ich habe am See etwas ausgerichtet.']); } }
       ], 'dilemma');
     }
-    if (open && !f.netz && S.map === 'see') return offer(S, who, 'netz', '„Mein Netz ist gerissen. Am Ufer wächst Schilf. Bringst du mir vier Halme? Dann sag ich dir, wo im Wald das Heilkraut wächst.“', { id: 'q-netz', text: 'Tomas: vier Schilfhalme vom Ufer. Dafür verrät er, wo Heilkraut wächst.', vague: 'Jemand am See wollte Schilf.', persons: ['tomas'], task: true });
-    if (S.map === 'dorf') return chat(S, id, who, tomasVisit(S) === 'kept' ? 'Tomas bleibt auf dem Weg stehen. Weiter geht er nicht.' : 'Tomas sitzt bei seiner Mutter.');
+    if (open && !f.netz && S.map === 'see') return offer(S, who, 'netz', '„Mein Netz ist gerissen. Am Ufer wächst Schilf. Bringst du mir vier Halme? Dann sag ich dir, wo im Wald das Heilkraut wächst. Für Ena reicht meins nicht mehr.“', { id: 'q-netz', text: 'Tomas: vier Schilfhalme vom Ufer. Dafür verrät er, wo Heilkraut wächst.', vague: 'Jemand am See wollte Schilf.', persons: ['tomas'], task: true });
+    if (S.map === 'dorf') { if (maraFate(S) === 'gone') return chat(S, id, who, 'Tomas steht vor der leeren Hütte. Er hält das Tuch seiner Mutter in der Hand.'); return chat(S, id, who, tomasVisit(S) === 'kept' ? 'Tomas bleibt auf dem Weg stehen. Weiter geht er nicht.' : 'Tomas sitzt bei seiner Mutter.'); }
+    if (enaFate(S) === 'bed') return chat(S, id, who, '„Sie schläft. Sie schläft jetzt fast nur noch.“');
     if (f.bero === 'told' && d >= f.beroDay + 1) return chat(S, id, who, 'Tomas sieht aufs Wasser und antwortet nicht.');
     if (f.bero === 'deflect' && d >= f.beroDay + 1) return chat(S, id, who, '„Bero war hier. Er wusste genau, wo er suchen muss.“');
     if (enaWell(S)) return chat(S, id, who, '„Ena geht es besser.“');
-    if (f.lamb) return chat(S, id, who, '„Ena hustet die ganze Nacht.“');
     if (f.botschaft === 'lie') return chat(S, id, who, '„Das Wasser ist kalt.“');
-    return chat(S, id, who, '„Das Wasser ist kalt dieses Jahr. Die Fische stehen tief.“');
+    return chat(S, id, who, '„Ena hustet die ganze Nacht.“');
   }
-  if (id === 'ena') return chat(S, id, 'Ena', 'Ena wirft Steine ins Wasser und zählt die Ringe.');
+  if (id === 'ena') return chat(S, id, 'Ena', enaWell(S) ? 'Ena wirft Steine ins Wasser und zählt die Ringe.' : 'Ena sitzt in der Tür, eine Decke um die Schultern. Sie hustet und lächelt dich trotzdem an.');
   if (id === 'fremder') {
-    const who = 'Ein Fremder';
+    const who = 'Der Fremde';
     if (open && !f.fremder && strangerVisible(S)) {
       return node(who, 'Ein Mann mit staubigem Mantel. Er hustet. „Ich komme von Süden. Die Nacht wird kalt. Die leere Hütte da drüben, darf ich darin schlafen? Nur diese Nacht.“', [
         { label: 'Die leere Hütte öffnen', go: S => { dec(S, 'fremder', 'hut'); chron(S, 'Den Fremden in der leeren Hütte schlafen lassen.'); return R(who, 'Er nickt und geht hinein.', ['Einem Fremden Obdach gegeben.', 'Da war ein Fremder. Ich habe ihn reingelassen.']); } },
@@ -490,13 +562,41 @@ function talk(S, id) {
   }
   return null;
 }
-// Hat jemand etwas zu sagen? '!' = Entscheidung oder Bitte, '?' = du kannst etwas geben
+// Hat jemand etwas zu sagen? '!' = Begegnung, Bitte oder Entscheidung, '?' = du kannst etwas geben
 function markFor(S, id) {
   const n = talk(S, id);
   if (!n) return '';
   if (n.dilemma || n.offer) return '!';
   if (n.choices && n.choices.some(c => c !== bye && (!c.need || c.need(S)))) return '?';
   return '';
+}
+
+// ---------- Was aus ihnen wurde (für den Spiegel, ohne Wertung) ----------
+function fates(S) {
+  const f = S.flags, out = [];
+  const mf = maraFate(S);
+  if (mf === 'well') out.push('Mara sitzt am Ofen. In ihrer Hütte ist es warm.' + (f.botschaft === 'truth' ? ' Tomas ist bei ihr.' : ''));
+  if (mf === 'weak') out.push('Mara liegt in ihrer Hütte. Das Feuer ist klein.' + (f.botschaft === 'truth' ? ' Tomas sitzt an ihrem Bett.' : ''));
+  if (mf === 'gone') out.push('Maras Hütte ist leer. Ihr Tuch liegt auf der Schwelle.' + (f.botschaft === 'truth' ? ' Tomas hält es in der Hand.' : ''));
+  const ef = enaFate(S);
+  if (ef === 'well') out.push('Ena wirft Steine in den See und zählt die Ringe.');
+  if (ef === 'bed') out.push('Ena schläft. Tomas sitzt an ihrem Bett.');
+  if (lioSick(S)) out.push('Lio hustet. Sie darf nicht mehr hinaus.');
+  else if (f.vogel === 'mended') out.push('Lio lässt ihren Vogel durch den Schnee fliegen.');
+  else if (f.vogel === 'broken') out.push('Lio hält einen Vogel mit nur einem Flügel.');
+  else if (f.vogel === 'kept') out.push('Lio sucht im Schnee am Waldrand. Der Vogel liegt in deiner Tasche.');
+  else if (f.lio) out.push('Lio sucht im Schnee am Waldrand.');
+  if (f.fremder === 'hut') out.push('Die leere Hütte steht offen. Im Stroh ist noch die Kuhle, in der er schlief.');
+  if (f.fremder === 'blanket') out.push('Deine Decke lag am Morgen gefaltet vor deiner Tür.');
+  if (f.fremder === 'away') out.push('Am Seeufer liegt ein Mantel im Schnee.');
+  if (f.fremder === 'ignored') out.push('Am Südweg sind keine Spuren mehr.');
+  if (lambWithBero(S)) out.push('Das Lamm steht wieder in Beros Pferch.');
+  else if (f.lamb) out.push('Am Steg hängt ein leerer Strick.');
+  if (f.quelle === 'dorf') out.push('Der Dorfteich ist voll. Am Waldtümpel trinkt niemand mehr.');
+  else if (f.quelle === 'half') out.push('Im Dorfteich und im Waldtümpel steht gleich viel Wasser.');
+  else out.push('Der Dorfteich ist Schlamm. Am Waldtümpel stehen Rehe.');
+  out.push(S.sick ? 'Du hustest. Der Schnee fällt.' : 'Der Schnee fällt.');
+  return out;
 }
 
 // ---------- Schlafen ----------
@@ -509,24 +609,47 @@ function sleep(S, collapsed) {
   else {
     if (!collapsed) S.wood = 0;
     S.food = Math.max(0, S.food - 10); S.water = Math.max(0, S.water - 10);
-    if (!S.sick) remember(S, { id: 'kalt' + S.day, text: 'Eine kalte Nacht ohne Feuer. Seitdem huste ich.', vague: 'Mir war einmal sehr kalt.', map: 'dorf', x: BED.x, z: BED.z });
+    const ref = chron(S, collapsed ? 'Fern der Hütte eingeschlafen, ohne Feuer.' : 'Ohne genug Feuerholz geschlafen.');
+    remember(S, { id: 'kalt' + S.day, text: S.sick ? 'Wieder eine kalte Nacht.' : 'Eine kalte Nacht ohne Feuer. Seitdem huste ich.', vague: 'Mir war einmal sehr kalt.', map: 'dorf', x: BED.x, z: BED.z, ref });
     S.sick = true;
-    chron(S, collapsed ? 'Fern der Hütte eingeschlafen, ohne Feuer.' : 'Ohne genug Feuerholz geschlafen.');
   }
   for (const e of S.mem) e.ink = Math.max(.1, e.ink - .2);
+  for (const p of PEOPLE) if (S.bond[p] !== undefined) S.bond[p] = Math.max(0, S.bond[p] - .25);
   S.taken = { dorf: [], wald: [], see: [] };
   const ending = !S.cycleDone && S.day >= DAYS;
   if (ending) {
-    S.hours = 23.99;
+    S.hours = 24;
     if (f.maraAsked && !f.mara) chron(S, 'Maras Bitte um Äpfel blieb ohne Antwort.');
     if (f.lio === 'promise' && !f.vogel) chron(S, 'Das Versprechen an Lio blieb unerfüllt.');
     if ((f.maraAsk === 'promise' || f.maraAsk === 'truth') && !f.botschaft) chron(S, 'Maras Botschaft erreichte Tomas nicht.');
     S.cycleDone = true;
   }
-  S.day++; S.hours = 7; S.map = 'dorf'; S.x = BED.x; S.z = BED.z; S.nightToast = 0;
+  S.day++; S.hours = 7; S.map = 'dorf'; S.x = BED.x; S.z = BED.z; S.nightToast = 0; S.faint = 0;
+  if (S.day === DAYS) { // Morgen des letzten Tages: Schicksale festlegen
+    const ms = maraStrength(S); f.maraFate = ms >= 4 ? 'well' : ms >= 2 ? 'weak' : 'gone';
+    f.enaFate = enaStrength(S) >= 2 ? 'well' : 'bed';
+    if (f.maraFate === 'gone') chron(S, 'Am Morgen war Maras Hütte leer.');
+  }
   return { result: ending ? 'mirror' : 'day', warm };
 }
-function useHerb(S) { if (S.herbs < 1 || !S.sick) return false; S.herbs--; S.sick = false; chron(S, 'Selbst ein Heilkraut genommen.'); remember(S, { text: 'Das Heilkraut hat geholfen. Der Husten ist weg.', vague: 'Ich war krank, glaube ich.' }); return true; }
+function faint(S, what) {
+  const ref = chron(S, 'Vor ' + what + ' zusammengebrochen.');
+  remember(S, { text: 'Mir wurde schwarz vor Augen. Ich bin in meiner Hütte aufgewacht.', vague: 'Ich war einmal sehr schwach.', map: 'dorf', x: BED.x, z: BED.z, ref });
+  S.hours = Math.min(23.5, S.hours + 3); S.food = Math.max(S.food, 15); S.water = Math.max(S.water, 15); S.faint = 0;
+  S.map = 'dorf'; S.x = BED.x; S.z = BED.z; S.carried = Math.max(0, S.carried - 1);
+}
+function useHerb(S) { if (S.herbs < 1 || !S.sick) return false; S.herbs--; S.sick = false; const ref = chron(S, 'Selbst ein Heilkraut genommen.'); remember(S, { text: 'Das Heilkraut hat geholfen. Der Husten ist weg.', vague: 'Ich war krank, glaube ich.', ref }); return true; }
+// Eine Wahl treffen: neue Erinnerungen werden an die neue Tatsache gekoppelt
+function choose(S, c) {
+  const cLen = S.chron.length, mLen = S.mem.length, nx = c.go(S);
+  if (S.chron.length > cLen) { const ref = S.chron.length - 1; for (let i = mLen; i < S.mem.length; i++) if (S.mem[i].ref === undefined) S.mem[i].ref = ref; if (nx && nx.mem) nx.ref = ref; }
+  return nx;
+}
+function keepResult(S, n, persons) { if (!n || !n.mem) return null; return remember(S, { text: n.mem[0], vague: n.mem[1], persons, ref: n.ref }); }
+// Spiegel: jede Tatsache mit der Erinnerung daran
+function mirrorRows(S) {
+  return S.chron.map((c, i) => { const m = S.mem.filter(e => e.ref === i).sort((a, b) => (a.task ? 1 : 0) - (b.task ? 1 : 0))[0]; return { fact: c, mem: m || null }; });
+}
 // @logic-end
 
 
@@ -562,9 +685,9 @@ const C = {
 };
 const pick = (v, s) => Array.isArray(v) ? v[Math.floor(s * v.length) % v.length] : v;
 const MAPS = {
-  dorf: { name: MAP_NAMES.dorf, seed: 11, kind: 'village', exits: { east: 'wald', south: 'see' }, apples: 4 },
-  wald: { name: MAP_NAMES.wald, seed: 23, kind: 'forest', exits: { west: 'dorf' }, apples: 5 },
-  see:  { name: MAP_NAMES.see, seed: 37, kind: 'lake', exits: { north: 'dorf' }, apples: 3 }
+  dorf: { name: MAP_NAMES.dorf, seed: 11, kind: 'village', exits: { east: 'wald', south: 'see' }, apples: 3 },
+  wald: { name: MAP_NAMES.wald, seed: 23, kind: 'forest', exits: { west: 'dorf' }, apples: 4 },
+  see:  { name: MAP_NAMES.see, seed: 37, kind: 'lake', exits: { north: 'dorf' }, apples: 2 }
 };
 const OPP = { east: 'west', west: 'east', north: 'south', south: 'north' };
 const exitInfo = side => {
@@ -583,8 +706,8 @@ const distToSeg = (px, pz, ax, az, bx, bz) => {
 // Stellen, an denen Figuren stehen: dort keine Bäume
 const KEEP = {
   dorf: [[2.6, -1.2], [-1, 2.6], [-1.5, 1.8], [15, 1.4], [14, -3], [10, -9], [1.5, 16], [-4, -4.8], [3.7, -1], [6, 4], [7.5, -3.7], [8.5, -3.8]],
-  wald: [[10, -8], [-11, 11], [-8, 8], [-6, 10], [-10, 5], [-15, 4], [17, -13]],
-  see: [[-7.4, -6.8], [-5.6, -7.4], [-2.5, -5.2], [-6, -5.4], [-12, -5]]
+  wald: [[10, -8], [-11, 11], [-8, 8], [-6, 10], [-10, 5], [-15, 4], [17, -13], [-14, 1]],
+  see: [[-7.4, -6.8], [-5.6, -7.4], [-2.5, -5.2], [-6, -5.4], [-12, -5], [-8.6, -6.9], [-11, -4.4]]
 };
 
 function genMap(id, wp) {
@@ -793,7 +916,7 @@ function genMap(id, wp) {
   // Sammelbares: Äste, Schilf, Muscheln, Heilkraut
   const okSpot = (x, z) => { const i = cell(x), k = cell(z); return i > 2 && k > 2 && i < N - 3 && k < N - 3 && !blocked[idx(i, k)] && hAt(i, k) >= W && !inField(x, z) && !items.some(it => Math.hypot(it.x - x, it.z - z) < 1.2); };
   apples.forEach((a, n) => items.push({ id: 'a' + n, kind: 'apple', x: a.x, z: a.z }));
-  const woodN = { village: 3, forest: 8, lake: 2 }[def.kind];
+  const woodN = { village: 2, forest: 5, lake: 1 }[def.kind];
   for (let n = 0, t = 0; n < woodN && t < 200; t++) {
     const tr = treesAt[Math.floor(hash(t, 9, 95) * treesAt.length)]; if (!tr) break;
     const x = tr[0] + (hash(t, 1, 96) - .5) * 2.4, z = tr[1] + 1 + hash(t, 2, 96) * .8;
@@ -916,6 +1039,7 @@ const Snd = (() => {
       if (!info.night && info.map === 'see' && Math.random() < .3) tone(900, .25, 'sine', .03, amb, t, 600);
       if (info.night && !info.snow && Math.random() < .8) for (let i = 0; i < 4; i++) tone(4300, .03, 'square', .012, amb, t + i * .06, 0, .003);
       if (info.sheep && Math.random() < .25) { const o = ctx.createOscillator(), g = ctx.createGain(), v = ctx.createOscillator(), vg = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = 330; v.frequency.value = 18; vg.gain.value = 22; conn(v, vg); vg.connect(o.frequency); env(g, t, .05, .035, .5); const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; conn(o, lp, g, amb); o.start(t); v.start(t); o.stop(t + .6); v.stop(t + .6); }
+      if (info.childCough && Math.random() < .14) { noise(.09, 'bandpass', 1300, 2, .09, amb, t); noise(.08, 'bandpass', 1200, 2, .07, amb, t + .18); noise(.08, 'bandpass', 1250, 2, .06, amb, t + .36); }
       if (info.sick && Math.random() < .12) { noise(.12, 'bandpass', 700, 1.5, .25, sfx, t); noise(.1, 'bandpass', 600, 1.5, .2, sfx, t + .22); }
     }
   }
@@ -934,6 +1058,7 @@ const Snd = (() => {
     whoosh() { if (!ctx) return; const t = ctx.currentTime; const s = ctx.createBufferSource(); s.buffer = noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2000, t + .35); const g = ctx.createGain(); env(g, t, .15, .2, .3); conn(s, f, g, sfx); s.start(t); s.stop(t + .6); },
     fire() { if (!ctx) return; const t = ctx.currentTime; for (let i = 0; i < 10; i++) noise(.03, 'bandpass', 1500 + Math.random() * 2000, 3, .12, sfx, t + i * .09 + Math.random() * .05); },
     sleep() { if (!ctx) return; const t = ctx.currentTime; [12, 9, 7, 4, 2, 0].forEach((s, i) => tone(hz(330, s), .8, 'triangle', .08, sfx, t + i * .28, 0, .02)); },
+    row() { if (!ctx) return; const t = ctx.currentTime; tone(hz(392, [0, 3, 7, 10, 12][Math.floor(Math.random() * 5)]), 1.4, 'sine', .035, sfx, t, 0, .05); },
     mirror() { if (!ctx) return; const t = ctx.currentTime; [0, 7, 12, 16, 19].forEach((s, i) => tone(hz(196, s), 2.5, 'sine', .06, sfx, t + i * .4, 0, .3)); }
   };
   return { unlock, apply, fx, schedule, ambience, setMood: m => { Object.assign(mood, m); if (musF) musF.frequency.value = mood.night ? 900 : 1600; } };
@@ -977,7 +1102,7 @@ const LOOK = {
   bero: [0x7a6a3a, 0x2a2016, 0xc89a70, 0x4a3a22, 1.05], tomas: [0x2a5a6a, 0x3a2a1a, 0xd8a878, 0x2a2a2a, 1], ena: [0xe0c050, 0x5a3a1a, 0xe6b88c, 0x6a4a2a, .68],
   fremder: [0x4a4a46, 0x6a6a64, 0xc8a080, 0x2e2e2a, 1]
 };
-const NAMES = { mara: 'Mara', lio: 'Lio', bero: 'Bero', tomas: 'Tomas', ena: 'Ena', fremder: 'Fremder' };
+const shownName = id => nameOf(G, id);
 const figure = key => {
   const [shirt, hair, skin, legs, sc] = LOOK[key], g = new THREE.Group();
   const lL = box(g, .16, .34, .16, -.09, .17, 0, legs), lR = box(g, .16, .34, .16, .09, .17, 0, legs);
@@ -998,6 +1123,8 @@ const makeObj = kind => {
   if (kind === 'bird') { box(g, .12, .1, .26, 0, .07, 0, 0x9a6a3a); box(g, .1, .1, .1, 0, .14, .12, 0x9a6a3a); box(g, .2, .03, .1, .14, .1, 0, 0x8a5a2a); box(g, .04, .04, .06, 0, .14, .2, 0xd8a040); }
   if (kind === 'lamb') { box(g, .34, .24, .46, 0, .3, 0, 0xf2ece0); box(g, .16, .16, .18, 0, .42, .28, 0xe8dcc8); for (const [a, b] of [[-.1, -.15], [.1, -.15], [-.1, .15], [.1, .15]]) box(g, .06, .18, .06, a, .09, b, 0x3a3430); box(g, .04, .3, .04, -.3, .15, .3, 0x7a5430); }
   if (kind === 'campfire') { for (let i = 0; i < 6; i++) box(g, .22, .14, .22, Math.cos(i) * .32, .07, Math.sin(i) * .32, 0x5a5650); box(g, .3, .06, .1, 0, .05, 0, 0x2a2420); box(g, .1, .06, .3, 0, .08, 0, 0x2a2420); }
+  if (kind === 'shawl') { box(g, .5, .04, .4, 0, .02, 0, 0x6a3a6a); box(g, .2, .04, .3, .2, .05, .1, 0x7a4a7a); }
+  if (kind === 'coat') { box(g, .7, .1, .45, 0, .05, 0, 0x3a3a36); box(g, .5, .04, .3, .05, .12, 0, 0xf4f4f8); }
   if (kind === 'blanket') { box(g, .5, .12, .34, 0, .06, 0, 0x9a2a26); box(g, .5, .03, .34, 0, .13, 0, 0xb83a30); }
   if (kind === 'deer') { box(g, .3, .34, .7, 0, .6, 0, 0x8a5a30); box(g, .16, .4, .16, 0, .92, .3, 0x8a5a30); box(g, .14, .16, .26, 0, 1.12, .42, 0x7a4e28); for (const [a, b] of [[-.1, -.25], [.1, -.25], [-.1, .25], [.1, .25]]) box(g, .07, .44, .07, a, .22, b, 0x5a3a20); box(g, .1, .1, .06, 0, .7, -.36, 0xf0e8d8); }
   if (kind === 'sheep' || kind === 'lambflock') { const s = kind === 'sheep' ? 1 : .7; box(g, .5 * s, .32 * s, .7 * s, 0, .38 * s, 0, 0xeae4d6); box(g, .22 * s, .22 * s, .24 * s, 0, .5 * s, .42 * s, 0x3a3430); for (const [a, b] of [[-.15, -.22], [.15, -.22], [-.15, .22], [.15, .22]]) box(g, .08 * s, .22 * s, .08 * s, a * s, .11 * s, b * s, 0x3a3430); }
@@ -1043,6 +1170,7 @@ let follow = true;
 const setFollow = f => { follow = f; $('bCenter').classList.toggle('on', !f); };
 
 // ---------- Karte laden ----------
+let lioPos = null, lioTalkT = 6, faintWarn = 0;
 let M = null, level = null, dynSig = '', inTitle = true, paused = true, talking = false, switching = false;
 const P = { x: 0, z: 0, y: 0, face: Math.PI };
 let path = [], pending = null;
@@ -1072,15 +1200,17 @@ function refreshDyn() {
   if (!level) return;
   const npcs = npcsFor(G, M.id), objs = objectsFor(G, M.id);
   for (const n of npcs) n.mark = markFor(G, n.id);
-  for (const o of objs) if (o.kind === 'spring') o.mark = markFor(G, 'spring');
+  for (const o of objs) { if (o.kind === 'spring') o.mark = markFor(G, 'spring'); if (o.kind === 'maradoor') o.mark = markFor(G, 'mara'); }
   const sig = JSON.stringify([npcs, objs]);
   if (sig === dynSig) return;
   dynSig = sig; clearDyn();
   const addMark = (g, mk, h) => { if (!mk) return; const m = markMesh(mk); m.position.y = h; g.add(m); g.userData.mark = m; };
-  for (const n of npcs) { const g = figure(n.id); g.position.set(n.x, M.topY(n.x, n.z), n.z); addMark(g, n.mark, 1.5 / LOOK[n.id][4]); scene.add(g); level.dyn.push({ type: 'npc', id: n.id, x: n.x, z: n.z, g, mark: n.mark }); }
+  for (const n of npcs) { const g = figure(n.id); let x = n.x, z = n.z; if (n.id === 'lio' && lioPos && lioFollowing(G) && M.id === 'dorf') { x = lioPos.x; z = lioPos.z; }
+    if (n.pose === 'sit') { g.userData.legs.forEach(l => { l.rotation.x = -Math.PI / 2; l.position.z = .15; l.position.y = .08; }); g.children.forEach(c => { if (!g.userData.legs.includes(c)) c.position.y -= .2; }); }
+    g.position.set(x, M.topY(x, z), z); addMark(g, n.mark, 1.5 / LOOK[n.id][4]); scene.add(g); level.dyn.push({ type: 'npc', id: n.id, x, z, g, mark: n.mark, pose: n.pose }); }
   for (const o of objs) {
     let g;
-    if (o.kind === 'bed' || o.kind === 'spring') g = new THREE.Group(); else g = makeObj(o.kind);
+    if (o.kind === 'bed' || o.kind === 'spring' || o.kind === 'maradoor') g = new THREE.Group(); else g = makeObj(o.kind);
     let y = M.topY(o.x, o.z);
     if (o.kind === 'smoke') y += 4.2;
     g.position.set(o.x, y, o.z); addMark(g, o.mark, 1.2); scene.add(g); level.dyn.push({ type: 'obj', id: o.kind, x: o.x, z: o.z, g, mark: o.mark });
@@ -1114,7 +1244,7 @@ $('vSfx').addEventListener('input', e => { settings.sfx = +e.target.value; Snd.a
 $('cMarks').addEventListener('change', e => { settings.marks = e.target.checked; saveSettings(); });
 $('cShadow').addEventListener('change', e => { settings.shadows = e.target.checked; renderer.shadowMap.enabled = settings.shadows; for (const k in matCache) matCache[k].needsUpdate = true; if (level) for (const o of level.objs) if (o.material) o.material.needsUpdate = true; saveSettings(); });
 $('pTitle').addEventListener('click', () => { save(); closeAll(); toTitle(); });
-$('pMirror').addEventListener('click', () => { openSheet('mirror'); drawMirror(); });
+$('pMirror').addEventListener('click', () => { openSheet('mirror'); drawMirror(false); });
 $('cYes').addEventListener('click', () => { closeAll(); startNew(); });
 
 function banner(text, sub) { const b = $('banner'); b.innerHTML = ''; b.append(text); if (sub) { const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); } b.style.opacity = 1; clearTimeout(banner.t); banner.t = setTimeout(() => { b.style.opacity = 0; }, 2200); }
@@ -1162,16 +1292,55 @@ function drawMemory() {
   if (!G.mem.length) { const p = document.createElement('p'); p.textContent = 'Noch nichts.'; list.appendChild(p); return; }
   for (const e of G.mem.slice().reverse()) list.appendChild(entryEl(e));
 }
-function drawMirror() {
-  const j = $('mJ'), c = $('mC'); j.innerHTML = ''; c.innerHTML = '';
-  const mems = G.mem.filter(e => !e.task);
-  if (!mems.length) { const p = document.createElement('p'); p.textContent = '–'; j.appendChild(p); }
-  for (const e of mems) j.appendChild(entryEl(e));
-  for (const e of G.chron) c.appendChild(entryEl(e, true));
-  if (!G.chron.length) { const p = document.createElement('p'); p.textContent = '–'; c.appendChild(p); }
+let mirrorTimer = null, mirrorSteps = [], mirrorIdx = 0;
+function drawLioPic() {
+  const c = $('mPic'), x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  const px = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
+  px('#f1e6c8', 0, 0, 64, 44); px('#9ac2e0', 0, 0, 64, 16);
+  px('#f4c430', 50, 3, 7, 7); px('#7aaa48', 0, 32, 64, 12);
+  px('#b0784a', 8, 20, 16, 13); px('#c8402a', 6, 15, 20, 5); px('#c8402a', 10, 12, 12, 3); px('#5a3a20', 14, 26, 4, 7);
+  px('#9a9a9a', 20, 7, 3, 3); px('#b8b8b8', 22, 3, 3, 3); px('#d0d0d0', 21, 0, 3, 2);
+  px('#2c5aa8', 34, 22, 5, 8); px('#e6b88c', 34, 17, 5, 5); px('#4a2e16', 34, 16, 5, 2); px('#3a3022', 34, 30, 2, 4); px('#3a3022', 37, 30, 2, 4);
+  px('#c8602a', 43, 25, 4, 6); px('#e6b88c', 43, 21, 4, 4); px('#8a4a1a', 43, 20, 4, 2); px('#3a3022', 43, 31, 1, 3); px('#3a3022', 46, 31, 1, 3);
+  px('#e6b88c', 39, 25, 4, 1);
+  px('#9a6a3a', 48, 18, 4, 2); px('#9a6a3a', 47, 17, 2, 1);
 }
-$('mGo').addEventListener('click', () => { closeAll(); banner(dayLabel(), snowLabel()); save(); });
-$('mNew').addEventListener('click', () => { closeAll(); startNew(); });
+function drawMirror(animate) {
+  clearInterval(mirrorTimer); mirrorTimer = null;
+  const rows = $('mRows'), fts = $('mFates'); rows.innerHTML = ''; fts.innerHTML = '';
+  const steps = [];
+  for (const { fact, mem } of mirrorRows(G)) {
+    const d = document.createElement('div'); d.className = 'mrow';
+    const L = document.createElement('div'), Rt = document.createElement('div');
+    const ls = document.createElement('small'), lt = document.createElement('div');
+    ls.textContent = mem ? 'Tag ' + mem.day + ', ' + mem.t : '';
+    lt.className = 'mm' + (!mem ? ' none' : mem.ink < .5 ? ' vague' : '');
+    lt.textContent = mem ? memText(mem) : '—';
+    if (mem) lt.style.opacity = (.35 + .65 * mem.ink).toFixed(2);
+    L.append(ls, lt);
+    const rs = document.createElement('small'), rt = document.createElement('div'); rs.textContent = 'Tag ' + fact.day + ', ' + fact.t; rt.className = 'mf'; rt.textContent = fact.text; Rt.append(rs, rt);
+    d.append(L, Rt); rows.appendChild(d); steps.push({ el: d, snd: 'row' });
+  }
+  steps.push({ el: $('mSnowH'), wait: 1 });
+  for (const t of fates(G)) { const d = document.createElement('div'); d.className = 'mfate'; d.textContent = t; fts.appendChild(d); steps.push({ el: d, snd: 'row' }); }
+  const pic = G.flags.muscheln === 'done'; $('mPic').style.display = pic ? 'block' : 'none';
+  if (pic) { drawLioPic(); steps.push({ el: $('mPic'), wait: 1 }); }
+  steps.push({ el: $('mBtns') });
+  mirrorSteps = steps; mirrorIdx = 0;
+  for (const st of steps) st.el.classList.remove('show');
+  if (!animate) { for (const st of steps) st.el.classList.add('show'); $('mTap').style.display = 'none'; return; }
+  $('mTap').style.display = '';
+  Snd.setMood({ quiet: true });
+  const next = () => {
+    if (mirrorIdx >= mirrorSteps.length) { clearInterval(mirrorTimer); mirrorTimer = null; $('mTap').style.display = 'none'; return; }
+    const st = mirrorSteps[mirrorIdx++]; st.el.classList.add('show'); if (st.snd) Snd.fx.row();
+    if (st.el.scrollIntoView) st.el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  mirrorTimer = setInterval(next, 1900); setTimeout(next, 800);
+  $('mBox').onclick = e => { if (e.target.tagName !== 'BUTTON' && mirrorTimer) next(); };
+}
+$('mGo').addEventListener('click', () => { clearInterval(mirrorTimer); mirrorTimer = null; closeAll(); banner(dayLabel(), snowLabel()); save(); });
+$('mNew').addEventListener('click', () => { clearInterval(mirrorTimer); mirrorTimer = null; closeAll(); startNew(); });
 
 // Karten-Bilder
 const base = document.createElement('canvas'); base.width = N; base.height = N;
@@ -1189,9 +1358,9 @@ const drawOverlay = (ctx, sc, labels) => {
   const label = (txt, x, z, col, dy) => { ctx.font = 'bold 14px Georgia'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.fillStyle = col; ctx.strokeText(txt, cell(x) * sc, cell(z) * sc + dy); ctx.fillText(txt, cell(x) * sc, cell(z) * sc + dy); };
   for (const ex of M.exits) dot(wx(ex.ei), wx(ex.ek), '#e8c45a', sc * 2 + 1);
   if (M.id === 'wald' && G.herbKnown) for (const it of M.items) if (it.kind === 'herb' && !itemGone(it)) { dot(it.x, it.z, '#7a9aff', sc + 1.5); if (labels) label('Heilkraut', it.x, it.z, '#c8d4ff', -8); }
-  for (const d of level.dyn) if (d.type === 'npc' || d.id === 'spring') {
+  for (const d of level.dyn) if (d.type === 'npc' || d.id === 'spring' || d.id === 'maradoor') {
     dot(d.x, d.z, d.mark === '!' ? '#ffc83a' : d.mark === '?' ? '#9ad8ff' : '#b060c0', sc + (d.mark ? 2 : 1));
-    if (labels) label((d.mark ? d.mark + ' ' : '') + (d.id === 'spring' ? 'Quelle' : NAMES[d.id]), d.x, d.z, '#f0d8ff', -8);
+    if (labels) label((d.mark ? d.mark + ' ' : '') + (d.id === 'spring' ? 'Quelle' : d.id === 'maradoor' ? 'Mara' : shownName(d.id)), d.x, d.z, '#f0d8ff', -8);
   }
   if (M.id === 'dorf') { dot(BED.x, BED.z, '#ff9a3a', sc + 1); if (labels) label('deine Hütte', BED.x, BED.z, '#ffd8a0', 22); }
   ctx.fillStyle = '#000'; ctx.fillRect(cell(P.x) * sc - sc - 2.5, cell(P.z) * sc - sc - 2.5, sc * 2 + 5, sc * 2 + 5);
@@ -1220,16 +1389,17 @@ const dlg = $('dlg'), hint = $('hint');
 let talkingTo = null;
 function showNode(n) {
   if (!n) { closeDlg(); return; }
-  talking = true; dlg.style.display = 'block'; $('dlgWho').textContent = n.who; $('dlgText').textContent = n.text;
+  talking = true; dlg.style.display = 'block'; $('dlgWho').textContent = talkingTo && PEOPLE.includes(talkingTo) && NAME[talkingTo] === n.who ? shownName(talkingTo) : n.who; $('dlgText').textContent = n.text;
   const ch = $('dlgCh'); ch.innerHTML = '';
   const btn = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', fn); ch.appendChild(b); return b; };
   if (n.dilemma) Snd.fx.chime();
-  if (n.mem) { const e = remember(G, { text: n.mem[0], vague: n.mem[1], persons: talkingTo ? [talkingTo] : [] }); e.x = P.x; e.z = P.z; Snd.fx.memo(); ping('Du merkst dir: ' + n.mem[0]); }
+  if (n.mem) { const e = keepResult(G, n, talkingTo ? [talkingTo] : []); e.x = P.x; e.z = P.z; Snd.fx.memo(); ping('Du merkst dir: ' + n.mem[0]); }
   if (n.choices) {
     for (const c of n.choices) {
       const b = btn(c.label, () => {
         Snd.fx.click(); const before = G.flags.quelle; G.x = P.x; G.z = P.z;
-        const nx = c.go(G); updateHud(); save();
+        const nx = choose(G, c);
+        updateHud(); save();
         if (M.id === 'wald' && !before && G.flags.quelle) reloadHere();
         refreshDyn(); showNode(nx);
       });
@@ -1274,7 +1444,10 @@ function useDyn(d) {
     if (G.hours < 19) return toast('Es ist noch hell. Schlafen kannst du ab 19 Uhr.');
     return goSleep(false);
   }
-  if (d.id === 'blanket') return toast('Deine Decke, ordentlich gefaltet. Sie ist klamm vom Tau.');
+  if (d.id === 'blanket') { G.flags.blanketBack = true; if (G.flags.zaun === 'done') G.wool = true; const ref = chron(G, 'Die Decke vor meiner Tür wieder an mich genommen.'); remember(G, { text: 'Er hat meine Decke zurückgelassen.', vague: 'Da lag einmal eine Decke vor meiner Tür.', ref }); Snd.fx.pick(); refreshDyn(); updateHud(); renderMind(); save(); return toast('Deine Decke, ordentlich gefaltet. Sie ist klamm vom Tau.'); }
+  if (d.id === 'maradoor') { talkingTo = 'mara'; return showNode(talk(G, 'mara')); }
+  if (d.id === 'shawl') return toast('Maras Tuch. Es ist kalt und nass vom Schnee.');
+  if (d.id === 'coat') return toast('Ein staubiger Mantel, halb unter Schnee.');
   if (d.id === 'campfire') return toast('Kalte Asche. Hier hat jemand übernachtet.');
   if (d.id === 'lamb') return toast('Das Lamm zerrt am Strick und blökt.');
 }
@@ -1289,10 +1462,16 @@ function goSleep(collapsed) {
     fade.style.opacity = 0;
     setTimeout(() => {
       fade.classList.remove('slow'); switching = false;
-      if (res.result === 'mirror') { Snd.fx.mirror(); openSheet('mirror'); drawMirror(); }
+      if (res.result === 'mirror') { Snd.fx.mirror(); openSheet('mirror'); drawMirror(true); }
       else banner(dayLabel(), (res.warm ? '' : (collapsed ? 'Erschöpft eingeschlafen. Ohne Feuer. ' : 'Eine kalte Nacht. ')) + snowLabel());
     }, 1300);
   }, 1300);
+}
+function doFaint(what) {
+  if (switching) return; switching = true; talking = false; dlg.style.display = 'none'; path = [];
+  const fade = $('fade'); fade.classList.add('slow'); fade.style.opacity = 1;
+  setTimeout(() => { faint(G, what); loadMap('dorf', { x: G.x, z: G.z }, true); updateHud(); renderMind(); save(); fade.style.opacity = 0;
+    setTimeout(() => { fade.classList.remove('slow'); switching = false; faintWarn = 0; banner('Zusammengebrochen', 'Du wachst in deiner Hütte auf. ' + clock(G)); }, 1300); }, 1300);
 }
 function changeMap(ex) {
   if (switching) return; switching = true; Snd.fx.whoosh();
@@ -1477,7 +1656,7 @@ function applyLight(h, cold) {
 // ---------- Schleife ----------
 const fwd = new THREE.Vector3(), rgt = new THREE.Vector3(), up = new THREE.Vector3(), tmp = new THREE.Vector3(), snapped = new THREE.Vector3();
 let last = performance.now(), walkT = 0, hudT = 0, stepT = 0, saveT = 20, lastHour = -1, sndT = 0, memT = 0;
-let lastAmb = { water: 0, night: false, map: 'dorf', sheep: false, sick: false, snow: false };
+let lastAmb = { water: 0, night: false, map: 'dorf', sheep: false, sick: false, snow: false, childCough: false };
 function tick(dt, now) {
   const goal = yawStep * Math.PI / 4, diff = ((goal - yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
   yaw += diff * Math.min(1, dt * 12); if (Math.abs(diff) < .001) yaw = goal;
@@ -1508,6 +1687,23 @@ function tick(dt, now) {
       if (!path.length) arrive();
     }
     G.x = P.x; G.z = P.z;
+    // Lio läuft dir am ersten Tag hinterher
+    if (M.id === 'dorf' && lioFollowing(G)) {
+      const L = level.dyn.find(d => d.id === 'lio');
+      if (L) {
+        const dx = P.x - L.x, dz = P.z - L.z, dd = Math.hypot(dx, dz);
+        if (dd > 1.6) { const sp = Math.min(dd - 1.6, 3.4 * dt) / dd, nx = L.x + dx * sp, nz = L.z + dz * sp; if (walkable(nx, nz, M.topY(L.x, L.z)) || dd > 6) { L.x = nx; L.z = nz; } L.g.rotation.y = Math.atan2(dx, dz); L.g.position.x = L.x; L.g.position.z = L.z; L.walk = (L.walk || 0) + dt * 11; L.g.userData.legs[0].position.y = .17 + Math.max(0, Math.sin(L.walk)) * .1; L.g.userData.legs[1].position.y = .17 + Math.max(0, -Math.sin(L.walk)) * .1; }
+        if (!free(cell(L.x), cell(L.z))) { L.x = P.x; L.z = P.z; }
+        lioPos = { x: L.x, z: L.z };
+        lioTalkT -= dt; if (lioTalkT <= 0) { lioTalkT = 14 + Math.random() * 8; const lines = ['„Die Äpfel da oben sind sauer. Die unten sind besser.“', '„Bero hat ein Schaf, das heißt Wolke. Alle heißen Wolke.“', '„Im Wald gibt es Rehe. Wenn du rennst, sind sie weg.“', '„Mara war früher Lehrerin. Sie weiß alles.“', '„Am See wohnt Tomas. Ena ist meine Freundin, aber sie ist krank.“', '„Du hast komische Schuhe.“']; ping('Lio: ' + lines[Math.floor(Math.random() * lines.length)]); }
+      }
+    } else lioPos = null;
+    // Hunger und Durst: Warnung, dann Zusammenbruch
+    if (G.food <= 0 || G.water <= 0) {
+      G.faint += dt / HOUR_SEC;
+      if (faintWarn < 2) { faintWarn = 2; toast(G.food <= 0 ? 'Dir ist schwindlig vor Hunger.' : 'Deine Zunge klebt am Gaumen. Du musst trinken.'); }
+      if (G.faint >= 1.5) doFaint(G.food <= 0 ? 'Hunger' : 'Durst');
+    } else { G.faint = 0; if ((G.food < 15 || G.water < 15) && faintWarn < 1) { faintWarn = 1; toast(G.food < 15 ? 'Du hast großen Hunger.' : 'Du hast großen Durst.'); } if (G.food >= 25 && G.water >= 25) faintWarn = 0; }
     const ci = cell(P.x), ck = cell(P.z);
     for (const ex of M.exits) {
       const atEdge = (ex.side === 'east' && ci >= N - 2) || (ex.side === 'west' && ci <= 1) || (ex.side === 'south' && ck >= N - 2) || (ex.side === 'north' && ck <= 1);
@@ -1542,7 +1738,7 @@ function tick(dt, now) {
     else { r.wait -= dt; if (r.wait < 0) { r.wait = 2 + Math.random() * 4; r.tx = r.hx + (Math.random() - .5) * 3; r.tz = r.hz + (Math.random() - .5) * 3; } }
   }
   for (const d of level.dyn) {
-    if (d.type === 'npc') { if (Math.hypot(P.x - d.x, P.z - d.z) < 5) d.g.rotation.y = Math.atan2(P.x - d.x, P.z - d.z); d.g.position.y = M.topY(d.x, d.z) + (d.id === 'lio' && G.flags.vogel === 'mended' ? Math.abs(Math.sin(now / 250)) * .12 : 0); }
+    if (d.type === 'npc') { if (Math.hypot(P.x - d.x, P.z - d.z) < 5) d.g.rotation.y = Math.atan2(P.x - d.x, P.z - d.z); d.g.position.y = M.topY(d.x, d.z) + (d.pose === 'hop' ? Math.abs(Math.sin(now / 250)) * .12 : 0); }
     if (d.g.userData.mark) { d.g.userData.mark.position.y = (d.type === 'npc' ? 1.5 / LOOK[d.id][4] : 1.2) + Math.sin(now / 300) * .08; d.g.userData.mark.rotation.y = -d.g.rotation.y + yaw; }
     if (d.id === 'smoke') d.g.userData.puffs.forEach((m, i) => { const t = ((now / 1000 * .35) + i / 6) % 1; m.position.set(Math.sin(t * 6 + i) * .15, t * 2.6, 0); m.scale.setScalar(.6 + t * 1.2); });
   }
@@ -1556,7 +1752,7 @@ function tick(dt, now) {
   if (!talking && !paused) {
     const ii = nearItem();
     if (ii >= 0) h = ITEM_NAME[M.items[ii].kind] + ' antippen zum Aufheben';
-    else { const d = nearDyn(1.8); if (d) h = d.type === 'npc' ? NAMES[d.id] + ' antippen zum Ansprechen' : d.id === 'spring' ? 'Die Quelle antippen' : d.id === 'bird' ? 'Holzvogel antippen' : d.id === 'bed' ? (G.hours >= 19 ? 'Tür antippen: schlafen' : 'Deine Hütte (schlafen ab 19 Uhr)') : 'Antippen zum Ansehen';
+    else { const d = nearDyn(1.8); if (d) h = d.type === 'npc' ? shownName(d.id) + ' antippen' : d.id === 'maradoor' ? 'An Maras Tür klopfen' : d.id === 'spring' ? 'Die Quelle antippen' : d.id === 'bird' ? 'Holzvogel antippen' : d.id === 'bed' ? (G.hours >= 19 ? 'Tür antippen: schlafen' : 'Deine Hütte (schlafen ab 19 Uhr)') : 'Antippen zum Ansehen';
       else if (nearWater()) h = 'Wasser antippen zum Trinken'; }
   }
   hint.style.display = h ? 'block' : 'none'; hint.textContent = h;
@@ -1568,8 +1764,8 @@ function tick(dt, now) {
   if (snowing) { for (let i = 0; i < SNOW_N; i++) { const p = snowP[i]; p[1] -= dt * (1.2 + (i % 5) * .15); p[0] += Math.sin(now / 900 + i) * dt * .3; if (p[1] < 0) { p[1] = 12; p[0] = Math.random() * 24 - 12; p[2] = Math.random() * 24 - 12; } snowO.position.set(target.x + p[0], target.y + p[1] - 2, target.z + p[2]); snowO.updateMatrix(); snow.setMatrixAt(i, snowO.matrix); } snow.instanceMatrix.needsUpdate = true; }
   sndT -= dt;
   if (sndT <= 0) { sndT = .5; let wn = 0; const i0 = cell(P.x), k0 = cell(P.z); for (let a = -10; a <= 10 && !wn; a += 2) for (let b = -10; b <= 10; b += 2) { const ii = i0 + a, kk = k0 + b; if (ii >= 0 && kk >= 0 && ii < N && kk < N && M.blocked[idx(ii, kk)] === 2) { wn = 1; break; } }
-    Snd.setMood({ night: G.hours >= 20.5, quiet: talking, tense: G.hours >= 17 && G.wood < woodNeed(G) });
-    lastAmb = { water: wn, night: G.hours >= 20.5, map: M.id, sheep: M.id === 'dorf' && Math.hypot(P.x - 12, P.z + 12) < 10, sick: G.sick, snow: snowing }; }
+    Snd.setMood({ night: G.hours >= 20.5, quiet: talking || sheetStack.includes('mirror'), tense: G.hours >= 17 && G.wood < woodNeed(G) });
+    lastAmb = { water: wn, night: G.hours >= 20.5, map: M.id, sheep: M.id === 'dorf' && Math.hypot(P.x - 12, P.z + 12) < 10, sick: G.sick, snow: snowing, childCough: (M.id === 'see' && met(G, 'tomas') && !enaWell(G)) || (M.id === 'dorf' && lioSick(G)) }; }
   Snd.ambience(dt, lastAmb); Snd.schedule();
   if (follow) target.lerp(tmp.set(P.x, P.y + .5, P.z), Math.min(1, dt * 6));
   else target.y += (M.topY(target.x, target.z) + .5 - target.y) * Math.min(1, dt * 6);
