@@ -129,6 +129,7 @@ Fertig, wenn:
 - [ ] Tippen auf den Boden die Figur hinlaufen lässt, Wegsuche im Server
 - [ ] die Drift-Regel „außer Sicht“ den Bildausschnitt der Kamera nutzt
 - [ ] die Oberfläche auf Holz, Gold und Pergament umgestellt ist
+- [ ] HUD, Pausenmenü, Kartenwechsel über Ausgänge und Übersichtskarte wie in ADR-017 und im Look-Test
 
 **M7 „Das erste Dilemma“** – ein vollständiger Durchstich mit einer Figur und knappen Gütern. Fertig, wenn:
 - [ ] eine Figur im Tal lebt, die auf Hilfe angewiesen ist (Daten aus dem Pack)
