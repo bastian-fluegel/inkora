@@ -1,5 +1,5 @@
 // Inkora PWA – Offline-Zwischenspeicher. Version erhöhen, wenn sich Dateien ändern.
-const CACHE = 'inkora-pwa-v9';
+const CACHE = 'inkora-pwa-v10';
 const CORE = [
   './',
   './index.html',

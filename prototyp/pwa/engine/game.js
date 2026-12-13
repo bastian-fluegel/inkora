@@ -345,7 +345,7 @@ function drawLearn() {
   for (const { e, seen } of list) {
     const d = document.createElement('details'), sm = document.createElement('summary');
     sm.textContent = e.title;
-    if (seen && e.seen && e.seen.length) { const t = document.createElement('span'); t.className = 'seen'; t.textContent = '· in deinem Tal'; sm.appendChild(t); }
+    if (seen && e.seen && e.seen.length) { const t = document.createElement('span'); t.className = 'seen'; t.textContent = 'in deinem Tal'; sm.appendChild(t); }
     d.appendChild(sm);
     const add = (cls, txt) => { const p = document.createElement('div'); p.className = cls; p.textContent = txt; d.appendChild(p); return p; };
     add('q', e.question); add('ig', 'Im Tal: ' + e.inGame);
@@ -1017,7 +1017,8 @@ function tick(dt, now) {
     else { const d = nearDyn(1.8); if (d) { const hd = d.def && d.def.hint; h = d.type === 'npc' ? shownName(d.id) + ' antippen' : !hd ? (d.model === 'deer' ? '' : 'Antippen zum Ansehen') : typeof hd === 'string' ? hd : (G.hours >= ((d.def.use.sleep || {}).minHour || 0) ? hd.ready : hd.early); }
       else if (nearWater()) h = 'Wasser antippen zum Trinken'; }
   }
-  hint.style.display = h ? 'block' : 'none'; hint.textContent = h;
+  const toastOn = $('toast').style.display && $('toast').style.display !== 'none';
+  hint.style.display = h && !toastOn ? 'block' : 'none'; hint.textContent = h;
   hudT -= dt; if (hudT <= 0 && !inTitle) { hudT = .25; updateHud(); drawMini(); }
   if (toastTimer > 0 && !paused) { toastTimer -= dt; if (toastTimer <= 0) $('toast').style.display = 'none'; }
   const snowing = G.day >= ((PACK.weather && PACK.weather.snowFromDay) || 1e9);
